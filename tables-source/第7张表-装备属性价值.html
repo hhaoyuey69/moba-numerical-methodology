@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第⑦张表 · 装备属性价值 · 深度精读</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{margin:0;font-size:23px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.toc a{padding:5px 11px;font-size:12px;color:var(--muted);background:#0c0e13;
+  border-radius:14px;text-decoration:none;border:1px solid var(--line);transition:.12s}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2{font-size:21px;color:var(--accent);margin:30px 0 8px;padding-top:8px;
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:14px 0 6px}
+h4{font-size:14px;color:var(--accent);margin:12px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.card.danger{border-left:3px solid var(--hot);background:rgba(255,91,110,.06)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.atk{background:rgba(255,91,110,.15);color:var(--hot)}
+.tag.def{background:rgba(58,160,255,.15);color:var(--wz)}
+.tag.mag{background:rgba(186,127,255,.18);color:#ba7fff}
+.tag.mov{background:rgba(76,208,125,.15);color:var(--good)}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.hl{background:rgba(255,182,72,.1);color:var(--accent);font-weight:600}
+td.hl-hot{background:rgba(255,91,110,.12);color:var(--hot);font-weight:600}
+td.hl-good{background:rgba(76,208,125,.12);color:var(--good);font-weight:600}
+td.note{text-align:left;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:12px 16px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;
+  color:var(--accent);margin:10px 0;font-size:13.5px;line-height:1.9;overflow-x:auto}
+.formula b{color:var(--good)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+.score{position:fixed;right:18px;bottom:18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:8px 16px;font-size:13px;
+  box-shadow:var(--shadow);z-index:100}
+.score b{color:var(--accent);font-weight:700}
+
+.backlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--link);text-decoration:none}
+
+/* 性价比颜色梯度 */
+.r-high{background:rgba(76,208,125,.15);color:var(--good);font-weight:600}
+.r-mid{background:rgba(255,182,72,.10);color:var(--accent)}
+.r-low{background:rgba(255,91,110,.15);color:var(--hot);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第⑦张表 · 装备属性价值</h1>
+  <div class="sub">王者 89 件装备 × 4 级 × 5 大类 · 每件装备的"实际金币 vs 计算金币 vs 倍率"性价比剖析 · 第⑤表属性价值表的下游应用</div>
+</header>
+
+<nav class="toc">
+  <a href="#p1">① 这张表是干嘛的</a>
+  <a href="#p2">② 王者属性单价从哪儿来 ★</a>
+  <a href="#p3">③ 计算金币的核心公式</a>
+  <a href="#p4">④ 装备分类与等级分布</a>
+  <a href="#p5">⑤ 倍率含义 · 性价比的标尺</a>
+  <a href="#p6">⑥ 性价比榜单</a>
+  <a href="#p7">⑦ 4 级装的"低倍率"现象</a>
+  <a href="#p8">⑧ 与第⑤表的对应关系</a>
+  <a href="#p9">⑨ 30 秒陈述</a>
+</nav>
+
+<!-- ============ ① 起点 ============ -->
+<section id="p1">
+  <h2>① 起点 · 这张表到底是干嘛的</h2>
+
+  <div class="card">
+    <p>第⑦张表收录了王者荣耀的 <b>89 件装备</b>，每件给出 4 个核心字段：</p>
+    <ul>
+      <li><b>实际金币</b>：游戏里这件装备实际卖多少金币（玩家买的价格）</li>
+      <li><b>计算金币</b>：按"属性 × 单价"加权算出来的<b>理论价值</b></li>
+      <li><b>倍率</b> = 计算金币 ÷ 实际金币（≈1 → 公平定价；&gt;1 → 玩家赚；&lt;1 → 玩家亏）</li>
+      <li><b>属性明细</b>：每件装备具体给了哪些属性、多少点</li>
+    </ul>
+
+    <p class="callout">📐 一句话：这张表把<b>"装备的实际售价"和"按属性算出来的理论价值"放在一起对比</b>，用倍率这一列暴露<b>哪些装备是高性价比、哪些是低性价比</b>。是第⑤表（属性价值表）的<b>下游应用</b>——第⑤表给出每点属性的金币价值，第⑦表把这些单价代入到具体装备里。</p>
+  </div>
+</section>
+
+<!-- ============ ② 表头 + 单价 ============ -->
+<section id="p2">
+  <h2>② 表头解读 · 王者属性单价从哪儿来 ★</h2>
+
+  <div class="card danger">
+    <h3>★ 真实因果：第⑤表的"王者属性单价"是从这张表的 1 级装反推出来的</h3>
+    <p>之前我们说第⑦表行 1 的单价是"第⑤表 ÷ 2"——这个换算关系对，但<b>因果方向反了</b>。真实的原始数据来源是：</p>
+
+    <div class="callout">
+      <b>1 级装是"单属性装备"</b>——每件 1 级装<b>只给一种属性</b>（红玛瑙=纯生命、铁剑=纯物攻、布甲=纯物防……）。<b>用 1 级装的金币 ÷ 属性数值 就能直接反推出每点属性的单价</b>。第⑤表"王者列"的所有数字，本质是从这一组 1 级装算出来的；第⑦表行 1 只是把这套反推值汇总。
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>13 件 1 级装真实数据（已 Python 验证全部精确吻合）</h3>
+    <p>表里 13 件 1 级装中，<b>12 件是单属性装</b>——每件能反推出 1 个属性的单价。剩下 1 件（神速之靴）有特殊情况，单独说。</p>
+
+    <table>
+      <tr><th>1 级装</th><th>分类</th><th>金币</th><th>属性</th><th>反推单价</th><th>对应第⑤表"王者"</th></tr>
+      <tr><td>红玛瑙</td><td><span class="tag def">防御</span></td><td>300</td><td>生命 300</td><td class="hl-good">300 / 300 = 1</td><td>2（÷2 = 1 ✓）</td></tr>
+      <tr><td>铁剑</td><td><span class="tag atk">攻击</span></td><td>275</td><td>物攻 20</td><td class="hl-good">275 / 20 = 13.75</td><td>27.5（÷2 = 13.75 ✓）</td></tr>
+      <tr><td>布甲</td><td><span class="tag def">防御</span></td><td>275</td><td>物防 100</td><td class="hl-good">275 / 100 = 2.75</td><td>5.5（÷2 = 2.75 ✓）</td></tr>
+      <tr><td>抗魔披风</td><td><span class="tag def">防御</span></td><td>275</td><td>法防 100</td><td class="hl-good">275 / 100 = 2.75</td><td>5.5（÷2 = 2.75 ✓）</td></tr>
+      <tr><td>匕首</td><td><span class="tag atk">攻击</span></td><td>300</td><td>攻速 10</td><td class="hl-good">300 / 10 = 30</td><td>60（÷2 = 30 ✓）</td></tr>
+      <tr><td>搏击拳套</td><td><span class="tag atk">攻击</span></td><td>300</td><td>暴击率 8</td><td class="hl-good">300 / 8 = 37.5</td><td>75（÷2 = 37.5 ✓）</td></tr>
+      <tr><td>吸血之镰</td><td><span class="tag atk">攻击</span></td><td>300</td><td>物理吸血 8</td><td class="hl-good">300 / 8 = 37.5</td><td>75（÷2 = 37.5 ✓）</td></tr>
+      <tr><td>附魔之羽</td><td><span class="tag atk">攻击</span></td><td>300</td><td>移速% 5</td><td class="hl-good">300 / 5 = 60</td><td>120（÷2 = 60 ✓）</td></tr>
+      <tr><td><b>元流结晶</b></td><td><span class="tag mag">法术</span></td><td>300</td><td><b>冷缩 5</b></td><td class="hl-good">300 / 5 = <b>60</b></td><td>120（÷2 = 60 ✓）</td></tr>
+      <tr><td>咒术典籍</td><td><span class="tag mag">法术</span></td><td>275</td><td>法攻 35</td><td class="hl-good">275 / 35 ≈ 7.857</td><td>15.7（不在第⑤表 0.5 倍整数列中）</td></tr>
+      <tr><td>秘法残页</td><td><span class="tag mag">法术</span></td><td>300</td><td>法术吸血 8</td><td class="hl-good">300 / 8 = 37.5</td><td>75（÷2 = 37.5 ✓）</td></tr>
+      <tr><td>蓝宝石</td><td><span class="tag mag">法术</span></td><td>275</td><td>最大法力 400</td><td>275 / 400 = 0.6875</td><td>—（元梦无蓝量）</td></tr>
+    </table>
+
+    <h3>1 件特殊情况（不直接对应第⑤表"王者列"）</h3>
+    <ul>
+      <li><b>神速之靴</b>（移动 1 级，250 金币 / 移速固定 30）：是<b>移动靴这一独立类型</b>，固定移速跟"百分比移速"是不同属性，价值不直接和其他装备换算。</li>
+    </ul>
+
+    <p class="callout">📐 这就解释了为什么第⑤表"王者列"的数字这么"整齐"——它们不是策划凭感觉填的，<b>是 1 级装实际定价决定的</b>。1 级装设计时已经定好了"每件 275~300 金币、给特定数量的某个属性"，反推出的单价就成了整个属性体系的<b>金本位</b>。后面所有 2/3/4 级装的属性配比，都按这套单价"算账"。</p>
+  </div>
+
+  <div class="card danger">
+    <h3>★ 关键前提：王者攻击力/法强机制 ≠ 元梦 → 决定了哪些装备能"对标"</h3>
+
+    <p>看这张表之前必须先理清一个底层差异：<b>王者和元梦的攻击力/法强是两套不同机制</b>。这直接决定了元梦能从王者哪些装备直接对标过来、哪些不能。</p>
+
+    <h4>元梦：物攻和法强严格分离</h4>
+    <ul>
+      <li>物理英雄<b>只用攻击力</b>，普攻和技能都由攻击力决定</li>
+      <li>法师<b>只用法强</b>，普攻和技能都由法强决定</li>
+      <li>"攻击力" 和 "法强" 是<b>两条独立线</b>，互不交叉</li>
+    </ul>
+
+    <h4>王者：攻击力和法强可以叠加</h4>
+    <ul>
+      <li>法师的<b>普攻 = 攻击力 + 0.1×法强</b>（普攻吃攻击力为主，蹭一点法强）</li>
+      <li>法师技能的法强加成系数和物理英雄技能的攻击力加成系数<b>不对等</b>（要看具体职业机制——主技能为主、普攻为主等不同模板）</li>
+      <li>所以王者英雄<b>可以同时持有攻击力和法强两种属性</b>，装备体系也按这个前提设计</li>
+    </ul>
+
+    <p class="callout">⚠️ <b>这就是为什么元梦只能"部分对标"王者装备</b>。物理攻击和防御类装备机制完全一致（都是"攻击力 → 物理伤害" / "防御 → 抗物伤"），可以 1:1 对标；<b>法术类装备里只有冷缩属性能完全对标</b>（冷缩在两边都是无属性差别的纯通用属性），其他法术属性（法攻 / 法术吸血等）因为机制不同，无法直接 1:1 对标。</p>
+  </div>
+
+  <div class="card good">
+    <h3>★ 这张表"分上下两段"的真正用法</h3>
+    <p>结合前面的差异，第⑦表实际是按下面两段读的：</p>
+
+    <table>
+      <tr><th>段</th><th>装备类型</th><th>用什么单价计算金币</th><th>用途</th></tr>
+      <tr>
+        <td><b>表上半段</b></td>
+        <td><span class="tag def">防御</span> + <span class="tag atk">攻击</span> + <span class="tag mov">移动</span> 类装备<br>+ 法术类里唯一的"元流结晶"（纯冷缩）</td>
+        <td>用<b>表头行 1 的 1 级装基准价</b>（13.75 / 30 / 37.5 / 60 / 1 / 60 / 2.75 / 2.75 等）</td>
+        <td>这部分元梦能<b>完全对标王者</b>，是元梦设计装备时的真正参照</td>
+      </tr>
+      <tr>
+        <td><b>表下半段</b></td>
+        <td>其他 <span class="tag mag">法术</span> 类装备（除元流结晶外）</td>
+        <td>用<b>表底"混合单价"</b>：核心法术属性（法攻 7.857 / 法术吸血 37.5 / 法力 0.6875）<b>仍按 1 级装单价</b>，其他通用属性（移速% / 最大生命 / 冷缩 等）<b>切换到 2 级装单价</b></td>
+        <td>不是元梦对标的目标——只是<b>验算前面已设计装备的单价是否自洽</b>，看倍率没偏离太多就行</td>
+      </tr>
+    </table>
+
+    <p class="callout">📐 简单说：<b>读这张表只看防御/攻击两类装备和元流结晶就够了</b>——它们用 1 级装基准价计算金币，是元梦借鉴王者属性体系的真正基础。其他法术装备的"计算金币"是策划做完上半段后用混合单价回头验算的辅助步骤（核心法术属性走 1 级、通用属性走 2 级），不是设计输入；<b>看倍率没偏离太多即可，不必深究</b>。</p>
+  </div>
+
+  <div class="card danger">
+    <h3>★ 表里其实有"分级 × 分类"的属性单价矩阵（之前漏读的左侧大表）</h3>
+    <p>原表左侧还有一张<b>属性单价矩阵</b>（之前没读到，从原 dump 列号交叠处只看到行 92 几行）：<b>属性 × 装备等级（1/2/3 级）× 大类（攻击/防御/法术）</b> 的细分单价。这才是完整的"王者属性定价表"。</p>
+
+    <h3>完整单价矩阵（按截图原始数据 ✓）</h3>
+    <table>
+      <tr>
+        <th rowspan="2">属性</th>
+        <th colspan="3">1 级装</th>
+        <th colspan="3">2 级装</th>
+        <th colspan="3">3 级装</th>
+      </tr>
+      <tr>
+        <th><span class="tag atk">攻击</span></th><th><span class="tag def">防御</span></th><th><span class="tag mag">法术</span></th>
+        <th><span class="tag atk">攻击</span></th><th><span class="tag def">防御</span></th><th><span class="tag mag">法术</span></th>
+        <th><span class="tag atk">攻击</span></th><th><span class="tag def">防御</span></th><th><span class="tag mag">法术</span></th>
+      </tr>
+      <tr><td>物理攻击</td><td class="hl">13.75</td><td>—</td><td>—</td><td>11.33</td><td>10.71</td><td>—</td><td>9.20</td><td>—</td><td>—</td></tr>
+      <tr><td>攻击速度</td><td class="hl">30</td><td>—</td><td>—</td><td>26.89</td><td>—</td><td>—</td><td>—</td><td>2.18</td><td>2.37</td></tr>
+      <tr><td>暴击率</td><td class="hl">37.5</td><td>—</td><td>—</td><td>35.28</td><td>—</td><td>—</td><td>—</td><td>2.73</td><td>3.11</td></tr>
+      <tr><td>物理吸血</td><td class="hl">37.5</td><td>—</td><td>—</td><td>35.28</td><td>—</td><td>—</td><td>—</td><td>2.73</td><td>3.11</td></tr>
+      <tr><td>最大生命值</td><td>—</td><td class="hl">1</td><td>—</td><td>0.807</td><td>0.944</td><td>0.956</td><td>—</td><td>0</td><td>0.071</td></tr>
+      <tr><td>冷却缩减</td><td class="hl">60</td><td>—</td><td class="hl">60</td><td>48.44</td><td>—</td><td>52</td><td>39.56</td><td>4.36</td><td>4.27</td></tr>
+      <tr><td>物理防御</td><td>—</td><td class="hl">2.75</td><td>—</td><td>—</td><td>2.5</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>
+      <tr><td>法术防御</td><td>—</td><td class="hl">2.75</td><td>—</td><td>—</td><td>2.5</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>
+      <tr><td>移动速度（百分比）</td><td class="hl">60</td><td>—</td><td>—</td><td>48.44</td><td>50</td><td>52</td><td>39.56</td><td>4.36</td><td>4.27</td></tr>
+      <tr><td>法术攻击</td><td>—</td><td>—</td><td class="hl">7.857</td><td>—</td><td>—</td><td>7.857</td><td>—</td><td>0</td><td>0</td></tr>
+      <tr><td>法术吸血</td><td>—</td><td>—</td><td class="hl">37.5</td><td>—</td><td>—</td><td>37.5</td><td>—</td><td>0</td><td>0</td></tr>
+      <tr><td>法力值</td><td>—</td><td>—</td><td class="hl">0.6875</td><td>—</td><td>—</td><td>—</td><td>—</td><td>0</td><td>0</td></tr>
+      <tr><td>物理穿透</td><td>—</td><td>—</td><td class="hl">5</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>法术穿透</td><td>—</td><td>—</td><td class="hl">5</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+    </table>
+
+    <p>原表底部还有一行备注：<b>"鞋子收益是最高的，计算方式超出正常范围"</b>。</p>
+
+    <p class="callout">📌 <b>表底实际用于下半段法术装"计算金币"的是一行"混合单价"</b>（截图红框）：法攻 7.857 / 法力 0.6875 / 法术吸血 37.5 仍走 <b>1 级法术列</b>，移速% / 最大生命 / 冷缩 / 物防 / 法防 切到 <b>2 级单价</b>（移速 52、生命 0.9556、冷缩 52、物防 2.75、法防 2.75）。<b>这是策划自己定的验算口径，不是固定规则</b>——核心法术属性保留 1 级"金本位"基准，通用属性走 2 级折价。简单理解就行，不必逐项核对。</p>
+
+    <h3>4 个核心观察</h3>
+    <ol>
+      <li><b>1 级装的单价就是我们之前反推的那一套</b>（物攻 13.75 / 攻速 30 / 暴击率 37.5 / 物理吸血 37.5 / 最大生命 1 / 冷缩 60 / 物防 2.75 / 法防 2.75 / 移速% 60 / 法攻 7.857 / 法术吸血 37.5 / 法力 0.6875 / 物理穿透 5 / 法术穿透 5）。完全对应 ② 节"1 级装反推"那张表。</li>
+      <li><b>2 级装单价显著低于 1 级装</b>：物攻 13.75 → 11.33（攻击类）/ 10.71（防御类），降幅 18%~22%。这一档单价主要用于<b>验算法术装的"计算金币"是否合理</b>。</li>
+      <li><b>3 级装攻击/防御/法术列大量为 0 或极小值</b>（如 3 级防御列的暴击率仅 2.73、生命 0、防御 0）。这跟"3 级装大量靠特殊效果"对得上——3 级装的属性栏被被动机制部分替代，单价矩阵里就显示得很低。</li>
+      <li><b>同一属性在不同大类下单价不同</b>。例如生命在 2 级装：攻击类 0.807 / 防御类 0.944 / 法术类 0.956——大类单价微调。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>因果链 · 自下而上</h3>
+    <pre style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:var(--text);line-height:1.7;background:#0c0e13;padding:12px 14px;border-radius:6px;overflow-x:auto">
+[Step 1] 策划先定 1 级装：红玛瑙 300 金币 = 300 生命，铁剑 275 金币 = 20 物攻 ……
+            ↓
+[Step 2] 反推单价：1 点生命 = 1 金币，1 点物攻 = 13.75 金币 ……（这是 1 级装基准价）
+            ↓
+[Step 3] 单价汇总到 1 级装基准价表 + 第⑤表"王者列"（÷2 换基准）
+            ↓
+[Step 4] <b>表上半段</b>（攻击/防御/移动 + 元流结晶）：用 1 级基准价算 2/3/4 级装"计算金币" → 性价比对标
+            ↓
+[Step 5] <b>表下半段</b>（其他法术装）：用表底"混合单价"（法术属性走 1 级 + 通用属性走 2 级）回头验算
+            ↓
+[Step 6] 元梦借鉴：物攻/防御/移动/冷缩 直接对标；其他法术属性按元梦自己的"法强独立"机制重做</pre>
+  </div>
+
+  <h3>23 列属性表头（节选高频列）</h3>
+  <div class="card">
+    <table>
+      <tr><th>列</th><th>含义</th></tr>
+      <tr><td>备注</td><td>装备名称、分类、等级（1~4 级装）</td></tr>
+      <tr><td>实际金币</td><td>游戏内出售价格</td></tr>
+      <tr><td>计算金币</td><td>按属性单价加权算出的理论价值</td></tr>
+      <tr><td>倍率</td><td>计算 ÷ 实际，性价比指标</td></tr>
+      <tr><td>物理攻击 / 法术攻击</td><td>固定攻击力</td></tr>
+      <tr><td>攻击速度 / 暴击率 / 暴击伤害</td><td>暴击体系</td></tr>
+      <tr><td>物理吸血 / 法术吸血</td><td>吸血体系</td></tr>
+      <tr><td>移动速度（固定值/百分比）</td><td>移速体系</td></tr>
+      <tr><td>最大生命值 / 冷却缩减</td><td>通用生存/冷却</td></tr>
+      <tr><td>物理防御 / 法术防御</td><td>防御体系</td></tr>
+      <tr><td>特殊效果</td><td>装备的被动文字描述（不计入金币算式）</td></tr>
+    </table>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 2·1</span>
+    <h3>验算题 · 用 1 级装反推单价</h3>
+    <div class="q-body">
+      <p>已知红玛瑙（1 级生命装）金币 300、给 300 生命；铁剑（1 级物攻装）金币 275、给 20 物攻。算出生命单价和物攻单价。</p>
+      <div class="calc-input">
+        <div><label>生命单价</label><input type="number" step="0.01" id="ex2-1a"></div>
+        <div><label>物攻单价</label><input type="number" step="0.01" id="ex2-1b"></div>
+      </div>
+      <button class="btn" onclick="checkTwo21()">提交</button>
+    </div>
+    <div class="feedback" id="fb-2-1"></div>
+    <div class="explain">
+      <b>生命单价 = 300/300 = 1 / 物攻单价 = 275/20 = 13.75</b>。<br>
+      这两个数字直接成为<b>整个属性价值体系的锚点</b>：生命=1 是金本位（"生命=1 基准"的来源），物攻=13.75 就是第②表 E2 单元格、第⑦表行 1 的物攻单价。<b>所以第②表 5 步法里那个 13.75，根源在 1 级装的铁剑定价</b>——一切都对得上。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 2·2</span>
+    <h3>选择题 · 因果方向</h3>
+    <div class="q-body">
+      <p>关于第⑤表"王者物理攻击=27.5"和第⑦表 1 级装"铁剑 275 金币 = 20 物攻"的关系，<b>真实因果方向</b>是？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 先有第⑤表的 27.5，再用 27.5/2=13.75 给铁剑定价（实际 275/20=13.75 是巧合）</div>
+        <div class="opt" data-c="1">B. <b>先有铁剑这件 1 级装的定价</b>（275 金/20 物攻），反推出物攻单价 13.75，再 ×2 写到第⑤表"王者列"成为 27.5</div>
+        <div class="opt" data-c="0">C. 两个数字独立设定，没有因果关系</div>
+        <div class="opt" data-c="0">D. 第⑤表只参考王者官方公开数据</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      1 级装是属性体系的"<b>地基</b>"——每件 1 级装只给一种属性，定价非常直接（275~300 金币给一个特定的属性数值）。整个王者属性价值表都是<b>从这 10 件单属性 1 级装反推汇总出来的</b>。<br>
+      所以读表的正确思路是：<b>1 级装是源头</b> → 反推出每点属性的单价 → 用这套单价算 2/3/4 级装的"计算金币" → 对比"实际金币"得出倍率。<br>
+      这种"<b>从原子装备反推单价</b>"的设计方法是策划工作的标准流程，你以后做新游戏的属性价值表时也可以按同样思路：<b>先设计几件单属性的小件装备做"金本位"，再用反推单价去定大件装备的属性配比</b>。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 2·3</span>
+    <h3>选择题 · 元梦能从王者装备里"对标"哪些</h3>
+    <div class="q-body">
+      <p>因为元梦的物攻和法强机制与王者不同（元梦严格分离、王者可叠加），元梦在借鉴王者装备时<b>只能对标</b>下面哪部分？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 全部 89 件装备</div>
+        <div class="opt" data-c="0">B. 只有法术类装备</div>
+        <div class="opt" data-c="1">C. <b>防御类、攻击类、移动类装备 + 法术类里的元流结晶（纯冷缩）</b>。其他法术装因机制差异无法 1:1 对标</div>
+        <div class="opt" data-c="0">D. 只有 1 级装</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：C</b><br>
+      王者法师普攻 = 攻击力 + 0.1×法强，攻击力和法强可同时持有；元梦物攻和法强严格分离（法师只用法强、物理只用攻击力）。<br>
+      → <b>防御/攻击/移动 类装备机制相同</b>（防御抗物伤、攻击力出物伤、移速通用），可以 1:1 对标 → 这部分用 1 级基准价算计算金币<br>
+      → 法术类里只有<b>元流结晶（纯冷缩）</b>是无机制差别的通用属性，能对标<br>
+      → 其他法术装（法攻 / 法术吸血 等）受机制差异影响，<b>不在对标范围内</b>，表里给它们的"计算金币"只是用表底"混合单价"回头验算（核心法术走 1 级、通用属性走 2 级），看倍率没偏离太多就行——不必逐项扣细节
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 2·4</span>
+    <h3>验算题 · 秘法残页 1 级法术装</h3>
+    <div class="q-body">
+      <p>秘法残页是 1 级法术装，金币 300，给法术吸血 8。按 1 级法术列单价 37.5 算它的反推单价和理论计算金币。</p>
+      <div class="calc-input">
+        <div><label>反推单价</label><input type="number" step="0.01" id="ex2-4a"></div>
+        <div><label>理论计算金币</label><input type="number" id="ex2-4"></div>
+      </div>
+      <button class="btn" onclick="checkTwo24()">提交</button>
+    </div>
+    <div class="feedback" id="fb-2-4"></div>
+    <div class="explain">
+      <b>反推单价 = 300/8 = 37.5</b>，<b>计算金币 = 8 × 37.5 = 300</b>，与实际金币 300 完全吻合（公平定价 1.0）。<br>
+      和搏击拳套（300/8 = 37.5 暴击率）、吸血之镰（300/8 = 37.5 物理吸血）一样，<b>都是 1 级单属性装直接反推单价</b>——这就是 1 级装作为"金本位"的标准用法。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ③ 计算金币公式 ============ -->
+<section id="p3">
+  <h2>③ 计算金币的核心公式</h2>
+
+  <div class="card danger">
+    <h3>★ 公式（已 Python 验算 ✓）</h3>
+
+    <div class="formula">
+      <b>计算金币 = Σ（属性数值 × 该属性单价）</b><br>
+      = 物攻×13.75 + 攻速×30 + 暴击率×37.5 + 物理吸血×37.5 + 移速%×60 + 生命×1 + 冷缩×60 + 防御×2.75 + ...
+    </div>
+
+    <p>每件装备只需把它带的属性<b>逐项乘上对应单价</b>再相加即可。<b>"特殊效果"那一列（被动描述）不计入计算金币</b>——这是数值表的局限：被动效果的价值无法机械量化。<b>多属性装的实际公式会同时引用行 1 顶部单价和行 92 底部单价</b>（具体看属性所属系——攻击类用顶部，法系特有属性用底部）。</p>
+  </div>
+
+  <div class="card">
+    <h3>实例 1 · 荆棘护手（防御 2 级装）</h3>
+    <p>属性：<b>物攻 35 / 物理防御 150</b></p>
+    <div class="formula">
+      计算金币 = 35 × 13.75 + 150 × 2.75 = 481.25 + 412.5 = <b>893.75</b><br>
+      实际金币 = 750<br>
+      倍率 = 893.75 / 750 = <b>1.192</b>（性价比偏高 ✓ 与原表完全吻合）
+    </div>
+    <p>这是一件<b>"赚 19%"</b>的装备——按属性应该卖 894 金，实际只要 750 金。攻防双修的设计性价比偏高，符合"中期过渡装"的常见甜点位。</p>
+  </div>
+
+  <div class="card">
+    <h3>实例 2 · 影刃（攻击 3 级装，性价比之王）</h3>
+    <p>属性：<b>物攻 45 / 攻速 35 / 暴击率 20 / 移速% 7.5</b></p>
+    <div class="formula">
+      计算金币 = 45 × 13.75 + 35 × 30 + 20 × 37.5 + 7.5 × 60<br>
+      &emsp;&emsp;&emsp; = 618.75 + 1050 + 750 + 450 = <b>2868.75</b><br>
+      实际金币 = 2040<br>
+      倍率 = 2868.75 / 2040 = <b>1.406</b>（全表性价比第一）
+    </div>
+    <p>影刃<b>"赚 41%"</b>——表里 89 件装备中性价比最高的一件。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·1</span>
+    <h3>验算题 · 暴烈之甲</h3>
+    <div class="q-body">
+      <p>暴烈之甲（防御 3 级装）：物攻 35 / 物理防御 410（虚构以方便算）。用公式算出计算金币（保留整数）。</p>
+      <p style="color:var(--muted);font-size:12.5px">提示：物攻单价 13.75，物理防御单价 2.75。</p>
+      <div class="calc-input">
+        <div><label>计算金币</label><input type="number" id="ex3-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex3-1', 35*13.75 + 410*2.75, 5, 'fb-3-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-1"></div>
+    <div class="explain">
+      <b>= 35 × 13.75 + 410 × 2.75 = 481.25 + 1127.5 = 1608.75</b>。<br>
+      只需把每个属性 × 对应单价再相加即可，<b>不要漏属性、不要混单价</b>。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ④ 装备分类 + 等级 ============ -->
+<section id="p4">
+  <h2>④ 装备分类与等级分布</h2>
+
+  <div class="card">
+    <h3>5 大分类（按 col5"分类"列统计）</h3>
+    <table>
+      <tr><th>分类</th><th>件数</th><th>典型代表</th></tr>
+      <tr><td><span class="tag atk">攻击</span></td><td>34</td><td>影刃 / 无尽战刃 / 制裁之刃 / 暗影战斧</td></tr>
+      <tr><td><span class="tag def">防御</span></td><td>28</td><td>霸者重装 / 反伤刺甲 / 不死鸟之眼 / 极寒风暴</td></tr>
+      <tr><td><span class="tag mag">法术</span></td><td>26</td><td>梦魇之牙 / 贤者天书 / 巫术法杖 / 圣杯</td></tr>
+      <tr><td><span class="tag mov">移动</span></td><td>1</td><td>神速之靴（仅 1 级装中存在）</td></tr>
+      <tr><td>合计</td><td><b>89</b></td><td>—</td></tr>
+    </table>
+
+    <h3>4 个等级分布</h3>
+    <table>
+      <tr><th>等级</th><th>件数</th><th>金币区间</th><th>说明</th></tr>
+      <tr><td>1 级装</td><td>13</td><td>250~300</td><td>基础小件，多数没有"计算金币"列（直接定价）</td></tr>
+      <tr><td>2 级装</td><td>23</td><td>750~870</td><td>中期装备（攻血双修常见）</td></tr>
+      <tr><td>3 级装</td><td>48</td><td>2020~2610</td><td><b>主力装备</b>——表里超过一半的装备在这一档</td></tr>
+      <tr><td>4 级装</td><td>5</td><td>3190~3340</td><td>高级特殊装（性价比集中偏低，单独看 ⑦ 节）</td></tr>
+    </table>
+
+    <p class="callout">📐 3 级装是装备体系的"主战场"（48 件，占总数 54%）。性价比的设计弹性也最大——倍率从 0.87（冰霜冲击）到 1.41（影刃）拉了 60%。</p>
+  </div>
+</section>
+
+<!-- ============ ⑤ 倍率含义 ============ -->
+<section id="p5">
+  <h2>⑤ 倍率含义 · 性价比的标尺</h2>
+
+  <div class="card">
+    <p><b>倍率</b>是这张表最直观的指标。它告诉你：用纯属性价值衡量，玩家买这件装备<b>是赚是亏</b>。</p>
+
+    <table>
+      <tr><th>倍率区间</th><th>含义</th><th>典型例子</th></tr>
+      <tr><td class="r-high">&gt; 1.20</td><td>玩家"<b>赚 20%+</b>"——属性溢价多，热门必出装</td><td>影刃 1.41 / 制裁之刃 1.31 / 梦魇之牙 1.31 / 泣血之刃 1.29</td></tr>
+      <tr><td class="r-high">1.05~1.20</td><td>玩家"<b>赚 5%~20%</b>"——较优选择</td><td>无尽战刃 1.14 / 末世 1.14 / 暗影战斧 1.05</td></tr>
+      <tr><td class="r-mid">0.95~1.05</td><td><b>公平定价</b>（约等于属性值）</td><td>不祥征兆 1.00 / 永夜守护 1.00 / 怒龙剑盾 0.99</td></tr>
+      <tr><td class="r-low">0.80~0.95</td><td>玩家"<b>亏 5%~20%</b>"——属性不足，靠特效或被动补</td><td>冰霜冲击 0.87 / 强者破军 0.93 / 仁者破晓 0.97</td></tr>
+      <tr><td class="r-low">&lt; 0.70</td><td>玩家"<b>亏 30%+</b>"——明显属性不足，<b>价值集中在被动</b></td><td>4 级装（侵掠怒魂 0.59 / 难知月神 0.52）</td></tr>
+    </table>
+
+    <p class="callout">⚠️ <b>倍率低 ≠ 装备差</b>。低倍率装备的价值<b>没体现在属性上，而是在"特殊效果"那一列</b>（被动机制）。比如 4 级装的强力被动——"特殊位移"、"无敌"、"重置普攻"等——这些被动是"<b>属性公式量化不了的部分</b>"，但实际游戏里往往比纯属性值钱得多。</p>
+  </div>
+</section>
+
+<!-- ============ ⑥ 性价比榜单 ============ -->
+<section id="p6">
+  <h2>⑥ 性价比榜单</h2>
+
+  <div class="card good">
+    <h3>★ 性价比 TOP 5（属性溢价最多）</h3>
+    <table>
+      <tr><th>排名</th><th>装备</th><th>分类</th><th>实际</th><th>计算</th><th>倍率</th></tr>
+      <tr><td>1</td><td><b>影刃</b></td><td><span class="tag atk">攻击</span> 3 级</td><td>2040</td><td>2868.75</td><td class="r-high">1.406</td></tr>
+      <tr><td>2</td><td><b>制裁之刃</b></td><td><span class="tag atk">攻击</span> 3 级</td><td>2080</td><td>2725</td><td class="r-high">1.310</td></tr>
+      <tr><td>3</td><td><b>梦魇之牙</b></td><td><span class="tag mag">法术</span> 3 级</td><td>2040</td><td>2665.71</td><td class="r-high">1.307</td></tr>
+      <tr><td>4</td><td><b>泣血之刃</b></td><td><span class="tag atk">攻击</span> 3 级</td><td>2020</td><td>2606.25</td><td class="r-high">1.290</td></tr>
+      <tr><td>5</td><td><b>贤者天书</b></td><td><span class="tag mag">法术</span> 3 级</td><td>2610</td><td>3270</td><td class="r-high">1.253</td></tr>
+    </table>
+
+    <p>5 件中 3 件攻击 + 2 件法术，<b>全部是 3 级装</b>，攻击/法术系装备整体性价比偏高。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>★ 性价比 BOTTOM 4（属性不足，被动补）</h3>
+    <table>
+      <tr><th>排名</th><th>装备</th><th>分类</th><th>实际</th><th>计算</th><th>倍率</th></tr>
+      <tr><td>88</td><td><b>难知月神</b></td><td><span class="tag mag">法术</span> 4 级</td><td>3340</td><td>1741.43</td><td class="r-low">0.521</td></tr>
+      <tr><td>87</td><td><b>徐行凛冬</b></td><td><span class="tag def">防御</span> 4 级</td><td>3190</td><td>1762.50</td><td class="r-low">0.553</td></tr>
+      <tr><td>86</td><td><b>侵掠怒魂</b></td><td><span class="tag def">防御</span> 4 级</td><td>3300</td><td>1931.25</td><td class="r-low">0.585</td></tr>
+      <tr><td>85</td><td><b>不动天穹</b></td><td><span class="tag atk">攻击</span> 4 级</td><td>3280</td><td>2112.50</td><td class="r-low">0.644</td></tr>
+    </table>
+
+    <p>BOTTOM 4 <b>全部是 4 级装</b>——这反映 4 级装的整体设计模式：<b>砍属性、堆被动</b>。属性栏倍率拉低到 0.5~0.65，剩余金币价值由特殊效果（如难知月神的护盾、徐行凛冬的减速光环）补足。读这类装备时不要纠结单价倍率低，要看被动是否值这部分价差。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·1</span>
+    <h3>选择题 · 倍率的正确读法</h3>
+    <div class="q-body">
+      <p>影刃的倍率是 <b>1.41</b>，徐行凛冬的倍率是 <b>0.55</b>。下面哪个解读<b>最准确</b>？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 影刃比徐行凛冬强 1.41 / 0.55 = 2.56 倍</div>
+        <div class="opt" data-c="1">B. 影刃的"<b>纯属性价值</b>"高于实际售价 41%（赚），徐行凛冬的纯属性价值低于实际售价 45%（亏，但通常用被动效果补回来）</div>
+        <div class="opt" data-c="0">C. 徐行凛冬比影刃便宜，因为 0.55 &lt; 1.41</div>
+        <div class="opt" data-c="0">D. 倍率反映装备的物理伤害</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      倍率 = 计算金币 ÷ 实际金币，反映的是"<b>这件装备按属性算应该值多少 vs 实际卖多少</b>"。<br>
+      &gt; 1 = 玩家赚（属性给得溢价）<br>
+      &lt; 1 = 玩家亏（属性给得不够，但通常用<b>特殊效果（被动）</b>来弥补）<br>
+      <b>关键：低倍率 ≠ 装备差</b>。徐行凛冬倍率 0.55，但游戏里玩家依然会买它——因为它的被动（如"无视减速"或类似）值很多金币，只是这部分价值<b>无法被这张属性表量化</b>。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑦ 4 级装现象 ============ -->
+<section id="p7">
+  <h2>⑦ 4 级装的"低倍率"现象</h2>
+
+  <div class="card">
+    <p>表里所有 5 件 4 级装（实际金币 3190~3340）的倍率都<b>显著低于 1</b>：</p>
+
+    <table>
+      <tr><th>装备</th><th>分类</th><th>实际</th><th>计算</th><th>倍率</th><th>缺失的价值（金币差）</th></tr>
+      <tr><td>徐行凛冬</td><td><span class="tag def">防御</span></td><td>3190</td><td>1762.50</td><td class="r-low">0.553</td><td>1427.50</td></tr>
+      <tr><td>侵掠怒魂</td><td><span class="tag def">防御</span></td><td>3300</td><td>1931.25</td><td class="r-low">0.585</td><td>1368.75</td></tr>
+      <tr><td>不动天穹</td><td><span class="tag atk">攻击</span></td><td>3280</td><td>2112.50</td><td class="r-low">0.644</td><td>1167.50</td></tr>
+      <tr><td>迅疾日渊</td><td><span class="tag atk">攻击</span></td><td>3320</td><td>2162.50</td><td class="r-low">0.651</td><td>1157.50</td></tr>
+      <tr><td>难知月神</td><td><span class="tag mag">法术</span></td><td>3340</td><td>1741.43</td><td class="r-low">0.521</td><td>1598.57</td></tr>
+    </table>
+
+    <h3>事实层观察</h3>
+    <ul>
+      <li>5 件 4 级装的<b>实际价格区间高度集中</b>（3190~3340，浮动 4.7%）</li>
+      <li>倍率全部在 <b>0.52~0.65</b> 区间</li>
+      <li>"缺失的价值"<b>一致在 1100~1600 金币</b>之间——这部分价值在表里没体现，集中在<b>"特殊效果"列</b>（被动机制）</li>
+      <li>这种规律性<b>不是个例</b>，而是 4 级装的统一设计模式：<b>用纯属性的不足换取被动的价值</b></li>
+    </ul>
+
+    <p class="callout">📐 这给读表的人一个重要启示：<b>越高级的装备，"特殊效果"在总价值里的占比越大</b>。1 级装基本只看属性，3 级装属性 + 被动各占一半，4 级装则是<b>被动占大头</b>。要评估一件装备的真实强度，<b>不能只看倍率</b>，必须把被动机制也读一遍。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 7·1</span>
+    <h3>验算题 · 4 级装缺失价值</h3>
+    <div class="q-body">
+      <p>难知月神：实际 3340，计算 1741.43。算出"<b>缺失的价值</b>"（实际 - 计算，即被动机制至少得值多少金币才让这件装备公平）。</p>
+      <div class="calc-input">
+        <div><label>缺失价值</label><input type="number" id="ex7-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex7-1', 3340-1741.43, 5, 'fb-7-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-7-1"></div>
+    <div class="explain">
+      <b>= 3340 - 1741.43 = 1598.57</b>。<br>
+      也就是说，难知月神的<b>被动效果至少要值 1598 金币</b>（接近一件 2 级装的全部价值），这件装备才能算"公平定价"。游戏里这件装备的被动通常是非常强的功能性效果（控制 / 位移 / 特殊护盾等），用<b>"质变效果"</b>来抵消纯属性的不足——这正是"4 级装设计模式"。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑧ 与第⑤表对应关系 ============ -->
+<section id="p8">
+  <h2>⑧ 与第⑤表的对应关系</h2>
+
+  <div class="card good">
+    <p>第⑤表（属性汇总修正对比）和第⑦表（装备属性价值）的关系，把<b>第②节的因果链</b>展开来看就是：</p>
+
+    <div class="formula">
+      <b>1 级装定价 → 反推单价 → 第⑦表行 1（生命=1 基准）→ ×2 → 第⑤表"王者列"（生命=2 基准）</b>
+    </div>
+
+    <p>所以第⑤表"王者列"那些数字（27.5 / 5.5 / 75 等）的<b>真正出处</b>是：</p>
+
+    <table>
+      <tr><th>第⑤表"王者"列</th><th>从第⑦表哪件 1 级装来的</th><th>反推过程</th></tr>
+      <tr><td>物理攻击 27.5</td><td>铁剑 275 金 / 20 物攻</td><td>275/20×2 = 27.5 ✓</td></tr>
+      <tr><td>最大生命 2</td><td>红玛瑙 300 金 / 300 生命</td><td>300/300×2 = 2 ✓</td></tr>
+      <tr><td>物理防御 5.5</td><td>布甲 275 金 / 100 物防</td><td>275/100×2 = 5.5 ✓</td></tr>
+      <tr><td>法术防御 5.5</td><td>抗魔披风 275 金 / 100 法防</td><td>275/100×2 = 5.5 ✓</td></tr>
+      <tr><td>攻击速度 60</td><td>匕首 300 金 / 10 攻速</td><td>300/10×2 = 60 ✓</td></tr>
+      <tr><td>物理暴击率 75</td><td>搏击拳套 300 金 / 8 暴击</td><td>300/8×2 = 75 ✓</td></tr>
+      <tr><td>物理吸血 75</td><td>吸血之镰 300 金 / 8 吸血</td><td>300/8×2 = 75 ✓</td></tr>
+      <tr><td>移动速度（百分比）120</td><td>附魔之羽 300 金 / 5 移速%</td><td>300/5×2 = 120 ✓</td></tr>
+    </table>
+
+    <p class="callout">📐 全部 8 个核心属性的"王者价值"都能在第⑦表 1 级装里找到精确出处。这就是为什么我们说<b>"第⑤表是从第⑦表 1 级装里反推出来的"</b>——不是第⑤表给第⑦表定单价，而是<b>1 级装的实际定价 → 反推 → 第⑤表汇总</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>两表的角色与因果方向</h3>
+    <table>
+      <tr><th></th><th>第⑤表</th><th>第⑦表</th></tr>
+      <tr><td>给的是</td><td>26 种属性 × 3 套价格（旧/新/王者）的<b>汇总</b></td><td>89 件装备 × 实际金币 + 计算金币 + 倍率</td></tr>
+      <tr><td>角色</td><td><b>定价汇总层</b>（属性单价的对照表）</td><td><b>原始数据层</b>（属性单价的真实出处）</td></tr>
+      <tr><td>来源</td><td>第⑦表 1 级装反推得到</td><td>策划直接定价（每件 1 级装 275~300 金给特定属性）</td></tr>
+      <tr><td>用途</td><td>给元梦做属性体系翻译时的参照</td><td>评估每件装备的性价比 + 为第⑤表提供基础数据</td></tr>
+    </table>
+
+    <p class="callout">⚠️ 这又一次印证了项目里"两套基准"的存在——<b>"生命=2"基准</b>用于第⑤表的属性价值表 + 第②表的总金币计算；<b>"生命=1"基准</b>用于第②表的攻血价值比 + 第⑦表的装备金币计算。两套数字描述的是<b>同一套属性价值体系</b>，只是基准不同（差 2 倍因子）。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 8·1</span>
+    <h3>跨表追溯题</h3>
+    <div class="q-body">
+      <p>第⑤表里"王者物理暴击率 = 75"。<b>它的真正出处</b>是哪件 1 级装？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 红玛瑙（生命）</div>
+        <div class="opt" data-c="0">B. 铁剑（物攻）</div>
+        <div class="opt" data-c="1">C. <b>搏击拳套（暴击率 8 / 300 金币）→ 300/8×2 = 75</b></div>
+        <div class="opt" data-c="0">D. 自由设定，与第⑦表无关</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：C</b><br>
+      搏击拳套是表里唯一的"纯暴击率 1 级装"，给 8 暴击率卖 300 金币。反推单价 = 300/8 = 37.5（生命=1 基准），换算到生命=2 基准 = 75。<br>
+      跨表追溯时记住：<b>第⑤表"王者列"的每个数字几乎都对应第⑦表的某一件单属性 1 级装</b>。这是"原始定价 → 反推 → 汇总"的标准流程。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑨ 总结 ============ -->
+<section id="p9">
+  <h2>⑨ 30 秒陈述</h2>
+
+  <div class="card good">
+    <h3>第⑦表的整体逻辑</h3>
+    <pre style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:var(--text);line-height:1.7;background:#0c0e13;padding:14px;border-radius:6px;overflow-x:auto">
+[① 起点] 第⑦表 = 王者 89 件装备的"实际金币 vs 计算金币 vs 倍率"对照
+            ↓
+[★ 关键前提] 王者法师普攻 = 攻击力 + 0.1×法强（攻击力和法强可叠加）
+            元梦法师只用法强，物攻和法强严格分离
+            → 元梦只能对标"防御/攻击/移动 + 元流结晶（纯冷缩）"这部分
+            ↓
+[② 单价从哪儿来 ★] 1 级装 13 件中 12 件单属性 → 反推每点属性单价
+   - 红玛瑙 300/300 → 生命单价 1
+   - 铁剑 275/20 → 物攻单价 13.75
+   - 搏击拳套 300/8 → 暴击率单价 37.5
+   - 元流结晶 300/5 → 冷缩单价 60（法术装里唯一可对标）
+   - 等等 …… 这些反推值就是 1 级装基准价 + 第⑤表"王者列"÷2
+
+[② 补充 ★] 表分上下两段读
+   - 上半段（防御/攻击/移动 + 元流结晶）：用 1 级基准价算 → 元梦真正对标的范围
+   - 下半段（其他法术装）：用表底"混合单价"（核心法术走 1 级 + 通用属性走 2 级）回头验算 → 看倍率没偏离太多即可
+
+[② 矩阵] 完整"属性 × 1/2/3 级 × 攻击/防御/法术"单价矩阵
+   - 2 级装单价比 1 级低 18~22%
+   - 3 级装攻击/防御列大量为 0（属性栏被被动机制替代）
+   - 同属性在不同大类下单价不同
+            ↓
+[③ 公式] 计算金币 = Σ(属性 × 单价)
+   - 影刃 = 45×13.75 + 35×30 + 20×37.5 + 7.5×60 = 2868.75 ✓
+   - 荆棘护手 = 35×13.75 + 150×2.75 = 893.75 ✓
+            ↓
+[④ 分类] 攻击 34 件 / 防御 28 件 / 法术 26 件 / 移动 1 件
+   等级 1/2/3/4 共 13/23/48/5 件，3 级装是主战场
+            ↓
+[⑤ 倍率] 计算 ÷ 实际，反映性价比
+            ↓
+[⑥ TOP/BOT] 影刃 1.41 vs 难知月神 0.52
+            ↓
+[⑦ 4 级装] 5 件全部 0.52~0.65，缺 1100~1600 金币的属性，靠被动补
+            ↓
+[⑧ 闭环] 1 级装 → 反推单价 → 第⑦表行 1（生命=1）→ ×2 → 第⑤表"王者列"（生命=2）</pre>
+  </div>
+
+  <div class="card good">
+    <h3>30 秒电梯陈述</h3>
+    <p style="font-size:14px;background:#0c0e13;padding:14px;border-radius:6px;border-left:3px solid var(--good)">
+      "第⑦表是王者装备的<b>性价比对照表</b>——89 件装备 × 4 级 × 5 类（攻击/防御/法术/移动）+ 实际金币、计算金币、倍率三大字段。<b>读这张表前必须先理清王者 vs 元梦的攻击力/法强机制差异</b>：王者法师普攻 = 攻击力 + 0.1×法强（攻击力和法强可同时持有）；元梦物攻和法强严格分离（物理英雄只用攻击力、法师只用法强）。这意味着<b>元梦只能对标王者的防御类、攻击类、移动类装备 + 法术类里的元流结晶（纯冷缩）</b>——这部分用 1 级装基准价（物攻 13.75 / 暴击 37.5 / 防御 2.75 / 冷缩 60 等，从红玛瑙 300/300=1、铁剑 275/20=13.75、搏击拳套 300/8=37.5 等单属性 1 级装反推得到）算计算金币。<b>其他法术装（除元流结晶外）不属于对标范围</b>，只是用表底"混合单价"回头验算——核心法术属性（法攻 7.857 / 法术吸血 37.5 / 法力 0.6875）仍走 1 级单价，通用属性（移速 / 生命 / 冷缩）切到 2 级单价，看倍率没偏离太多即可。整张表还有<b>完整的"属性 × 1/2/3 级 × 攻击/防御/法术"单价矩阵</b>，2 级单价比 1 级低 18~22%、3 级大量为 0（属性栏被被动机制替代）。BOTTOM4 全是 4 级装，反映"砍属性堆被动"的设计模式。"
+    </p>
+  </div>
+
+  <a href="第5+6张表-属性汇总与差异.html" class="backlink">← 回到第⑤+⑥张表</a>
+</section>
+
+<div class="score">已完成 <b id="score">0</b> 题</div>
+
+<script>
+let correctCount = 0;
+function updateScore(){ document.getElementById('score').textContent = correctCount; }
+
+document.querySelectorAll('.exercise .opts .opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const ex = opt.closest('.exercise');
+    if (ex.classList.contains('done')) return;
+    const correct = opt.dataset.c === '1';
+    if (correct){
+      opt.classList.add('correct');
+      ex.querySelectorAll('.opt').forEach(o => o.style.pointerEvents='none');
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    } else {
+      opt.classList.add('wrong');
+      setTimeout(()=>opt.classList.remove('wrong'), 700);
+    }
+  });
+});
+
+function checkCalc(inputId, target, tol, fbId){
+  const input = document.getElementById(inputId);
+  const fb = document.getElementById(fbId);
+  const val = parseFloat(input.value);
+  const ex = input.closest('.exercise');
+  if (isNaN(val)){ fb.className='feedback bad show'; fb.textContent='请输入数字'; return; }
+  if (Math.abs(val - target) <= tol){
+    fb.className='feedback ok show';
+    fb.textContent = `✅ 正确！标准答案 ≈ ${target.toFixed(2)}`;
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = `❌ 再算一次（差 ${Math.abs(val-target).toFixed(2)}，标准≈${target.toFixed(2)}）`;
+  }
+}
+
+function checkTwo21(){
+  const a = parseFloat(document.getElementById('ex2-1a').value);
+  const b = parseFloat(document.getElementById('ex2-1b').value);
+  const fb = document.getElementById('fb-2-1');
+  const ex = document.getElementById('ex2-1a').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  if (Math.abs(a-1)<=0.05 && Math.abs(b-13.75)<=0.1){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！生命单价=1 / 物攻单价=13.75';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次（生命=1，物攻=13.75）';
+  }
+}
+function checkTwo24(){
+  const a = parseFloat(document.getElementById('ex2-4a').value);
+  const b = parseFloat(document.getElementById('ex2-4').value);
+  const fb = document.getElementById('fb-2-4');
+  const ex = document.getElementById('ex2-4').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  if (Math.abs(a-37.5)<=0.5 && Math.abs(b-300)<=2){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！反推单价=37.5 / 计算金币=300';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次（300/8=37.5；8×37.5=300）';
+  }
+}</script>
+</body>
+</html>

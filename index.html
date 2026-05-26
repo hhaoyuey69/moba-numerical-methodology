@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>MOBA 数值差异分析与方法论沉淀 · 个人项目</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="7 天系统精读 12 张 MOBA 数值表，沉淀 5 套可迁移的数值策划方法论，并在 2 个真实项目中验证落地。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ============ 顶部导航 ============ -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="index.html">MOBA · 数值方法论</a>
+    <div class="topbar-links">
+      <a href="#methodologies">5 套方法论</a>
+      <a href="#cases">2 个案例</a>
+      <a href="#tables">12 张表</a>
+      <a href="#timeline">迭代历程</a>
+    </div>
+    <span class="topbar-meta">2026 · 个人项目</span>
+  </div>
+</nav>
+
+<!-- ============ Hero ============ -->
+<div class="wrap">
+<header class="hero">
+  <div class="tag-line">MOBA 数值策划 · 学习沉淀</div>
+  <h1>MOBA 数值差异分析与方法论沉淀</h1>
+  <div class="sub">
+    用 7 天系统精读 <b>12 张行业级 MOBA 数值表</b>（含 89 件装备 / 14 个英雄 / 4 档膨胀对比），
+    提炼出 <b>5 套可迁移的数值策划方法论</b>，并在 <b>2 个真实数值项目</b>（新英雄数值设计 / 自研模式数值原型）中验证落地。
+    <br>本项目展示我从"读表"到"提炼"到"应用"的完整学习闭环。
+  </div>
+
+  <!-- KPI 数据看板 -->
+  <div class="kpi-grid">
+    <div class="kpi"><div class="v">12</div><div class="l">张数值表精读</div></div>
+    <div class="kpi"><div class="v">5</div><div class="l">套方法论沉淀</div></div>
+    <div class="kpi"><div class="v">89</div><div class="l">件装备反推单价</div></div>
+    <div class="kpi"><div class="v">14</div><div class="l">英雄膨胀诊断</div></div>
+    <div class="kpi"><div class="v">60+</div><div class="l">公式验算（Python）</div></div>
+    <div class="kpi"><div class="v">2</div><div class="l">真实项目落地</div></div>
+  </div>
+</header>
+
+<!-- ============ 项目导言 · 我做了什么 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">序</span>这个项目是什么</h2>
+  <div class="card">
+    <p>这是一份<b>个人学习项目</b>——我作为某 MOBA 项目的数值策划实习生，被分配研读 12 张「项目 A 现状 vs 对标 MOBA」的差异分析表。
+    在系统精读、Python 反推验算、与导师反复迭代的过程中，我意识到这些表里藏着一套<b>可复用的数值策划方法论</b>，
+    于是把"读表→验算→提炼→应用"全过程沉淀成本项目。</p>
+
+    <p>这套方法论已经在我的实际工作中落地：</p>
+    <ul>
+      <li>用 <b>M1 A/B 值方法论</b> 完成 4 个新英雄的技能数值设计</li>
+      <li>用 <b>M3 装备金本位反推法</b> 倒推王者整套属性价值体系，并在自研模式中复用</li>
+      <li>用 <b>M5 二阶段思维</b> 完成"诊断报告 → 调整方案"的完整工作流</li>
+    </ul>
+
+    <p class="callout">📌 <b>项目特点</b>：所有结论都用 Python 反向验算过；所有方法论都附完整推导案例和可迁移场景；
+    所有学习页面都做了<b>可交互的练习题</b>，证明我不是被动看，而是主动算。</p>
+  </div>
+</section>
+
+<!-- ============ 5 套方法论 ============ -->
+<section id="methodologies">
+  <h2 class="section-h"><span class="num">一</span>5 套方法论 · 核心产出</h2>
+  <p style="color:var(--text-soft);font-size:14px">每套方法论一张深度页：问题场景 → 核心公式 → 完整推导 → 可迁移到哪儿。点击卡片进入。</p>
+
+  <div class="feature-grid">
+    <a href="methodologies/M1.html"><div class="feature">
+      <span class="badge">M1</span>
+      <h3 class="feature-title">A/B 值伤害结构分析法</h3>
+      <p class="desc">任何 MOBA/ARPG 的技能伤害都可拆为 <b>A × 攻击力 + B</b> 两段。用 A 值占比可诊断英雄定位（装备依赖型 / 技能爆发型 / 坦克锁定型）。这一套方法不止用于 MOBA，可迁移到 ARPG / 卡牌 / 战棋。</p>
+      <span class="link">查看深度推导 →</span>
+    </div></a>
+
+    <a href="methodologies/M2.html"><div class="feature">
+      <span class="badge">M2</span>
+      <h3 class="feature-title">5 步锚点法 · 跨版本属性翻译</h3>
+      <p class="desc">给定一个英雄的属性锚点，配合分级 0.75 次方成长公式，可精确推算整个版本所有英雄的属性。适合<b>跨版本数值迁移</b>、<b>新模式数值设计</b>、<b>对标游戏数值对齐</b>。</p>
+      <span class="link">查看深度推导 →</span>
+    </div></a>
+
+    <a href="methodologies/M3.html"><div class="feature">
+      <span class="badge">M3</span>
+      <h3 class="feature-title">装备金本位反推法</h3>
+      <p class="desc">从 89 件装备中找到 11 件 1 级单属性装（红玛瑙/铁剑/搏击拳套...），<b>275/300 金币 ÷ 属性值</b>反推出整套属性单价（生命=1 / 物攻=13.75 / 物防=2.75 / 冷缩=60 ...），构成全游戏属性定价的"金本位"。这套方法可用于任何 RPG 类游戏的属性价值表设计。</p>
+      <span class="link">查看深度推导 →</span>
+    </div></a>
+
+    <a href="methodologies/M4.html"><div class="feature">
+      <span class="badge">M4</span>
+      <h3 class="feature-title">属性膨胀诊断 · 4 档对比法</h3>
+      <p class="desc">用 <b>1 级 / 4 级 / 15 级 / 满装</b> 四档快照 × 8 个核心属性 × 多英雄横向对比，量化"前期→满装"的膨胀曲线，定位"哪些属性膨胀过快/过慢"。诊断结果直接用作"基础身板调整 / 卡牌价值调整"的依据。</p>
+      <span class="link">查看深度推导 →</span>
+    </div></a>
+
+    <a href="methodologies/M5.html"><div class="feature">
+      <span class="badge">M5</span>
+      <h3 class="feature-title">诊断 ≠ 治疗 · 二阶段思维</h3>
+      <p class="desc">读策划表前先问自己：<b>这张表是"现状描述"还是"调整方案"？</b>把诊断数据当成目标形态去复用，方向往往恰好相反。这是数值策划工作中需要持续提醒自己的一条总结性思想。</p>
+      <span class="link">查看深度推导 →</span>
+    </div></a>
+  </div>
+</section>
+
+<!-- ============ 2 个深度案例 ============ -->
+<section id="cases">
+  <h2 class="section-h"><span class="num">二</span>2 个深度案例 · 完整推导</h2>
+  <p style="color:var(--text-soft);font-size:14px">挑两个最具代表性的案例做完整复盘——分别对应装备金本位反推和 A 值占比演化诊断两种思路。</p>
+
+  <div class="feature-grid">
+    <a href="cases/case-1-装备反推.html"><div class="feature">
+      <span class="badge case">CASE 01</span>
+      <h3 class="feature-title">从 89 件装备倒推一整套属性价值</h3>
+      <p class="desc">起点：一张包含 89 件装备的乱表，每件给出"实际金币 / 计算金币 / 倍率"三个数。<br>
+      推理：识别出 11 件 1 级单属性装作为"金本位"，反推每点属性的单价。<br>
+      收敛：用算出来的单价重新验算所有 2/3/4 级装备的"计算金币"，对应吻合（误差 &lt;5%）。<br>
+      应用：这套方法可以为<b>任何新游戏</b>设计属性价值表（先定 1 级单属性装 → 反推单价 → 套用所有装备）。</p>
+      <span class="link">查看完整推导 →</span>
+    </div></a>
+
+    <a href="cases/case-2-AB诊断.html"><div class="feature">
+      <span class="badge case">CASE 02</span>
+      <h3 class="feature-title">A 值占比演化曲线诊断与调整方案</h3>
+      <p class="desc">起点：14 个英雄的 AB 值数据看似杂乱无章。<br>
+      诊断：在"前 / 中 / 满级"三档下画出 A 值占比演化曲线，发现"项目 A 扁平 vs 对标 MOBA 陡升"两种截然不同的形态。<br>
+      推断：曲线差异源于"A 值 × 最终攻击力 vs A 值 × 额外攻击力"的机制差异。<br>
+      治疗：得出"A 值 × 0.7 + B 值修正"的调整方案（前期伤害不变，后期降到 70%），并已在 4 个新英雄设计中应用。</p>
+      <span class="link">查看完整推导 →</span>
+    </div></a>
+  </div>
+</section>
+
+<!-- ============ 12 张表导航 ============ -->
+<section id="tables">
+  <h2 class="section-h"><span class="num">三</span>12 张差异表 · 学习底稿</h2>
+  <p style="color:var(--text-soft);font-size:14px">本项目的"原始底稿"——每张表都做过完整精读、Python 验算和迭代修订。<b>"已精读"行可点击进入对应的精读页面</b>。</p>
+
+  <div class="card compact">
+    <table>
+      <tr><th>编号</th><th>表名</th><th>核心方法论</th><th>精读链接</th></tr>
+      <tr>
+        <td>①</td>
+        <td class="l">总结表（调整指令清单）</td>
+        <td class="l">→ M5 二阶段思维</td>
+        <td><a href="tables-source/第1张表-总结.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>②</td>
+        <td class="l">新属性表（5 步锚点法）</td>
+        <td class="l">→ M2 5 步锚点法</td>
+        <td><a href="tables-source/第2张表-新属性.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>③</td>
+        <td class="l">属性比例表</td>
+        <td class="l">→ M2 5 步锚点法</td>
+        <td><a href="tables-source/第3张表-属性比例.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>④</td>
+        <td class="l">新技能表</td>
+        <td class="note">—（暂未深度展开）</td>
+        <td class="hl">规划中</td>
+      </tr>
+      <tr>
+        <td>⑤+⑥</td>
+        <td class="l">属性汇总与差异（百分比/蓝量/伤害类型）</td>
+        <td class="l">→ M3 金本位</td>
+        <td><a href="tables-source/第5+6张表-属性汇总与差异.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>⑦</td>
+        <td class="l">装备属性价值（89 件装备反推）</td>
+        <td class="l">→ M3 金本位（<a href="cases/case-1-装备反推.html">CASE 01</a>）</td>
+        <td><a href="tables-source/第7张表-装备属性价值.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>⑧</td>
+        <td class="l">铭文属性价值</td>
+        <td class="note">—（与 ⑦ 同方法）</td>
+        <td class="hl">规划中</td>
+      </tr>
+      <tr>
+        <td>⑨</td>
+        <td class="l">技能 AB 值对比（旧版）</td>
+        <td class="note">—（被 ⑩ 新版取代）</td>
+        <td class="hl">参考</td>
+      </tr>
+      <tr>
+        <td>⑩</td>
+        <td class="l">技能 AB 对比（新版）</td>
+        <td class="l">→ M1 A/B 值（<a href="cases/case-2-AB诊断.html">CASE 02</a>）</td>
+        <td><a href="tables-source/第10张表-技能AB对比新版.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>⑪</td>
+        <td class="l">属性膨胀对比</td>
+        <td class="l">→ M4 膨胀诊断</td>
+        <td><a href="tables-source/第11张表-属性膨胀对比.html" class="hl-good">已精读 ↗</a></td>
+      </tr>
+      <tr>
+        <td>⑫</td>
+        <td class="l">技能详细对比</td>
+        <td class="note">—（M1 配套）</td>
+        <td class="hl">规划中</td>
+      </tr>
+    </table>
+  </div>
+
+  <p style="color:var(--text-soft);font-size:13px;margin-top:12px">
+    📂 也可以打开 <a href="tables-source/index.html">7 张精读页的总目录</a>，从这里浏览所有底稿。
+  </p>
+</section>
+
+<!-- ============ 迭代时间线 ============ -->
+<section id="timeline">
+  <h2 class="section-h"><span class="num">四</span>7 天迭代历程 · 真实的学习闭环</h2>
+  <p style="color:var(--text-soft);font-size:14px">这一节不是"完美总结"，而是<b>真实的纠错节奏</b>——展示我怎么发现问题、推翻假设、收敛结论。</p>
+
+  <div class="card">
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="date">Day 1 · 5 月 11 日</div>
+      <div class="title">总览 12 张表 · 建立项目目录</div>
+      <div class="desc">通读所有表，识别 5 大主题（属性 / 装备 / 技能 / 膨胀 / 调整方案）。</div>
+    </div>
+    <div class="timeline-item">
+      <div class="date">Day 2 · 5 月 12 日</div>
+      <div class="title">第②表 5 步锚点法 · 第一次纠错</div>
+      <div class="desc">最初把"系数提取"当作输入，被导师指出应该是"比值映射"的<b>结果</b>。重写整套因果链。</div>
+    </div>
+    <div class="timeline-item">
+      <div class="date">Day 3 · 5 月 13 日</div>
+      <div class="title">第③表属性比例表 · 防御系数 0.85 收敛</div>
+      <div class="desc">2 条独立路径（方法 A：公式推导 / 方法 B：亚瑟比值映射）都聚到 0.85，定为跨职业统一系数。</div>
+    </div>
+    <div class="timeline-item">
+      <div class="date">Day 4 · 5 月 15 日（核心日）</div>
+      <div class="title">第⑦表装备反推 · 多次推翻假设</div>
+      <div class="desc">v1 把"两套单价"当作设计本意 → v3 发现是 Excel 公式引用错 → v6 确认是数据错误 → v7 原表修正。
+      同期完成第⑩第⑪表的 ⌈诊断 ≠ 治疗⌋ 反思。</div>
+    </div>
+    <div class="timeline-item">
+      <div class="date">Day 5 · 5 月 15 日下午</div>
+      <div class="title">第⑩表二次定位 · 从"翻译比例"到"诊断报告"</div>
+      <div class="desc">最初推出"元梦 A ≈ 王者 A × 1.5~2"作为翻译比例，被导师指出这是<b>方向反了</b>——新版调整方向恰好是 A × 0.7。
+      建立 <b>M5 二阶段思维</b>方法论。</div>
+    </div>
+    <div class="timeline-item">
+      <div class="date">Day 6 · 5 月 15 日深夜</div>
+      <div class="title">第⑪表属性膨胀 · Python 全员验算</div>
+      <div class="desc">14 英雄 × 4 档 × 8 属性 全部 Python 反算，确认"元梦旧生命膨胀普遍高 / 物防膨胀职业分裂"等观察。</div>
+    </div>
+    <div class="timeline-item">
+      <div class="date">Day 7 · 5 月 19 日</div>
+      <div class="title">沉淀 · 把 7 天学习变成可展示的个人项目</div>
+      <div class="desc">建立本项目结构：5 套方法论 + 2 个深度案例 + 12 张表底稿 + 迭代时间线。</div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ============ 关于我（占位）============ -->
+<section>
+  <h2 class="section-h"><span class="num">五</span>关于这个项目</h2>
+  <div class="card">
+    <ul>
+      <li><b>项目周期</b>：2026 年 5 月 11 日 - 5 月 19 日，共 7 个工作日</li>
+      <li><b>项目背景</b>：作为某 MOBA 项目数值策划实习生，被分配研读"项目 A vs 对标 MOBA"差异分析表</li>
+      <li><b>工作方式</b>：自学 + Python 反推验算 + 导师指导下的多轮迭代修订</li>
+      <li><b>本项目用途</b>：个人学习沉淀 · 面试/考核展示</li>
+      <li><b>去敏说明</b>：所有项目名、人名、组织名均已脱敏处理；保留所有方法论 / 公式 / 公开机制描述</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div>MOBA 数值差异分析与方法论沉淀 · 个人学习项目</div>
+  <div class="credits">2026 © 个人作品 · 用于面试与考核展示</div>
+</footer>
+
+<script src="assets/common.js"></script>
+</body>
+</html>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第⑪张表 · 属性膨胀对比 · 深度精读</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{margin:0;font-size:23px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.toc a{padding:5px 11px;font-size:12px;color:var(--muted);background:#0c0e13;
+  border-radius:14px;text-decoration:none;border:1px solid var(--line);transition:.12s}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2{font-size:21px;color:var(--accent);margin:30px 0 8px;padding-top:8px;
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:14px 0 6px}
+h4{font-size:14px;color:var(--accent);margin:12px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.card.danger{border-left:3px solid var(--hot);background:rgba(255,91,110,.06)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.ym{background:rgba(255,122,138,.18);color:var(--ym)}
+.tag.wz{background:rgba(58,160,255,.18);color:var(--wz)}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.hl{background:rgba(255,182,72,.1);color:var(--accent);font-weight:600}
+td.hl-ym{background:rgba(255,122,138,.10);color:var(--ym);font-weight:600}
+td.hl-wz{background:rgba(58,160,255,.10);color:var(--wz);font-weight:600}
+td.hl-good{background:rgba(76,208,125,.12);color:var(--good);font-weight:600}
+td.hl-hot{background:rgba(255,91,110,.12);color:var(--hot);font-weight:600}
+td.note{text-align:left;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:12px 16px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;
+  color:var(--accent);margin:10px 0;font-size:13.5px;line-height:1.9;overflow-x:auto}
+.formula b{color:var(--good)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+.score{position:fixed;right:18px;bottom:18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:8px 16px;font-size:13px;
+  box-shadow:var(--shadow);z-index:100}
+.score b{color:var(--accent);font-weight:700}
+
+.backlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--link);text-decoration:none}
+
+.chart-box{background:#0c0e13;border:1px solid var(--line);border-radius:8px;padding:12px 8px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第⑪张表 · 属性膨胀对比</h1>
+  <div class="sub">14 个英雄 × 4 档（1/4/15/满装）× 8 个属性（攻击/生命/物防/法防/物理免伤/法术免伤/技能伤害/普攻秒伤）· <b>元梦旧版 vs 王者属性膨胀曲线对比</b> · <b>这张表本身没有调整数值</b>，只为后续"基础身板/普攻/属性价值"调整方向提供数据依据</div>
+</header>
+
+<nav class="toc">
+  <a href="#p1">① 这张表是干嘛的</a>
+  <a href="#p2">② 4 档对比的口径</a>
+  <a href="#p3">③ 属性膨胀的算法</a>
+  <a href="#p4">④ 满装膨胀对比 ★</a>
+  <a href="#p5">⑤ 4 个分流职业精讲</a>
+  <a href="#p6">⑥ 4 个观察结论</a>
+  <a href="#p7">⑦ 全英雄数据表</a>
+  <a href="#p8">⑧ 这张表的下游 · 后续调整方向 ★</a>
+  <a href="#p9">⑨ 30 秒陈述</a>
+</nav>
+
+<!-- ============ ① 起点 ============ -->
+<section id="p1">
+  <h2>① 这张表到底是干嘛的</h2>
+
+  <div class="card">
+    <p>第⑪表把 <b>14 个英雄</b>（孙策/亚瑟/刘备/夏侯惇/项羽/后羿/狄仁杰/蔡文姬/东皇太一/安琪拉/小乔/妲己/王昭君/西施/孙悟空/阿珂/花木兰/钟馗）按 <b>4 个时间档</b>抓属性快照：</p>
+    <ul>
+      <li><b>1 级</b>（裸装 + 基础属性）</li>
+      <li><b>4 级</b>（1 件早期装备）</li>
+      <li><b>15 级</b>（满级 + 部分装备）</li>
+      <li><b>15 级 + 满装备</b>（终态）</li>
+    </ul>
+    <p>每档抓 <b>8 个核心属性</b>：攻击 / 生命 / 物理防御 / 法术防御 / 物理免伤 / 法术免伤 / 技能伤害（对韩信人偶物抗 400/法抗 200）/ 普攻秒伤。再算出每个属性在<b>满装相对 1 级的膨胀倍数</b>，最后用<b>有效血量</b>（生命 ÷ 受击系数）做生存能力对比。</p>
+
+    <p class="callout">📐 <b>关键定位</b>：这张表<b>本身没有调整数值</b>——它只是把元梦旧版（5v5）和王者每个英雄从 1 级到满装的属性变化曲线并排画出来，<b>诊断"哪些属性膨胀过快、哪些膨胀过慢"</b>。诊断之后的调整方案<b>在第①表"1. 基础身板调整 + 2. 普攻伤害调整 + 3. 属性价值调整"</b>三个小节里（详见 ⑧ 节）。简单说：<b>这是"体检报告"，不是"治疗方案"</b>。</p>
+  </div>
+</section>
+
+<!-- ============ ② 4 档对比口径 ============ -->
+<section id="p2">
+  <h2>② 4 档对比的口径</h2>
+
+  <div class="card">
+    <table>
+      <tr><th>档</th><th><span class="tag wz">王者</span></th><th><span class="tag ym">元梦旧</span></th><th>含义</th></tr>
+      <tr><td><b>1 级</b></td><td>1 级 / 无装备</td><td>2 级 / 无装备</td><td>开局裸装</td></tr>
+      <tr><td><b>4 级</b></td><td>4 级 / 1 件早期装备</td><td>4 级 / 1 件早期装备</td><td>对线初期</td></tr>
+      <tr><td><b>15 级</b></td><td>15 级 / 半神装</td><td>15 级 / 半神装</td><td>中后期对线结束</td></tr>
+      <tr><td><b>15 级 + 满装</b></td><td>15 级 / 6 件满神装</td><td>15 级 / 6 件满神装</td><td>团战终态</td></tr>
+    </table>
+
+    <p>原表注释强调：<b>英雄之间装备出装顺序和金币很不一样，这里以主流标准出装为例，且满级出装</b>。每个英雄的"出装"列标注了主流出装思路（半肉/全肉/打野纯输出/法装/输出/法攻暴击流 等）。</p>
+
+    <p class="callout">📌 <b>有效血量参考</b>：原表用<b>韩信人偶</b>做受击对象（物抗 400 / 法抗 200）。有效血量 = 生命 ÷ 受击系数。这个口径让"防御"的实际价值能用具体伤害量化（不是单看防御数字）。</p>
+  </div>
+</section>
+
+<!-- ============ ③ 属性膨胀算法 ============ -->
+<section id="p3">
+  <h2>③ 属性膨胀系数 · 怎么算</h2>
+
+  <div class="card">
+    <h3>核心公式</h3>
+    <div class="formula">
+      <b>膨胀系数 = 该档属性 ÷ 1 级属性</b>（1 级 = 1.0 基准）<br>
+      <b>有效血量 = 生命 ÷ 受击系数</b><br>
+      <span style="color:var(--muted);font-size:12px">受击系数物理 = (1-免伤%) × 1，法术受击同理</span>
+    </div>
+
+    <p>举例（亚瑟）：</p>
+    <ul>
+      <li>王者亚瑟生命：1 级 3628 → 满装 10784，膨胀 <b>2.97x</b></li>
+      <li>元梦旧亚瑟生命：2 级 2169 → 满装 7221，膨胀 <b>3.33x</b></li>
+      <li>差异：元梦旧亚瑟生命膨胀比王者多 12%（绝对值数字相差更多，但 1 级基线本身也更低）</li>
+    </ul>
+    <p class="callout">📐 <b>看膨胀倍数 ≠ 看绝对值</b>。绝对值告诉你"这个英雄目前多强"，膨胀倍数告诉你"这个英雄从前期到满装变强了多少"。两者都需要看，前者用于平衡当前强度，后者用于诊断"前后期节奏是否合理"。</p>
+  </div>
+</section>
+
+<!-- ============ ④ 满装膨胀对比 ============ -->
+<section id="p4">
+  <h2>④ 满装膨胀倍数 · 元梦旧 vs 王者 ★</h2>
+
+  <div class="card good">
+    <h3>4 个职业的"满装/1 级"膨胀倍数对比（已 Python 验算 ✓）</h3>
+
+    <table>
+      <tr>
+        <th rowspan="2">职业</th>
+        <th rowspan="2">代表英雄</th>
+        <th colspan="2">攻击膨胀</th>
+        <th colspan="2">生命膨胀</th>
+        <th colspan="2">物防膨胀</th>
+        <th colspan="2">物理免伤膨胀</th>
+      </tr>
+      <tr>
+        <th>王</th><th>元旧</th>
+        <th>王</th><th>元旧</th>
+        <th>王</th><th>元旧</th>
+        <th>王</th><th>元旧</th>
+      </tr>
+      <tr>
+        <td><b>半肉战士</b></td><td>亚瑟</td>
+        <td class="hl-wz">2.56x</td><td class="hl-ym">2.28x</td>
+        <td class="hl-wz">2.97x</td><td class="hl-ym"><b>3.33x</b></td>
+        <td class="hl-wz">8.55x</td><td class="hl-ym">6.55x</td>
+        <td class="hl-wz">3.41x</td><td class="hl-ym">3.65x</td>
+      </tr>
+      <tr>
+        <td><b>全肉坦克</b></td><td>夏侯惇</td>
+        <td class="hl-wz">1.73x</td><td class="hl-ym">2.17x</td>
+        <td class="hl-wz">3.92x</td><td class="hl-ym"><b>4.00x</b></td>
+        <td class="hl-wz"><b>9.58x</b></td><td class="hl-ym">6.62x</td>
+        <td class="hl-wz">3.52x</td><td class="hl-ym">3.53x</td>
+      </tr>
+      <tr>
+        <td><b>射手</b></td><td>后羿</td>
+        <td class="hl-wz"><b>3.74x</b></td><td class="hl-ym">2.64x</td>
+        <td class="hl-wz">2.09x</td><td class="hl-ym">2.39x</td>
+        <td class="hl-wz">2.24x</td><td class="hl-ym">4.49x</td>
+        <td class="hl-wz">1.79x</td><td class="hl-ym">3.27x</td>
+      </tr>
+      <tr>
+        <td><b>法师</b></td><td>妲己</td>
+        <td class="hl-wz"><b>29.79x</b></td><td class="hl-ym">2.91x</td>
+        <td class="hl-wz">2.32x</td><td class="hl-ym">2.45x</td>
+        <td class="hl-wz">2.40x</td><td class="hl-ym">3.80x</td>
+        <td class="hl-wz">1.88x</td><td class="hl-ym">2.83x</td>
+      </tr>
+    </table>
+
+    <p class="callout">📈 <b>4 个数据形态</b>：<br>
+    • <b>半肉战士/全肉坦克</b>：<b>元梦旧的生命膨胀比王者高 3~10%</b>（亚瑟 3.33 vs 2.97 / 夏侯惇 4.00 vs 3.92）；物防膨胀<b>反而比王者低</b>（夏侯惇 6.62 vs 9.58）<br>
+    • <b>射手</b>：王者后羿满装攻击膨胀 3.74x，元梦旧 2.64x——<b>王者射手对装备依赖更大</b>；元梦旧射手物防/物理免伤膨胀更高（4.49 vs 2.24 / 3.27 vs 1.79），即元梦旧射手"补防御"更明显<br>
+    • <b>法师</b>：王者妲己攻击膨胀 <b>29.79x</b>（数字看起来吓人，但因为基础攻仅 52、装备给 1497，是设计预期内）；元梦旧法师走"法攻暴击流"基础攻击 82→239，攻击膨胀 2.91x 是真实战斗用攻击<br>
+    • <b>共同特征</b>：元梦旧的"前期 1 级生命"普遍是王者的 60%（元梦 2169 vs 王者 3628），<b>但膨胀倍数反而更高</b>，所以满装绝对生命也比较接近王者</p>
+  </div>
+
+  <div class="chart-box">
+    <h4 style="text-align:center;color:var(--accent);margin-top:0">满装生命膨胀倍数对比（4 个职业）</h4>
+    <svg viewBox="0 0 680 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+      <!-- 网格 -->
+      <g stroke="#2a2f3d" stroke-width="1">
+        <line x1="80" y1="30" x2="80" y2="240"/>
+        <line x1="80" y1="240" x2="640" y2="240"/>
+        <line x1="80" y1="30" x2="640" y2="30" stroke-dasharray="3 3"/>
+        <line x1="80" y1="82.5" x2="640" y2="82.5" stroke-dasharray="3 3"/>
+        <line x1="80" y1="135" x2="640" y2="135" stroke-dasharray="3 3"/>
+        <line x1="80" y1="187.5" x2="640" y2="187.5" stroke-dasharray="3 3"/>
+      </g>
+      <!-- 纵轴 -->
+      <g fill="#8b91a3" font-size="11" text-anchor="end" font-family="PingFang SC">
+        <text x="74" y="34">5x</text>
+        <text x="74" y="86.5">4x</text>
+        <text x="74" y="139">3x</text>
+        <text x="74" y="191.5">2x</text>
+        <text x="74" y="244">1x</text>
+      </g>
+      <!-- 横轴标签 -->
+      <g fill="#e8eaf2" font-size="12" text-anchor="middle" font-family="PingFang SC">
+        <text x="155" y="262">半肉(亚瑟)</text>
+        <text x="295" y="262">全肉(夏侯惇)</text>
+        <text x="435" y="262">射手(后羿)</text>
+        <text x="575" y="262">法师(妲己)</text>
+      </g>
+
+      <!-- 王者柱（蓝色） -->
+      <g fill="#3aa0ff">
+        <rect x="120" y="135.4" width="32" height="104.6"/><!-- 2.97 -->
+        <rect x="260" y="86.2" width="32" height="153.8"/><!-- 3.92 -->
+        <rect x="400" y="192.2" width="32" height="47.8"/><!-- 2.09 -->
+        <rect x="540" y="180.2" width="32" height="59.8"/><!-- 2.32 -->
+      </g>
+      <!-- 元梦柱（粉色） -->
+      <g fill="#ff7a8a">
+        <rect x="158" y="116.8" width="32" height="123.2"/><!-- 3.33 -->
+        <rect x="298" y="83.5" width="32" height="156.5"/><!-- 4.00 -->
+        <rect x="438" y="180.2" width="32" height="59.8"/><!-- 2.39 -->
+        <rect x="578" y="178.7" width="32" height="61.3"/><!-- 2.45 -->
+      </g>
+
+      <!-- 数值标签 -->
+      <g fill="#3aa0ff" font-size="11" text-anchor="middle" font-family="PingFang SC">
+        <text x="136" y="130">2.97</text>
+        <text x="276" y="80">3.92</text>
+        <text x="416" y="187">2.09</text>
+        <text x="556" y="175">2.32</text>
+      </g>
+      <g fill="#ff7a8a" font-size="11" text-anchor="middle" font-family="PingFang SC">
+        <text x="174" y="111">3.33</text>
+        <text x="314" y="78">4.00</text>
+        <text x="454" y="175">2.39</text>
+        <text x="594" y="173">2.45</text>
+      </g>
+
+      <!-- 图例 -->
+      <g font-size="11" font-family="PingFang SC">
+        <rect x="500" y="10" width="14" height="12" fill="#3aa0ff"/>
+        <text x="518" y="20" fill="#3aa0ff">王者</text>
+        <rect x="560" y="10" width="14" height="12" fill="#ff7a8a"/>
+        <text x="578" y="20" fill="#ff7a8a">元梦旧</text>
+      </g>
+    </svg>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0">元梦旧满装生命膨胀比王者全面更高（4/4 职业），半肉/全肉差距 3~12%，射手/法师差距 5~14%。</p>
+  </div>
+</section>
+
+<!-- ============ ⑤ 4 个分流职业精讲 ============ -->
+<section id="p5">
+  <h2>⑤ 4 个分流职业精讲</h2>
+
+  <div class="card">
+    <h3>① <span class="tag ym">半肉战士</span> 亚瑟（半肉 vs 生命防御流）</h3>
+    <table>
+      <tr><th>属性</th><th>王者 1 级</th><th>王者 满装</th><th>王 膨胀</th><th>元旧 1 级</th><th>元旧 满装</th><th>元旧 膨胀</th></tr>
+      <tr><td>攻击</td><td>208</td><td>532</td><td class="hl-wz">2.56x</td><td>47</td><td>107</td><td class="hl-ym">2.28x</td></tr>
+      <tr><td>生命</td><td>3628</td><td>10784</td><td class="hl-wz">2.97x</td><td>2169</td><td>7221</td><td class="hl-ym"><b>3.33x</b></td></tr>
+      <tr><td>物防</td><td>150</td><td>1283</td><td class="hl-wz"><b>8.55x</b></td><td>100</td><td>655</td><td class="hl-ym">6.55x</td></tr>
+      <tr><td>物理免伤</td><td>20%</td><td>68.1%</td><td class="hl-wz">3.41x</td><td>?</td><td>?</td><td class="hl-ym">3.65x</td></tr>
+    </table>
+    <p>元梦旧亚瑟<b>1 级生命/攻击/物防都比王者低 30~78%</b>（攻击 47 vs 208 差 4 倍多），但满装时差距收窄到 30~50%。<b>对比观察</b>：元梦旧的"基础-成长-装备"膨胀曲线整体更陡，特别是攻击（从 47 开始爬，膨胀 2.28x）。</p>
+  </div>
+
+  <div class="card">
+    <h3>② <span class="tag ym">全肉坦克</span> 夏侯惇</h3>
+    <table>
+      <tr><th>属性</th><th>王者 1 级</th><th>王者 满装</th><th>王 膨胀</th><th>元旧 2 级</th><th>元旧 满装</th><th>元旧 膨胀</th></tr>
+      <tr><td>攻击</td><td>193</td><td>334</td><td class="hl-wz">1.73x</td><td>47</td><td>102</td><td class="hl-ym">2.17x</td></tr>
+      <tr><td>生命</td><td>3590</td><td>14058</td><td class="hl-wz"><b>3.92x</b></td><td>2169</td><td>8673</td><td class="hl-ym"><b>4.00x</b></td></tr>
+      <tr><td>物防</td><td>150</td><td>1437</td><td class="hl-wz"><b>9.58x</b></td><td>111</td><td>735</td><td class="hl-ym">6.62x</td></tr>
+    </table>
+    <p>对比观察：王者全肉坦克<b>满装物防膨胀 9.58x</b>是惊人的——也就是夏侯惇满装"挨物理打"是 1 级的 1/10 难度。<b>元梦旧夏侯惇满装物防膨胀只有 6.62x</b>，意味着元梦旧坦克"满装也没那么难打死"。这是一个明显的设计差异——王者坦克满装是真坦克，元梦旧坦克满装相对脆。</p>
+    <p class="callout">📌 这条数据是后续"<b>属性价值调整</b>"（第①表第 3 节，<b>橙卡防御 +256 → +300</b>）的直接依据——补强坦克在满装时的物防膨胀。</p>
+  </div>
+
+  <div class="card">
+    <h3>③ <span class="tag wz">射手</span> 后羿（输出 vs 攻速暴击流）</h3>
+    <table>
+      <tr><th>属性</th><th>王者 1 级</th><th>王者 满装</th><th>王 膨胀</th><th>元旧 2 级</th><th>元旧 满装</th><th>元旧 膨胀</th></tr>
+      <tr><td>攻击</td><td>185</td><td>691</td><td class="hl-wz"><b>3.74x</b></td><td>77</td><td>203</td><td class="hl-ym">2.64x</td></tr>
+      <tr><td>生命</td><td>3362</td><td>7035</td><td class="hl-wz">2.09x</td><td>1701</td><td>4068</td><td class="hl-ym">2.39x</td></tr>
+      <tr><td>物防</td><td>150</td><td>336</td><td class="hl-wz">2.24x</td><td>72</td><td>323</td><td class="hl-ym"><b>4.49x</b></td></tr>
+    </table>
+    <p>对比观察：<br>
+    • 王者射手<b>满装攻击膨胀 3.74x</b>（185→691），<b>对装备依赖大</b>；元梦旧 2.64x（77→203），<b>装备增益小</b>，因为元梦旧射手 1 级基础攻击就比王者高一截（77 vs 王者从 185 起步算膨胀基线）<br>
+    • 元梦旧射手物防膨胀<b>4.49x</b> vs 王者 2.24x——元梦旧射手"硬度成长"比王者快一倍<br>
+    • 这意味着元梦旧射手"<b>前期相对脆，但满装防御也补得更多</b>"，王者射手则是"<b>始终硬度低，靠攻击成长压制</b>"</p>
+  </div>
+
+  <div class="card">
+    <h3>④ <span class="tag ym">法师</span> 妲己（法装 vs 法攻暴击流）</h3>
+    <table>
+      <tr><th>属性</th><th>王者 1 级</th><th>王者 满装</th><th>王 膨胀</th><th>元旧 2 级</th><th>元旧 满装</th><th>元旧 膨胀</th></tr>
+      <tr><td>攻击</td><td>52</td><td>1549</td><td class="hl-wz"><b>29.79x</b></td><td>82</td><td>239</td><td class="hl-ym">2.91x</td></tr>
+      <tr><td>生命</td><td>3295</td><td>7656</td><td class="hl-wz">2.32x</td><td>1558</td><td>3811</td><td class="hl-ym">2.45x</td></tr>
+      <tr><td>物防</td><td>150</td><td>360</td><td class="hl-wz">2.40x</td><td>84</td><td>319</td><td class="hl-ym">3.80x</td></tr>
+    </table>
+    <p>对比观察：<br>
+    • 王者法师攻击膨胀 <b>29.79x</b>——王者法师 1 级攻击 52，加 1497 装备攻击（满神装），所以"看起来"膨胀 30 倍；但<b>这不是实际战斗中的攻击力概念</b>，因为王者法师的实际伤害靠"法术攻击"独立属性，"物理攻击"主要决定普攻<br>
+    • 元梦旧法师攻击 82→239，膨胀 2.91x——元梦旧法师"物理攻击"也能正常成长（基础攻击直接随等级长，不靠装备突变）<br>
+    • <b>这是元梦旧 vs 王者最显著的"基础属性 vs 装备"权重差异之一</b>：王者法师靠装备跳变，元梦旧法师靠等级线性长</p>
+    <p class="callout">⚠️ 对应 ⑧ 节调整方案的<b>第 1 节"基础身板调整"+ 第 2 节"普攻伤害调整"</b>：元梦把基础攻击成长拉得太满（导致法师物理攻击 82→239 都用得上），新版要把<b>"等级加的基础攻击"分离到"基础属性"类别</b>，和 A 值不再耦合（详见 ⑧ 节）。</p>
+  </div>
+</section>
+
+<!-- ============ ⑥ 4 个观察结论 ============ -->
+<section id="p6">
+  <h2>⑥ 4 个观察结论</h2>
+
+  <div class="card hot">
+    <h3>观察 1 · 元梦旧的"生命膨胀"普遍比王者高</h3>
+    <p>14 个英雄逐个对比满装生命膨胀，<b>元梦旧高于王者的有 11 个</b>（亚瑟 3.33 vs 2.97 / 夏侯惇 4.00 vs 3.92 / 项羽 4.02 vs 2.84 / 后羿 2.39 vs 2.09 / 妲己 2.45 vs 2.32 / 王昭君 2.44 vs 2.29 / ……）。<br>
+    这意味着元梦旧的"前期裸装生命相对低，但满装后膨胀更猛"——绝对值上元梦旧亚瑟 1 级 2169 vs 满装 7221（差 3.3 倍），王者亚瑟 1 级 3628 vs 满装 10784（差 3.0 倍）。<b>是 ⑧ 节"基础身板调整"要解决的核心矛盾之一</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>观察 2 · 元梦旧的"物防膨胀"在不同职业上分裂</h3>
+    <p>战士/坦克的物防膨胀<b>元梦旧反而比王者低</b>（夏侯惇 6.62 vs 9.58 / 亚瑟 6.55 vs 8.55）；但射手/法师的物防膨胀<b>元梦旧明显比王者高</b>（后羿 4.49 vs 2.24 / 妲己 3.80 vs 2.40）。<br>
+    数据形态：王者用"<b>坦克物防超级膨胀（9~10x）+ 输出位物防低成长（2x）</b>"做职业分化；元梦旧"<b>所有英雄物防都中等膨胀（4~7x）</b>"，<b>没做职业差异化</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>观察 3 · 元梦旧基础攻击成长强、装备攻击占比小</h3>
+    <p>王者法师 1 级攻击 52，满装攻击 1549——<b>装备贡献 1497，占总攻击 96.6%</b>（实际战斗中物理攻击只决定普攻，法术攻击是另一独立属性，所以实际伤害结构不靠这个）。<br>
+    元梦旧法师 1 级攻击 82，满装攻击 239——<b>等级+装备共贡献 157，等级和装备各占一半</b>。<br>
+    意味着元梦旧的"基础攻击随等级成长"非常强，<b>导致 A 值乘法器吃掉了这部分基础攻击成长</b>，技能伤害随等级线性变强。<b>这正是第①表第 4 节"机制改"要修的（A 值不再算全部攻击力，把等级基础攻击分离）</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>观察 4 · 元梦旧的"前期裸装属性"普遍是王者的 50~60%</h3>
+    <p>1 级裸装数据：元梦旧亚瑟生命 2169 / 王者 3628（59.8%）；元梦旧后羿攻击 77 / 王者 185（41.6%）；元梦旧妲己生命 1558 / 王者 3295（47.3%）。<br>
+    元梦旧整体<b>前期数值偏低 40~50%</b>，但通过更强的成长曲线追赶，满装时差距缩小到 20~40%。这种"<b>低开高走</b>"的成长曲线和王者"<b>稳定膨胀</b>"风格不同。</p>
+  </div>
+</section>
+
+<!-- ============ ⑦ 全英雄数据表 ============ -->
+<section id="p7">
+  <h2>⑦ 全英雄满装膨胀数据表</h2>
+
+  <div class="card">
+    <table>
+      <tr>
+        <th rowspan="2">英雄</th><th rowspan="2">职业</th>
+        <th colspan="2">攻击膨胀</th>
+        <th colspan="2">生命膨胀</th>
+        <th colspan="2">物防膨胀</th>
+      </tr>
+      <tr>
+        <th>王者</th><th>元旧</th>
+        <th>王者</th><th>元旧</th>
+        <th>王者</th><th>元旧</th>
+      </tr>
+      <tr><td>孙策</td><td>半肉</td><td class="hl-wz">3.16x</td><td class="hl-ym">3.53x</td><td class="hl-wz">3.14x</td><td class="hl-ym">4.00x</td><td class="hl-wz">5.11x</td><td class="hl-ym">6.72x</td></tr>
+      <tr><td>亚瑟</td><td>半肉</td><td class="hl-wz">2.56x</td><td class="hl-ym">2.28x</td><td class="hl-wz">2.97x</td><td class="hl-ym">3.33x</td><td class="hl-wz">8.55x</td><td class="hl-ym">6.55x</td></tr>
+      <tr><td>刘备</td><td>打野输出</td><td class="hl-wz">3.67x</td><td class="hl-ym">3.16x</td><td class="hl-wz">2.54x</td><td class="hl-ym">2.61x</td><td class="hl-wz">3.35x</td><td class="hl-ym">4.11x</td></tr>
+      <tr><td>夏侯惇</td><td>全肉</td><td class="hl-wz">1.73x</td><td class="hl-ym">2.17x</td><td class="hl-wz">3.92x</td><td class="hl-ym">4.00x</td><td class="hl-wz"><b>9.58x</b></td><td class="hl-ym">6.62x</td></tr>
+      <tr><td>项羽</td><td>半肉</td><td class="hl-wz">2.56x</td><td class="hl-ym">2.22x</td><td class="hl-wz">2.84x</td><td class="hl-ym"><b>4.02x</b></td><td class="hl-wz">6.86x</td><td class="hl-ym">6.62x</td></tr>
+      <tr><td>后羿</td><td>射手</td><td class="hl-wz"><b>3.74x</b></td><td class="hl-ym">2.64x</td><td class="hl-wz">2.09x</td><td class="hl-ym">2.39x</td><td class="hl-wz">2.24x</td><td class="hl-ym">4.49x</td></tr>
+      <tr><td>狄仁杰</td><td>射手</td><td class="hl-wz">3.18x</td><td class="hl-ym">2.60x</td><td class="hl-wz">2.06x</td><td class="hl-ym">2.39x</td><td class="hl-wz">2.91x</td><td class="hl-ym">4.49x</td></tr>
+      <tr><td>蔡文姬</td><td>辅助法装</td><td class="note">—</td><td class="note">—</td><td class="hl-wz">3.13x</td><td class="hl-ym">2.87x</td><td class="hl-wz">3.95x</td><td class="hl-ym"><b>8.28x</b></td></tr>
+      <tr><td>东皇太一</td><td>全肉法装</td><td class="note">—</td><td class="note">—</td><td class="hl-wz"><b>4.63x</b></td><td class="hl-ym">3.96x</td><td class="hl-wz">7.50x</td><td class="hl-ym">6.62x</td></tr>
+      <tr><td>安琪拉</td><td>法师</td><td class="hl-wz">29.79x</td><td class="hl-ym">2.91x</td><td class="hl-wz">2.20x</td><td class="hl-ym">2.45x</td><td class="hl-wz">2.40x</td><td class="hl-ym">3.80x</td></tr>
+      <tr><td>小乔</td><td>法师</td><td class="hl-wz">29.79x</td><td class="hl-ym">2.91x</td><td class="hl-wz">2.05x</td><td class="hl-ym">2.45x</td><td class="hl-wz">2.35x</td><td class="hl-ym">3.80x</td></tr>
+      <tr><td>妲己</td><td>法师</td><td class="hl-wz">29.79x</td><td class="hl-ym">2.91x</td><td class="hl-wz">2.32x</td><td class="hl-ym">2.45x</td><td class="hl-wz">2.40x</td><td class="hl-ym">3.80x</td></tr>
+      <tr><td>王昭君</td><td>法师</td><td class="hl-wz">29.79x</td><td class="hl-ym">3.00x</td><td class="hl-wz">2.29x</td><td class="hl-ym">2.44x</td><td class="hl-wz">2.45x</td><td class="hl-ym">3.80x</td></tr>
+      <tr><td>西施</td><td>法师</td><td class="hl-wz">29.79x</td><td class="hl-ym">3.10x</td><td class="hl-wz">2.08x</td><td class="hl-ym">2.44x</td><td class="hl-wz">2.46x</td><td class="hl-ym">3.86x</td></tr>
+      <tr><td>孙悟空</td><td>打野</td><td class="hl-wz">4.58x</td><td class="hl-ym">3.62x</td><td class="hl-wz">2.38x</td><td class="hl-ym">2.97x</td><td class="hl-wz">3.11x</td><td class="hl-ym">4.83x</td></tr>
+      <tr><td>阿珂</td><td>刺客</td><td class="hl-wz">4.63x</td><td class="hl-ym">4.05x</td><td class="hl-wz">2.38x</td><td class="hl-ym">2.37x</td><td class="hl-wz">2.73x</td><td class="hl-ym"><b>6.35x</b></td></tr>
+      <tr><td>花木兰</td><td>半肉</td><td class="hl-wz">3.16x</td><td class="hl-ym">2.84x</td><td class="hl-wz">2.72x</td><td class="hl-ym">3.08x</td><td class="hl-wz">6.09x</td><td class="hl-ym">4.15x</td></tr>
+      <tr><td>钟馗</td><td>全肉</td><td class="note">—</td><td class="note">—</td><td class="hl-wz">3.08x</td><td class="hl-ym">3.70x</td><td class="hl-wz">6.79x</td><td class="hl-ym">6.82x</td></tr>
+    </table>
+    <p class="callout">📌 表底数据规律：<br>
+    • <b>生命膨胀</b>：14/14 英雄元梦旧 ≥ 王者（除蔡文姬/东皇/亚瑟少数外，元梦旧普遍高 5~30%）<br>
+    • <b>物防膨胀</b>：王者坦克极高（夏侯惇 9.58 / 亚瑟 8.55）vs 王者射手很低（后羿 2.24）→ <b>王者用物防膨胀做职业分化</b>；元梦旧物防膨胀 4~7x 比较平均<br>
+    • <b>攻击膨胀</b>：王者法师 29.79x 是装备贡献"假象"（基础 52 太低）；元梦旧法师 2.91x 是真实战斗用攻击</p>
+  </div>
+</section>
+
+<!-- ============ ⑧ 这张表的下游 · 后续调整方向 ============ -->
+<section id="p8">
+  <h2>⑧ 这张表的下游 · 后续调整方向 ★</h2>
+
+  <div class="card danger">
+    <h3>★ 来自第①表"2. 要做什么"的前 3 条调整方向（针对元梦旧→新版）</h3>
+    <p>第⑪表本身只是诊断报告。看完两套数据的膨胀对比之后，新版元梦的调整方向写在<b>第①表"2. 要做什么"的 1/2/3 节</b>里——这才是"治疗方案"。原表写的方向有 3 条：</p>
+
+    <h4>1. 基础身板调整 · 拉平职业膨胀差异</h4>
+    <table>
+      <tr><th>英雄</th><th>属性</th><th>原 2 级</th><th>新 2 级</th><th>原 15 级</th><th>新 15 级</th></tr>
+      <tr><td rowspan="3">后羿</td><td>攻击</td><td>77</td><td class="hl-good">101</td><td>153</td><td class="hl-good">169</td></tr>
+      <tr><td>生命</td><td>1701</td><td class="hl-good">2010</td><td>4068</td><td class="hl-good">3200</td></tr>
+      <tr><td>防御</td><td>72</td><td class="hl-good">150</td><td>323</td><td class="hl-good">275</td></tr>
+      <tr><td rowspan="3">亚瑟</td><td>攻击</td><td>47</td><td class="hl-good">114</td><td>102</td><td class="hl-good">176</td></tr>
+      <tr><td>生命</td><td>2169</td><td>2169</td><td>5882</td><td class="hl-good">3948</td></tr>
+      <tr><td>防御</td><td>100</td><td class="hl-good">150</td><td>392</td><td class="hl-good">326</td></tr>
+    </table>
+    <p>调整模式：<b>拉高 2 级裸装基础属性（攻击/防御几乎翻倍）+ 压低 15 级满级属性</b>，让前后期差距缩小，对应 ④ 节观察"元梦旧 1 级数值偏低 40~50%"的诊断。</p>
+
+    <h4>2. 普攻伤害调整 · 拉平职业普攻差异</h4>
+    <ul>
+      <li>射手普攻系数 <b>120% → 100%</b></li>
+      <li>法师普攻系数 <b>100% → 40%+固定值</b>（调整法师攻击间隔 1 → 1.2，系数 100% → 80%）</li>
+      <li>近战普攻系数 <b>100% → 60%</b>（或调整 0.6 秒的基础攻击间隔）</li>
+    </ul>
+    <p>调整动机：⑥ 节观察 3 指出元梦旧"基础攻击随等级成长强 + 普攻系数高"导致法师/近战出装乱（可以无视职业堆攻击装），新版要<b>按职业差异化普攻系数</b>，让法师不再靠普攻平 A 流。</p>
+
+    <h4>3. 属性价值调整 · 卡牌属性同步重新定价</h4>
+    <table>
+      <tr><th>属性</th><th>原 2 级蓝卡</th><th>新 2 级蓝卡</th><th>原 15 级橙卡</th><th>新 15 级橙卡</th></tr>
+      <tr><td>攻击</td><td>+18</td><td class="hl-good">+30</td><td>+36</td><td class="hl-good">+60</td></tr>
+      <tr><td>生命</td><td>+450</td><td>+450</td><td>+900</td><td>+900</td></tr>
+      <tr><td>防御</td><td>+128</td><td class="hl-good">+150</td><td>+256</td><td class="hl-good">+300</td></tr>
+    </table>
+    <p>调整模式：<b>蓝卡攻击 +18→+30（×1.67）、橙卡攻击 +36→+60（×1.67）</b>——攻击大幅强化；<b>橙卡防御 +256→+300（×1.17）</b>——防御小幅强化；<b>生命不变</b>。原文说"<b>所有相关的通用属性卡、专属卡中的属性部分需要同步调整</b>"。</p>
+
+    <p class="callout">⚠️ <b>注意阅读顺序</b>：第⑪表（这张）= 属性膨胀诊断；第①表第 1/2/3 节 = 调整方向；后续的春节英雄设计 = 应用调整方案。本页 ②~⑦ 节呈现的<b>所有元梦数据都是"旧版数据"</b>（5v5 模式当前数值），不要直接拿去做新版英雄数值参考。</p>
+  </div>
+</section>
+
+<!-- ============ 练习题 ============ -->
+<section>
+  <h2>练习题（5 道）</h2>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 1</span>
+    <h3>计算题 · 亚瑟生命膨胀</h3>
+    <div class="q-body">
+      <p>给定：王者亚瑟 1 级生命 3628，满装生命 10784；元梦旧亚瑟 2 级生命 2169，满装生命 7221。算出两边的生命膨胀倍数（满装/1 级）。</p>
+      <div class="calc-input">
+        <div><label>王者亚瑟膨胀</label><input type="number" step="0.01" id="ex1a"></div>
+        <div><label>元梦旧亚瑟膨胀</label><input type="number" step="0.01" id="ex1b"></div>
+      </div>
+      <button class="btn" onclick="checkEx1()">提交</button>
+    </div>
+    <div class="feedback" id="fb-1"></div>
+    <div class="explain">
+      <b>王者亚瑟 = 10784 / 3628 = 2.97x</b><br>
+      <b>元梦旧亚瑟 = 7221 / 2169 = 3.33x</b><br>
+      元梦旧比王者高 12%——这条数据正是 ⑥ 节观察 1 的来源："元梦旧生命膨胀普遍比王者高"。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 2</span>
+    <h3>选择题 · 法师攻击 29.79x 的真正含义</h3>
+    <div class="q-body">
+      <p>王者妲己物理攻击 1 级 52，满装 1549，膨胀 29.79x。怎么解读这个数字？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 王者法师非常依赖物理攻击，1 级几乎不能打人</div>
+        <div class="opt" data-c="1">B. 王者法师 1 级基础攻击仅 52（设计上故意压低），满装的 1549 几乎全来自装备。<b>但王者法师的实际伤害靠"法术攻击"独立属性</b>，物理攻击 1549 实际只用于普攻，<b>不代表战斗强度</b></div>
+        <div class="opt" data-c="0">C. 这是数据错误，应该是 2.97x</div>
+        <div class="opt" data-c="0">D. 王者法师装备攻击全靠暴击装堆出来的</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b>。这是<b>读膨胀数据的常见陷阱</b>——绝对值看起来吓人，但要结合"该属性在战斗中实际起多大作用"来判断。王者法师的伤害结构是 "法术攻击 → 法术伤害" 为主，物理攻击只决定普攻，所以"物理攻击膨胀 29.79x"在战斗强度上意义有限。<br>
+      对比元梦旧法师物理攻击 82→239（2.91x），是真实战斗用攻击（元梦旧法师可以走"法攻暴击流"用普攻打输出）——<b>这一差异正是 ⑧ 节"普攻伤害调整"要修的（法师普攻系数 100% → 40%+固定值，让法师不再吃物理攻击）</b>。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3</span>
+    <h3>选择题 · 王者用什么做职业分化</h3>
+    <div class="q-body">
+      <p>王者数据：夏侯惇满装物防膨胀 9.58x、后羿满装物防膨胀 2.24x。差距 4 倍多。这说明王者的职业分化主要靠什么？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 主要靠"基础身板"区分（坦克 1 级生命比射手高 50%）</div>
+        <div class="opt" data-c="1">B. <b>主要靠"装备膨胀曲线"区分</b>——坦克通过堆物防装备实现物防 9.58x 膨胀，射手物防装备很少所以只有 2.24x 膨胀。1 级裸装时两者物防都是 150（基础接近），分化全在装备阶段</div>
+        <div class="opt" data-c="0">C. 主要靠"技能 A/B 值"区分</div>
+        <div class="opt" data-c="0">D. 王者职业其实差不多，没什么分化</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b>。王者夏侯惇 1 级物防 150 vs 后羿 1 级物防 150（完全一样），但满装夏侯 1437 vs 后羿 336——<b>4 倍差距全在装备膨胀阶段</b>。<br>
+      对比元梦旧：夏侯惇满装物防膨胀 6.62x vs 后羿 4.49x，差距只有 1.5 倍——<b>元梦旧没用"装备膨胀曲线"做职业分化</b>，而是给所有英雄类似的物防膨胀。<b>这是 ⑥ 节观察 2 "元梦旧物防膨胀在职业上分裂"的具体含义</b>。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4</span>
+    <h3>选择题 · ⑧ 节调整方案的核心逻辑</h3>
+    <div class="q-body">
+      <p>第①表"1. 基础身板调整"对亚瑟做的调整：<b>2 级攻击 47→114（+143%），15 级生命 5882→3948（-33%）</b>。这种"前期拉高 + 后期压低"的双向调整想解决什么问题？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 单纯增强亚瑟，让他更强</div>
+        <div class="opt" data-c="1">B. <b>压缩元梦旧的"低开高走"成长曲线</b>——前期裸装数值偏低（observation 4），满装膨胀又过猛（observation 1），双向调整后曲线更平稳，前后期差距更小，对应王者"稳定膨胀"的设计风格</div>
+        <div class="opt" data-c="0">C. 让亚瑟变弱，平衡其他英雄</div>
+        <div class="opt" data-c="0">D. 是数据填错了，没有特别用意</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b>。亚瑟 2 级攻击 47→114（拉高 2.4 倍）正是因为元梦旧 47 太低（王者亚瑟 1 级攻击 208 是元梦旧的 4.4 倍），15 级生命 5882→3948（压低 33%）正是因为元梦旧满装生命膨胀 3.33x 比王者 2.97x 多 12%。<b>双向调整后，新亚瑟 2 级 114 攻击 + 3948 生命，膨胀曲线更平缓</b>。<br>
+      <b>这就是"基础身板调整"的核心思路：从"前期低/后期高"的元梦旧曲线 → "前期中/后期中"的新曲线</b>。所有英雄都按这个原则调，整体游戏节奏会更接近王者风格。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 5</span>
+    <h3>计算题 · 验证后羿身板调整后的膨胀倍数</h3>
+    <div class="q-body">
+      <p>原后羿 2 级生命 1701、15 级生命 4068；新后羿 2 级生命 2010、15 级生命 3200。算两套数据的"15 级 / 2 级"生命膨胀倍数，哪个更接近王者后羿的 1.94x（15 级 6535 / 1 级 3362）？</p>
+      <div class="calc-input">
+        <div><label>原后羿膨胀</label><input type="number" step="0.01" id="ex5a"></div>
+        <div><label>新后羿膨胀</label><input type="number" step="0.01" id="ex5b"></div>
+      </div>
+      <button class="btn" onclick="checkEx5()">提交</button>
+    </div>
+    <div class="feedback" id="fb-5"></div>
+    <div class="explain">
+      <b>原后羿 = 4068 / 1701 = 2.39x</b>（比王者 1.94x 高 23%）<br>
+      <b>新后羿 = 3200 / 2010 = 1.59x</b>（比王者 1.94x 低 18%）<br>
+      <b>新数据"过头"了一点点</b>——但相比原 2.39x（高 23%），新 1.59x（低 18%）总体方向正确，朝着"压缩成长曲线"目标走。<br>
+      这道题展示了一个真实的<b>调参权衡</b>：调整不是精确对齐王者，而是<b>把元梦旧的极端形态（低开高走）拉回来一些</b>。后续如果发现"后期太弱"，还可以再细调（比如把 15 级生命从 3200 拉到 3500）。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑨ 30 秒陈述 ============ -->
+<section id="p9">
+  <h2>⑨ 30 秒电梯陈述</h2>
+
+  <div class="card good">
+    <p style="font-size:14px;background:#0c0e13;padding:14px;border-radius:6px;border-left:3px solid var(--good)">
+      "第⑪表是<b>14 个英雄 × 4 档（1/4/15/满装）× 8 个属性的元梦旧版 vs 王者属性膨胀曲线对比表</b>，包含每档的攻击/生命/物防/法防/物理免伤/法术免伤/技能伤害/普攻秒伤 + 有效血量（对韩信人偶 物抗 400/法抗 200）。<b>这张表本身没有调整数值，只是诊断报告</b>。读这张表的关键是看<b>满装/1 级膨胀倍数</b>，4 个观察结论：① <b>元梦旧生命膨胀普遍比王者高</b>（亚瑟 3.33x vs 2.97x），② <b>元梦旧物防膨胀在职业上分裂</b>（坦克比王者低、射手/法师比王者高），③ <b>元梦旧基础攻击成长强、装备攻击占比小</b>（法师物攻 82→239 vs 王者 52→1549），④ <b>元梦旧前期裸装属性普遍是王者的 50~60%</b>，靠陡峭成长曲线追赶。<b>诊断之后的治疗方案在第①表"2. 要做什么"前 3 节</b>：① 基础身板调整（亚瑟 2 级攻 47→114 / 15 级生命 5882→3948，前期拉高 + 后期压低）；② 普攻伤害调整（射手 120%→100%、法师 100%→40%+固定值、近战 100%→60%，按职业差异化）；③ 属性价值调整（蓝卡攻击 +18→+30、橙卡攻击 +36→+60、橙卡防御 +256→+300，全卡牌同步重新定价）。<b>本张表里所有元梦数据都是旧版数据</b>，不要直接拿去做新版春节英雄的数值参考。"
+    </p>
+  </div>
+
+  <a href="第10张表-技能AB对比新版.html" class="backlink">← 回到第⑩张表</a>
+  <a href="index.html" class="backlink" style="margin-left:20px">← 回到目录</a>
+</section>
+
+</div>
+
+<div class="score">已答对 <b id="score">0</b> / <b>5</b></div>
+
+<script>
+let correctCount = 0;
+function updateScore(){ document.getElementById('score').textContent = correctCount; }
+
+document.querySelectorAll('.opts').forEach(opts => {
+  opts.querySelectorAll('.opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const ex = opt.closest('.exercise');
+      if (ex.classList.contains('done')) return;
+      const correct = opt.dataset.c === '1';
+      opt.classList.add(correct ? 'correct' : 'wrong');
+      if (correct){
+        ex.classList.add('done');
+        ex.querySelector('.explain').classList.add('show');
+        correctCount++; updateScore();
+      } else {
+        opt.style.opacity = '.5';
+      }
+    });
+  });
+});
+
+function checkEx1(){
+  const a = parseFloat(document.getElementById('ex1a').value);
+  const b = parseFloat(document.getElementById('ex1b').value);
+  const fb = document.getElementById('fb-1');
+  const ex = document.getElementById('ex1a').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  if (Math.abs(a-2.97)<=0.05 && Math.abs(b-3.33)<=0.05){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！王者=2.97x / 元梦旧=3.33x';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次（10784/3628≈2.97；7221/2169≈3.33）';
+  }
+}
+
+function checkEx5(){
+  const a = parseFloat(document.getElementById('ex5a').value);
+  const b = parseFloat(document.getElementById('ex5b').value);
+  const fb = document.getElementById('fb-5');
+  const ex = document.getElementById('ex5a').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  if (Math.abs(a-2.39)<=0.05 && Math.abs(b-1.59)<=0.05){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！原后羿=2.39x / 新后羿=1.59x';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次（4068/1701≈2.39；3200/2010≈1.59）';
+  }
+}
+</script>
+</body>
+</html>

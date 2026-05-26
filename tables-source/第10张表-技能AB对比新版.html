@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第⑩张表 · 技能AB对比（新版）· 深度精读</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{margin:0;font-size:23px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.toc a{padding:5px 11px;font-size:12px;color:var(--muted);background:#0c0e13;
+  border-radius:14px;text-decoration:none;border:1px solid var(--line);transition:.12s}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2{font-size:21px;color:var(--accent);margin:30px 0 8px;padding-top:8px;
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:14px 0 6px}
+h4{font-size:14px;color:var(--accent);margin:12px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.card.danger{border-left:3px solid var(--hot);background:rgba(255,91,110,.06)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.ym{background:rgba(255,122,138,.18);color:var(--ym)}
+.tag.wz{background:rgba(58,160,255,.18);color:var(--wz)}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.hl{background:rgba(255,182,72,.1);color:var(--accent);font-weight:600}
+td.hl-ym{background:rgba(255,122,138,.10);color:var(--ym);font-weight:600}
+td.hl-wz{background:rgba(58,160,255,.10);color:var(--wz);font-weight:600}
+td.hl-good{background:rgba(76,208,125,.12);color:var(--good);font-weight:600}
+td.hl-hot{background:rgba(255,91,110,.12);color:var(--hot);font-weight:600}
+td.note{text-align:left;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:12px 16px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;
+  color:var(--accent);margin:10px 0;font-size:13.5px;line-height:1.9;overflow-x:auto}
+.formula b{color:var(--good)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+.score{position:fixed;right:18px;bottom:18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:8px 16px;font-size:13px;
+  box-shadow:var(--shadow);z-index:100}
+.score b{color:var(--accent);font-weight:700}
+
+.backlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--link);text-decoration:none}
+
+.legend{display:flex;gap:18px;justify-content:center;margin:8px 0 0;font-size:12px;color:var(--muted)}
+.legend .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.chart-box{background:#0c0e13;border:1px solid var(--line);border-radius:8px;padding:12px 8px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第⑩张表 · 技能AB对比（新版）</h1>
+  <div class="sub">9 个英雄 × 1/2/3 技能 × 三档对比（前期/中期/满级）· <b>元梦（旧版/5v5）vs 王者</b> AB 值原始数据对比 · <b>这张表本身没有调整数值</b>，只为后续的"技能伤害机制调整"提供参考依据</div>
+</header>
+
+<nav class="toc">
+  <a href="#p1">① 这张表是干嘛的</a>
+  <a href="#p2">② 核心机制差异 ★</a>
+  <a href="#p3">③ 三档对比的口径</a>
+  <a href="#p4">④ A 值占比演化图 ★</a>
+  <a href="#p5">⑤ 4 个代表英雄精讲</a>
+  <a href="#p6">⑥ 4 个观察结论</a>
+  <a href="#p7">⑦ 全英雄数据表</a>
+  <a href="#p8">⑧ 这张表的下游 · 后续调整方向 ★</a>
+  <a href="#p9">⑨ 30 秒陈述</a>
+</nav>
+
+<!-- ============ ① 起点 ============ -->
+<section id="p1">
+  <h2>① 这张表到底是干嘛的</h2>
+
+  <div class="card">
+    <p>第⑩表把 <b>9 个王者英雄</b>（阿珂/赵云/小乔/武则天/妲己/虞姬/程咬金/吕布/后羿）的 1/2/3 技能拉过来，<b>同时填入元梦（旧版/5v5 模式）数值和王者数值</b>，按"前期/中期/满级"三档算出每个技能的：</p>
+    <ul>
+      <li><b>A 值</b>（百分比攻击加成）和 <b>B 值</b>（固定数值，技能 1 级和满级各一档）</li>
+      <li>该阶段的<b>攻击力</b>（含等级成长 + 装备）</li>
+      <li><b>A 值 = A × 攻击力</b>（A 部分提供的伤害）</li>
+      <li><b>技能总伤害 = A 值 + B 值</b></li>
+      <li><b>A 值占比 = A 值 ÷ 技能总伤害</b>（衡量"A 主导"还是"B 主导"）</li>
+    </ul>
+
+    <p class="callout">📐 <b>关键定位</b>：这张表<b>本身没有做任何调整</b>——它只是把元梦旧版和王者的原始 AB 值并排摆出来对比，<b>暴露两套机制的差异</b>。差异暴露之后，<b>调整方案在第①表"4. 技能伤害机制调整"里</b>（详见 ⑧ 节）。简单说：<b>这是"诊断报告"，不是"治疗方案"</b>。</p>
+  </div>
+</section>
+
+<!-- ============ ② 核心机制差异 ============ -->
+<section id="p2">
+  <h2>② 核心机制差异 ★</h2>
+
+  <div class="card danger">
+    <h3>★ 元梦（旧）vs 王者：A 值乘数对象不同</h3>
+
+    <p>看这张表前必须先理清一个底层差异——A 值乘数对象在两个游戏里完全不同：</p>
+
+    <table>
+      <tr><th>差异</th><th><span class="tag ym">元梦（旧）</span></th><th><span class="tag wz">王者</span></th></tr>
+      <tr>
+        <td><b>A 值 × 什么</b></td>
+        <td>× <b>最终攻击力</b><br>（基础攻击 + 等级成长 + 装备，全包）</td>
+        <td>× <b>额外攻击力</b><br>（仅装备给的攻击，不含基础+成长）</td>
+      </tr>
+      <tr>
+        <td><b>B 值成长来源</b></td>
+        <td><b>等级</b>（每级递增）</td>
+        <td><b>技能加点</b>（投点升级）</td>
+      </tr>
+      <tr>
+        <td><b>前期 A 部分贡献</b></td>
+        <td>已经很大（基础攻击就有 50~90）</td>
+        <td>几乎为 0（没装备 → 额外攻击 = 0）</td>
+      </tr>
+      <tr>
+        <td><b>后期 A 部分贡献</b></td>
+        <td>稳定增长（攻击 200~250）</td>
+        <td>剧烈增长（额外攻击 300~1500+）</td>
+      </tr>
+    </table>
+
+    <p class="callout">⚠️ <b>这一个机制差异决定了整张表的所有数据形态</b>：王者前期 B 主导（A% 5%~15%）、后期 A 主导（A% 30%~70%）；元梦旧版不分阶段，A% 始终 50%~70%。读这张表本质就是读"两条曲线"，对比之后才知道<b>元梦旧版的形态需要往王者那种"前期 B 主导→后期 A 主导"的演化结构靠拢</b>——这正是 ⑧ 节调整方案的出发点。</p>
+  </div>
+
+  <div class="card">
+    <h3>技能伤害公式（共用）</h3>
+    <div class="formula">
+      技能伤害 = <b>A × 攻击力</b> + <b>B</b><br>
+      A 值占比 = (A × 攻击力) ÷ 技能伤害
+    </div>
+    <p>公式两边都一样，<b>差别只在"A 乘的攻击力是哪种"</b>——这个看似简单的差异，造就了完全不同的数值曲线。</p>
+  </div>
+</section>
+
+<!-- ============ ③ 三档对比的口径 ============ -->
+<section id="p3">
+  <h2>③ 三档对比的口径（来自原表注释）</h2>
+
+  <div class="card">
+    <table>
+      <tr><th>档位</th><th><span class="tag ym">元梦</span></th><th><span class="tag wz">王者</span></th><th>含义</th></tr>
+      <tr>
+        <td><b>前期</b></td>
+        <td>2 级 / 技能 1 级<br><span class="tag">无装备</span></td>
+        <td>1 级 / 技能 1 级<br><span class="tag">无装备</span></td>
+        <td>开局裸装、技能刚学</td>
+      </tr>
+      <tr>
+        <td><b>中期</b></td>
+        <td>10 级 / 技能 5 级<br><span class="tag">10 卡</span></td>
+        <td>11 级 / 技能 6 级<br><span class="tag">鞋子+2 神装</span></td>
+        <td>核心装成型、技能小满级</td>
+      </tr>
+      <tr>
+        <td><b>满级</b></td>
+        <td>15 级 / 技能 5 级<br><span class="tag">满神装</span></td>
+        <td>15 级 / 技能 6 级<br><span class="tag">满神装</span></td>
+        <td>对线打完、装备打满</td>
+      </tr>
+    </table>
+
+    <p class="callout">📌 中期取"元梦 10 级 / 王者 11 级"是因为<b>这两个等级小技能正好可以满级</b>——保证前/中/满三档都对应"技能等级一档"，避免技能升级带来的额外噪声。<br>
+    <b>关键提示</b>：王者前期 1 级裸装 → <b>额外攻击力 = 0</b>（这是王者"前期 A% 几乎为 0"的根本原因）。</p>
+  </div>
+</section>
+
+<!-- ============ ④ A 值占比演化图 ============ -->
+<section id="p4">
+  <h2>④ A 值占比演化图 ★</h2>
+
+  <div class="card good">
+    <h3>4 个代表英雄的"A 值占比演化"曲线</h3>
+    <p>挑 4 个最具代表性的英雄看 1 技能 A% 在三档下的演化（横轴：前/中/满；纵轴：A 值占比）：</p>
+
+    <div class="chart-box">
+      <svg viewBox="0 0 680 360" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- 网格 -->
+        <g stroke="#2a2f3d" stroke-width="1">
+          <line x1="80" y1="40" x2="80" y2="300"/>
+          <line x1="80" y1="300" x2="640" y2="300"/>
+          <line x1="80" y1="40" x2="640" y2="40" stroke-dasharray="3 3"/>
+          <line x1="80" y1="105" x2="640" y2="105" stroke-dasharray="3 3"/>
+          <line x1="80" y1="170" x2="640" y2="170" stroke-dasharray="3 3"/>
+          <line x1="80" y1="235" x2="640" y2="235" stroke-dasharray="3 3"/>
+        </g>
+        <!-- 纵轴标签 -->
+        <g fill="#8b91a3" font-size="11" text-anchor="end" font-family="PingFang SC">
+          <text x="74" y="44">100%</text>
+          <text x="74" y="109">75%</text>
+          <text x="74" y="174">50%</text>
+          <text x="74" y="239">25%</text>
+          <text x="74" y="304">0%</text>
+        </g>
+        <!-- 横轴标签 -->
+        <g fill="#e8eaf2" font-size="13" text-anchor="middle" font-family="PingFang SC">
+          <text x="173" y="325">前期（裸装）</text>
+          <text x="360" y="325">中期</text>
+          <text x="547" y="325">满级</text>
+        </g>
+
+        <!-- 元梦 4 条曲线（粉色系） -->
+        <!-- 阿珂 1 技能：54.6% / 64.1% / 70.8% -->
+        <polyline points="173,158 360,114 547,86" fill="none" stroke="#ff7a8a" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="173" cy="158" r="4" fill="#ff7a8a"/>
+        <circle cx="360" cy="114" r="4" fill="#ff7a8a"/>
+        <circle cx="547" cy="86" r="4" fill="#ff7a8a"/>
+
+        <!-- 妲己 1 技能：57.1% / 60.9% / 68.1% -->
+        <polyline points="173,151 360,128 547,97" fill="none" stroke="#ffb648" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="173" cy="151" r="4" fill="#ffb648"/>
+        <circle cx="360" cy="128" r="4" fill="#ffb648"/>
+        <circle cx="547" cy="97" r="4" fill="#ffb648"/>
+
+        <!-- 程咬金 1 技能：50.9% / 46.0% / 53.1% -->
+        <polyline points="173,168 360,180 547,162" fill="none" stroke="#4cd07d" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="173" cy="168" r="4" fill="#4cd07d"/>
+        <circle cx="360" cy="180" r="4" fill="#4cd07d"/>
+        <circle cx="547" cy="162" r="4" fill="#4cd07d"/>
+
+        <!-- 吕布 1 技能：55.7% / 62.2% / 67.1% -->
+        <polyline points="173,155 360,138 547,125" fill="none" stroke="#ba7fff" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="173" cy="155" r="4" fill="#ba7fff"/>
+        <circle cx="360" cy="138" r="4" fill="#ba7fff"/>
+        <circle cx="547" cy="125" r="4" fill="#ba7fff"/>
+
+        <text x="565" y="80" fill="#ff7a8a" font-size="11" font-family="PingFang SC">阿珂 元</text>
+        <text x="565" y="100" fill="#ffb648" font-size="11" font-family="PingFang SC">妲己 元</text>
+        <text x="565" y="129" fill="#ba7fff" font-size="11" font-family="PingFang SC">吕布 元</text>
+        <text x="565" y="166" fill="#4cd07d" font-size="11" font-family="PingFang SC">程咬金 元</text>
+
+        <!-- 王者 4 条曲线（蓝色系，虚线） -->
+        <!-- 阿珂 1 技能：10.5% / 33.9% / 58.0% -->
+        <polyline points="173,273 360,212 547,150" fill="none" stroke="#3aa0ff" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="round"/>
+        <circle cx="173" cy="273" r="4" fill="#3aa0ff"/>
+        <circle cx="360" cy="212" r="4" fill="#3aa0ff"/>
+        <circle cx="547" cy="150" r="4" fill="#3aa0ff"/>
+
+        <!-- 妲己 1 技能：9.9% / 46.6% / 68.0% -->
+        <polyline points="173,274 360,179 547,99" fill="none" stroke="#7bb8ff" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="round"/>
+        <circle cx="173" cy="274" r="4" fill="#7bb8ff"/>
+        <circle cx="360" cy="179" r="4" fill="#7bb8ff"/>
+        <circle cx="547" cy="99" r="4" fill="#7bb8ff"/>
+
+        <!-- 程咬金 1 技能：4.0% / 2.0% / 8.5% -->
+        <polyline points="173,290 360,295 547,278" fill="none" stroke="#3a7dca" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="round"/>
+        <circle cx="173" cy="290" r="4" fill="#3a7dca"/>
+        <circle cx="360" cy="295" r="4" fill="#3a7dca"/>
+        <circle cx="547" cy="278" r="4" fill="#3a7dca"/>
+
+        <!-- 吕布 1 技能：14.7% / 24.0% / 48.6% -->
+        <polyline points="173,262 360,238 547,174" fill="none" stroke="#5fb3ff" stroke-width="2.5" stroke-dasharray="6 3" stroke-linecap="round"/>
+        <circle cx="173" cy="262" r="4" fill="#5fb3ff"/>
+        <circle cx="360" cy="238" r="4" fill="#5fb3ff"/>
+        <circle cx="547" cy="174" r="4" fill="#5fb3ff"/>
+
+        <text x="565" y="153" fill="#3aa0ff" font-size="11" font-family="PingFang SC">阿珂 王</text>
+        <text x="565" y="103" fill="#7bb8ff" font-size="11" font-family="PingFang SC">妲己 王</text>
+        <text x="565" y="178" fill="#5fb3ff" font-size="11" font-family="PingFang SC">吕布 王</text>
+        <text x="565" y="282" fill="#3a7dca" font-size="11" font-family="PingFang SC">程咬金 王</text>
+
+        <!-- 标题 -->
+        <text x="360" y="22" fill="#ffb648" font-size="14" text-anchor="middle" font-weight="600" font-family="PingFang SC">A 值占比演化（实线=元梦旧版，虚线=王者）</text>
+      </svg>
+    </div>
+
+    <p class="callout">📈 看图就懂：<b>元梦旧版曲线（实线）几乎是平的</b>——前期就有 50%~60%，满级才到 65%~70%，三档差距不大。<b>王者曲线（虚线）是斜上去的</b>——前期普遍 5%~15%（B 主导），中期跳到 25%~50%，满级冲到 50%~70%（追上元梦）。<br>
+    程咬金（绿+深蓝）是<b>反例</b>：王者里他的 A 值被压到极低（A=0.8），满级也只爬到 8% A%——王者用低 A 值把他锁定在"前期能打但后期靠不住"的坦克定位，元梦旧版没做这种区分。<br>
+    <b>注意</b>：这两条曲线只是<b>当前对比的数据形态</b>——元梦旧版需要往哪儿调还要看 ⑧ 节调整方案。</p>
+  </div>
+</section>
+
+<!-- ============ ⑤ 4 个代表英雄精讲 ============ -->
+<section id="p5">
+  <h2>⑤ 4 个代表英雄精讲</h2>
+
+  <div class="card">
+    <h3>① <span class="tag ym">阿珂</span> 1 技能 · 标准刺客</h3>
+    <table>
+      <tr><th>项</th><th>元梦旧</th><th>王者</th></tr>
+      <tr><td>A 值</td><td class="hl-ym">1.3</td><td class="hl-wz">0.65</td></tr>
+      <tr><td>B 值（1级/满级）</td><td class="hl-ym">81 / 141</td><td class="hl-wz">150 / 250</td></tr>
+      <tr><td>前期 A%</td><td class="hl-ym">54.6%</td><td class="hl-wz">10.5%</td></tr>
+      <tr><td>中期 A%</td><td class="hl-ym">64.1%</td><td class="hl-wz">33.9%</td></tr>
+      <tr><td>满级 A%</td><td class="hl-ym">70.8%</td><td class="hl-wz">58.0%</td></tr>
+    </table>
+    <p>元梦旧版 A 是王者的 2 倍（1.3 vs 0.65），B 反而只有王者的一半（81 vs 150）。元梦旧版 A% 三档稳定在 55~70；王者从 10% 起步追到 58%。<b>对比对象</b>：王者前期裸装基本不打 A 部分，元梦旧版从一开始就让 A 部分占一半。</p>
+  </div>
+
+  <div class="card">
+    <h3>② <span class="tag wz">武则天</span> 1 技能 · 王者特殊低 A 模型</h3>
+    <table>
+      <tr><th>项</th><th>元梦旧</th><th>王者</th></tr>
+      <tr><td>A 值</td><td class="hl-ym">1.155</td><td class="hl-wz">0.47</td></tr>
+      <tr><td>B 值（1级/满级）</td><td class="hl-ym">78 / 129</td><td class="hl-wz">360 / 660</td></tr>
+      <tr><td>前期 A%</td><td class="hl-ym">54.5%</td><td class="hl-wz">6.4%</td></tr>
+      <tr><td>满级 A%</td><td class="hl-ym">66.5%</td><td class="hl-wz">53.1%</td></tr>
+    </table>
+    <p>原表注释直接写：<b>"武则天在王者里面是出名的特殊模型，A 值低"</b>。王者 A=0.47 是全表最低之一，B=360/660 几乎是阿珂的 3 倍。元梦旧版给到 1.155 的 A 值，B 只有 78（王者 360 的 22%）。<br>
+    <b>对比观察</b>：王者武则天的 A/B 配比有意识做成"低 A 高 B"，元梦旧版没复用这套设定。</p>
+  </div>
+
+  <div class="card">
+    <h3>③ <span class="tag wz">程咬金</span> 1 技能 · 王者 A% 三档都低于 10%</h3>
+    <table>
+      <tr><th>项</th><th>元梦旧</th><th>王者</th></tr>
+      <tr><td>A 值</td><td class="hl-ym">1.4</td><td class="hl-wz">0.8</td></tr>
+      <tr><td>B 值（1级/满级）</td><td class="hl-ym">96 / 158</td><td class="hl-wz">250 / 500</td></tr>
+      <tr><td>前期 A%</td><td class="hl-ym">50.9%</td><td class="hl-wz">4.0%</td></tr>
+      <tr><td>中期 A%</td><td class="hl-ym">46.0%</td><td class="hl-wz">2.0%</td></tr>
+      <tr><td>满级 A%</td><td class="hl-ym">53.1%</td><td class="hl-wz">8.5%</td></tr>
+    </table>
+    <p>原表注释：<b>"王者里面程咬金只能出纯肉或者半肉"</b>。王者 A% 三档都低于 10%——满级 A=0.8 × 装备攻击 还是远小于 B=500，所以堆攻击装他技能也不会变强多少。元梦旧版给 A=1.4，A% 一直保持在 50% 上下。<br>
+    <b>对比观察</b>：同一个英雄在两套数值里"是否吃攻击装"是反过来的。</p>
+  </div>
+
+  <div class="card">
+    <h3>④ <span class="tag ym">妲己</span> 1 技能 · 满级 A% 双方重合</h3>
+    <table>
+      <tr><th>项</th><th>元梦旧</th><th>王者</th></tr>
+      <tr><td>A 值</td><td class="hl-ym">2.528</td><td class="hl-wz">1.2</td></tr>
+      <tr><td>B 值（1级/满级）</td><td class="hl-ym">171 / 283</td><td class="hl-wz">570 / 895</td></tr>
+      <tr><td>前期 A%</td><td class="hl-ym">57.1%</td><td class="hl-wz">9.9%</td></tr>
+      <tr><td>中期 A%</td><td class="hl-ym">60.9%</td><td class="hl-wz">46.6%</td></tr>
+      <tr><td>满级 A%</td><td class="hl-ym">68.1%</td><td class="hl-wz">68.0%</td></tr>
+    </table>
+    <p>满级 A% 两边几乎完全重合（68.1% vs 68.0%）——满级阶段两套数据给出的"A/B 比例"恰好相等。差别只在"达到这个结构的路径"：王者从 9.9% 一路爬上去，元梦旧版从 57% 起步。</p>
+  </div>
+</section>
+
+<!-- ============ ⑥ 4 个观察结论 ============ -->
+<section id="p6">
+  <h2>⑥ 4 个观察结论</h2>
+
+  <div class="card hot">
+    <h3>观察 1 · 元梦旧版 A% 扁平，王者 A% 陡升</h3>
+    <p>元梦旧版 9 个英雄的 A% 在前/中/满三档基本落在 <b>50% ~ 70%</b> 之间（除程咬金略低），三档差距只有 10~20 个百分点。王者前期 A% 普遍 <b>5% ~ 15%</b>，满级冲到 <b>30% ~ 70%</b>，三档差距 40~60 个百分点。<br>
+    数据形态层面：<b>元梦旧版"前后期都靠 A"，王者"前期靠 B、后期靠 A"</b>——对应 ⑧ 节调整方案的核心目标"让元梦也呈现前期 B 主导、后期 A 主导的演化"。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>观察 2 · 王者 A 值跨度大，元梦旧版 A 值跨度小</h3>
+    <p>王者 A 值范围：<b>0.35（武则天 2 技能）→ 2.4（虞姬 1 技能）</b>，跨度 7 倍。<br>
+    元梦旧版 A 值范围：<b>0.84（妲己 2 技能）→ 3.78（赵云 1 技能）</b>，跨度 4.5 倍。<br>
+    王者用 A 值把不同英雄的"装备依赖度"拉开（武则天 0.47 → 程咬金 0.8 → 阿珂 0.65 → 妲己 1.2 → 虞姬 2.4），元梦旧版 A 值整体上浮但跨度收窄，9 个英雄的 A% 满级形态都集中在 60~70% 区间。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>观察 3 · 元梦旧版 B 值整体偏小</h3>
+    <p>同一个技能元梦 vs 王者 B 值对比：阿珂 1 技能 81 vs 150（王者高 85%）。武则天 1 技能 78 vs 360（王者高 4.6 倍）。妲己 1 技能 171 vs 570（王者高 3.3 倍）。<br>
+    数据上：元梦旧版 B 普遍是王者的 0.2~0.55 倍。<b>这正是后续调整方案要"修正 B 值"的直接诱因</b>——前期没装备时元梦旧版 B 部分提供的伤害太弱，A 部分占比反而过早升高。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>观察 4 · 满级 A% 元梦旧版收敛、王者分化</h3>
+    <p>满级阶段元梦旧版 A% 收敛到 <b>53% ~ 71%</b>（除程咬金 53% 外其余都在 64%~71% 窄区间）；王者 A% 从 <b>8.5%（程咬金）→ 70%（妲己/虞姬）</b>，跨度极大。<br>
+    数据上：元梦旧版满级英雄的"输出结构"高度同质化，王者满级英雄分化明显。这是 ⑧ 节调整方案"不同角色根据王者参考调整 AB 占比，体现不同角色的前后期特色和属性选择特色"的依据。</p>
+  </div>
+</section>
+
+<!-- ============ ⑦ 全英雄数据表 ============ -->
+<section id="p7">
+  <h2>⑦ 全英雄数据表（A 值占比 三档对比）</h2>
+
+  <div class="card">
+    <table>
+      <tr>
+        <th rowspan="2">英雄</th><th rowspan="2">技能</th>
+        <th colspan="2">A 值</th>
+        <th colspan="3">元梦旧 A%</th>
+        <th colspan="3">王者 A%</th>
+        <th rowspan="2">原表注释 / 备注</th>
+      </tr>
+      <tr>
+        <th>元旧</th><th>王</th>
+        <th>前</th><th>中</th><th>满</th>
+        <th>前</th><th>中</th><th>满</th>
+      </tr>
+      <tr><td>阿珂</td><td>1技能</td><td class="hl-ym">1.3</td><td class="hl-wz">0.65</td>
+        <td class="hl-ym">54.6%</td><td class="hl-ym">64.1%</td><td class="hl-ym">70.8%</td>
+        <td class="hl-wz">10.5%</td><td class="hl-wz">33.9%</td><td class="hl-wz">58.0%</td>
+        <td class="note">—</td></tr>
+      <tr><td>阿珂</td><td>2技能</td><td class="hl-ym">0.98</td><td class="hl-wz">0.85</td>
+        <td class="hl-ym">54.2%</td><td class="hl-ym">64.2%</td><td class="hl-ym">70.9%</td>
+        <td class="hl-wz">7.8%</td><td class="hl-wz">23.7%</td><td class="hl-wz">45.6%</td>
+        <td class="note">—</td></tr>
+      <tr><td>赵云</td><td>1技能</td><td class="hl-ym">3.78</td><td class="hl-wz">1.6</td>
+        <td class="hl-ym">49.3%</td><td class="hl-ym">60.7%</td><td class="hl-ym">63.4%</td>
+        <td class="hl-wz">15.8%</td><td class="hl-wz">27.7%</td><td class="hl-wz">39.3%</td>
+        <td class="note">两边 A 都偏高</td></tr>
+      <tr><td>小乔</td><td>1技能</td><td class="hl-ym">3.66</td><td class="hl-wz">1.44</td>
+        <td class="hl-ym">67.3%</td><td class="hl-ym">62.2%</td><td class="hl-ym">68.1%</td>
+        <td class="hl-wz">6.6%</td><td class="hl-wz">38.4%</td><td class="hl-wz">60.3%</td>
+        <td class="note">—</td></tr>
+      <tr><td>小乔</td><td>2技能</td><td class="hl-ym">0.91</td><td class="hl-wz">0.5</td>
+        <td class="hl-ym">56.9%</td><td class="hl-ym">62.1%</td><td class="hl-ym">68.1%</td>
+        <td class="hl-wz">8.0%</td><td class="hl-wz">39.5%</td><td class="hl-wz">61.4%</td>
+        <td class="note">—</td></tr>
+      <tr><td>武则天</td><td>1技能</td><td class="hl-ym">1.155</td><td class="hl-wz">0.47</td>
+        <td class="hl-ym">54.5%</td><td class="hl-ym">60.9%</td><td class="hl-ym">66.5%</td>
+        <td class="hl-wz">6.4%</td><td class="hl-wz">31.7%</td><td class="hl-wz">53.1%</td>
+        <td class="note"><b>原表注释："武则天在王者里面是出名的特殊模型，A 值低"</b></td></tr>
+      <tr><td>武则天</td><td>2技能</td><td class="hl-ym">1.295</td><td class="hl-wz">0.35</td>
+        <td class="hl-ym">54.4%</td><td class="hl-ym">60.8%</td><td class="hl-ym">66.5%</td>
+        <td class="hl-wz">8.3%</td><td class="hl-wz">36.3%</td><td class="hl-wz">58.2%</td>
+        <td class="note">王者 A=0.35 全表最低之一</td></tr>
+      <tr><td>妲己</td><td>1技能</td><td class="hl-ym">2.528</td><td class="hl-wz">1.2</td>
+        <td class="hl-ym">57.1%</td><td class="hl-ym">60.9%</td><td class="hl-ym">68.1%</td>
+        <td class="hl-wz">9.9%</td><td class="hl-wz">46.6%</td><td class="hl-wz">68.0%</td>
+        <td class="note">满级 A% 双方重合</td></tr>
+      <tr><td>妲己</td><td>2技能</td><td class="hl-ym">0.84</td><td class="hl-wz">0.66</td>
+        <td class="hl-ym">51.9%</td><td class="hl-ym">60.9%</td><td class="hl-ym">68.1%</td>
+        <td class="hl-wz">10.4%</td><td class="hl-wz">48.3%</td><td class="hl-wz">69.5%</td>
+        <td class="note">满级 A% 双方重合</td></tr>
+      <tr><td>虞姬</td><td>1技能</td><td class="hl-ym">2.8</td><td class="hl-wz">2.4</td>
+        <td class="hl-ym">55.0%</td><td class="hl-ym">55.7%</td><td class="hl-ym">64.2%</td>
+        <td class="hl-wz">5.4%</td><td class="hl-wz">21.6%</td><td class="hl-wz">33.7%</td>
+        <td class="note">王者 A、B 都偏高</td></tr>
+      <tr><td>程咬金</td><td>1技能</td><td class="hl-ym">1.4</td><td class="hl-wz">0.8</td>
+        <td class="hl-ym">50.9%</td><td class="hl-ym">46.0%</td><td class="hl-ym">53.1%</td>
+        <td class="hl-wz">4.0%</td><td class="hl-wz">2.0%</td><td class="hl-wz">8.5%</td>
+        <td class="note"><b>原表注释："王者里面程咬金只能出纯肉或者半肉"</b></td></tr>
+      <tr><td>程咬金</td><td>2技能</td><td class="hl-ym">1.409</td><td class="hl-wz">0.75</td>
+        <td class="hl-ym">50.8%</td><td class="hl-ym">46.0%</td><td class="hl-ym">53.1%</td>
+        <td class="hl-wz">3.9%</td><td class="hl-wz">2.0%</td><td class="hl-wz">8.3%</td>
+        <td class="note">同上</td></tr>
+      <tr><td>吕布</td><td>1技能</td><td class="hl-ym">2.37</td><td class="hl-wz">2.2</td>
+        <td class="hl-ym">55.7%</td><td class="hl-ym">62.2%</td><td class="hl-ym">67.1%</td>
+        <td class="hl-wz">14.7%</td><td class="hl-wz">24.0%</td><td class="hl-wz">48.6%</td>
+        <td class="note">两边 A 接近</td></tr>
+      <tr><td>吕布</td><td>2技能</td><td class="hl-ym">0.84</td><td class="hl-wz">0.35</td>
+        <td class="hl-ym">55.0%</td><td class="hl-ym">62.2%</td><td class="hl-ym">67.1%</td>
+        <td class="hl-wz">13.1%</td><td class="hl-wz">21.7%</td><td class="hl-wz">45.3%</td>
+        <td class="note">—</td></tr>
+    </table>
+    <p class="callout">📌 表底数据规律：<b>元梦旧版 A% 三列基本平 + 集中（50~70）</b>；<b>王者 A% 三列陡升 + 分化（5~70）</b>。读表的"扫码"窍门：看元梦三列差值 vs 王者三列差值，差值越大越接近"前期 B 主导→后期 A 主导"的演化形态。</p>
+  </div>
+</section>
+
+<!-- ============ ⑧ 这张表的下游 · 后续调整方向 ============ -->
+<section id="p8">
+  <h2>⑧ 这张表的下游 · 后续技能伤害机制调整方向 ★</h2>
+
+  <div class="card danger">
+    <h3>★ 来自第①表第 4 条："技能伤害机制调整"（针对元梦旧→新版）</h3>
+    <p>第⑩表本身只是诊断报告。看完两套数据的差异之后，新版元梦的调整方向写在<b>第①表"4. 技能伤害机制调整"</b>这一条里——这才是"治疗方案"。原表写的方向有 4 条：</p>
+
+    <ol>
+      <li><b>技能 A 值不再计算全部攻击力，只计算"额外攻击力"</b>——新增一个"基础属性"类别，把升级加的基础攻击丢进去。这一步直接把元梦的 A 乘数对象<b>从"最终攻击力"改成"额外攻击力"</b>，对齐王者机制。</li>
+      <li><b>大幅度调整全技能 AB 值</b>，绝大部分角色 <b>A 值 × 0.7 左右，B 值修正补偿</b>，使<b>前期伤害尽量不变、后期伤害降到原来的 70% 左右</b>。</li>
+      <li><b>不同角色根据王者参考</b>，适当调整 AB 值占比，体现<b>不同角色的前后期特色和属性选择特色</b>。</li>
+      <li><b>技能伤害调整后，卡牌伤害也需要同步调整</b>。</li>
+    </ol>
+
+    <h4>原表样例：小乔 1 技能调整前后</h4>
+    <table>
+      <tr><th>项</th><th>原 1 级</th><th>新 1 级</th><th>原 5 级</th><th>新 5 级</th></tr>
+      <tr><td>A 值</td><td class="hl-ym">366%</td><td class="hl-good">256%</td><td class="hl-ym">366%</td><td class="hl-good">256%</td></tr>
+      <tr><td>B 值</td><td class="hl-ym">160</td><td class="hl-good">440</td><td class="hl-ym">410</td><td class="hl-good">700</td></tr>
+    </table>
+    <p>A 值：366% × 0.7 ≈ 256% ✓；B 值：1 级 160→440（+175%）补偿前期、5 级 410→700（+71%）小补偿后期。<b>这就是"A×0.7 + B 修正"的具体落实</b>。</p>
+
+    <p class="callout">⚠️ <b>注意阅读顺序</b>：第⑩表（这张）= 数据对比 + 诊断；第①表第 4 条 = 调整方向；后续的春节英雄设计 = 应用调整方案。本页 ②~⑦ 节呈现的<b>所有元梦数据都是"旧版数据"</b>，不要直接拿去做新版英雄数值参考。</p>
+  </div>
+</section>
+
+<!-- ============ 练习题 ============ -->
+<section>
+  <h2>练习题（5 道）</h2>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 1</span>
+    <h3>选择题 · 机制底层差异</h3>
+    <div class="q-body">
+      <p>为什么王者的英雄前期 A 值占比常常只有 5%~15%，而元梦旧版的英雄前期就有 50%+？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 王者的 B 值整体设得更高，所以 A 占比被稀释</div>
+        <div class="opt" data-c="1">B. <b>王者 A 值 × 额外攻击力（仅装备给的攻击）</b>，前期裸装时额外攻击 = 0 → A 部分为 0；元梦旧版 A 值 × 最终攻击力（含基础+成长），前期就有几十点攻击 → A 部分非零</div>
+        <div class="opt" data-c="0">C. 王者前期等级低，技能等级也低，所以 A 部分小</div>
+        <div class="opt" data-c="0">D. 元梦的英雄基础攻击力比王者高 5 倍以上</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b>。这是整张表所有数据形态的根因——A 乘的"攻击力"在两边定义不同。王者裸装额外攻击=0，所以 A×0=0，技能伤害几乎全部来自 B。元梦旧版 A×(基础+成长+装备)，前期就有约 70~90 点攻击力，A 部分天然有值。<br>
+      <b>这条机制差异正是 ⑧ 节调整方案第 1 条要修的：新版元梦把 A 改成"只乘额外攻击力"，向王者机制对齐</b>。<br>
+      A 选项有些道理但不是根因（B 值高低是结果，不是 A% 低的原因）。C 选项是次要因素。D 选项错（两边基础攻击量级相当）。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 2</span>
+    <h3>计算题 · 阿珂 1 技能前期伤害（元梦旧版）</h3>
+    <div class="q-body">
+      <p>给定：元梦旧版阿珂 A=1.3 / B=81，前期攻击力 75。元梦旧版阿珂 1 技能前期总伤害是多少？A 值占比是多少？</p>
+      <div class="calc-input">
+        <div><label>总伤害</label><input type="number" step="0.1" id="ex2a"></div>
+        <div><label>A 值占比 (%)</label><input type="number" step="0.1" id="ex2b"></div>
+      </div>
+      <button class="btn" onclick="checkEx2()">提交</button>
+    </div>
+    <div class="feedback" id="fb-2"></div>
+    <div class="explain">
+      <b>总伤害 = A × 攻击 + B = 1.3 × 75 + 81 = 97.5 + 81 = 178.5</b><br>
+      <b>A 值占比 = 97.5 ÷ 178.5 = 54.6%</b><br>
+      正好对应表里"阿珂 元梦旧 1 技能 前期 178 伤 / 54.6% A%"。这就是"元梦旧版前期 A 部分有值"的具体算法——也是 ⑧ 节调整方案要修正的"前期 A% 太高"现象。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3</span>
+    <h3>选择题 · 程咬金的数据形态</h3>
+    <div class="q-body">
+      <p>王者程咬金 1 技能 A=0.8，三档 A% 分别是 4.0% / 2.0% / 8.5%。原表注释明确写"王者里面程咬金只能出纯肉或者半肉"。这组数据告诉你什么？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 程咬金 A 值设错了，应该是 1.5+</div>
+        <div class="opt" data-c="1">B. 王者程咬金满级 A% 仅 8.5%——<b>满级 A=0.8 × 装备攻击力 仍远小于 B=500</b>，意味着堆攻击装对技能伤害提升非常有限。这与原表注释"只能出纯肉或者半肉"<b>是一致的事实描述</b></div>
+        <div class="opt" data-c="0">C. 程咬金技能不需要攻击力，全靠 B 值</div>
+        <div class="opt" data-c="0">D. A% 永远低于 10% 是 bug 应该修复</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b>。这道题考"读数据 + 对照原表注释"。表里的 A% 数据和原表注释互相印证，不要过度推断"设计意图"，事实层面只能说"数据形态对应了'坦克出装路线'"。<br>
+      对比元梦旧版程咬金 A=1.4，A% 三档 50%/46%/53%——元梦旧版没复用王者这种"低 A 锁定"的形态。<b>第①表第 4 条第 3 点说"不同角色根据王者参考调整 AB 占比"，程咬金这种就是新版可以参考王者形态做调整的样本</b>。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4</span>
+    <h3>选择题 · ⑧ 节调整方案的核心</h3>
+    <div class="q-body">
+      <p>第①表第 4 条"技能伤害机制调整"的 4 个要点中，<b>哪一条是机制层面的根本性改动</b>（不只是数值调参）？</p>
+      <div class="opts">
+        <div class="opt" data-c="1">A. <b>"技能 A 值不再计算全部攻击力，只计算额外攻击力"</b>——这是把 A 的乘数对象从"最终攻击力"换成"额外攻击力"，对齐王者机制，所有英雄的前期 A% 会一次性大幅降低</div>
+        <div class="opt" data-c="0">B. "全技能 AB 值大幅度调整，A×0.7 + B 修正"——这是数值层面的批量调参</div>
+        <div class="opt" data-c="0">C. "不同角色根据王者参考调整 AB 占比"——这是按英雄微调</div>
+        <div class="opt" data-c="0">D. "技能伤害调整后，卡牌伤害也需要同步调整"——这是连锁影响</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：A</b>。A 是<b>机制层（公式定义）的改动</b>：A × 额外攻击力——同一套数值在新机制下伤害结果完全不同（前期没装备时 A 部分变成 0）。这一步会让元梦的 A% 曲线<b>从"扁平"变成"斜上"</b>，整体形态对齐王者。<br>
+      B/C/D 都是<b>在 A 改完之后做的数值层调整</b>：A 改完后前期伤害太低 → 用 B×多 来补；不同英雄个性化微调；卡牌伤害链式调整。<b>"机制改 → 数值跟着改"是这套方案的执行顺序</b>。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 5</span>
+    <h3>计算题 · 验证小乔 1 技能"A×0.7"调整</h3>
+    <div class="q-body">
+      <p>原表"4. 技能伤害机制调整"给的小乔 1 技能样例：原 A=366% / 原 B(1级)=160 / 原 B(5级)=410；新 A=256% / 新 B(1级)=440 / 新 B(5级)=700。验证 A 值是否符合"× 0.7"规则；并算 B 值 1 级和 5 级的调整倍率。</p>
+      <div class="calc-input">
+        <div><label>新 A ÷ 原 A（验证 A×0.7）</label><input type="number" step="0.001" id="ex5a"></div>
+        <div><label>B(1级) 调整倍率</label><input type="number" step="0.01" id="ex5b"></div>
+      </div>
+      <button class="btn" onclick="checkEx5()">提交</button>
+    </div>
+    <div class="feedback" id="fb-5"></div>
+    <div class="explain">
+      <b>新 A ÷ 原 A = 256 ÷ 366 = 0.699 ≈ 0.7 ✓</b>（符合"A 值 × 0.7"规则）<br>
+      <b>B(1级) 倍率 = 440 ÷ 160 = 2.75</b>（B 值在 1 级时大幅放大，补偿前期伤害）<br>
+      <b>B(5级) 倍率 = 700 ÷ 410 ≈ 1.71</b>（5 级时 B 值放大幅度小一些）<br>
+      <b>结论</b>：A×0.7 砍掉的伤害主要靠 B 值在<b>前期</b>大幅补偿（×2.75），后期 B 补偿小（×1.71），所以前期伤害"尽量不变"、后期伤害"降到原来 70% 左右"——<b>正好对应第①表的设计目标</b>。这就是"A×0.7 + B 修正"的具体做法。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑨ 30 秒陈述 ============ -->
+<section id="p9">
+  <h2>⑨ 30 秒电梯陈述</h2>
+
+  <div class="card good">
+    <p style="font-size:14px;background:#0c0e13;padding:14px;border-radius:6px;border-left:3px solid var(--good)">
+      "第⑩表是<b>同英雄同技能的元梦旧版 vs 王者 AB 值原始数据对比</b>——9 个英雄 × 1/2/3 技能 × 三档（前期裸装、中期 10/11 级 2 神装、满级满神装）+ 攻击力、A 值、技能伤害、A 值占比 4 大字段。<b>这张表本身没有调整数值，只是诊断报告</b>。读这张表的关键是抓住<b>底层机制差异</b>：<b>元梦旧版 A × 最终攻击力（含基础+成长+装备）</b> vs <b>王者 A × 额外攻击力（仅装备）</b>，B 值在元梦走等级、在王者走加点。这一个差异造就了所有数据形态——元梦旧版 A% 三档稳定在 50~70%（"扁平"），王者 A% 三档从 5~15% 陡升到 30~70%（"斜上"）。元梦旧版 A 跨度 0.84~3.78、王者 0.35~2.4，两边的 A 值大小和角色分布形态都不同。<b>诊断之后的治疗方案在第①表第 4 条"技能伤害机制调整"</b>：① A 改成只乘额外攻击力（机制对齐王者）；② 全技能 A×0.7 + B 修正（前期不变、后期降到 70%）；③ 不同角色按王者参考调 AB 占比；④ 卡牌伤害同步调整。原表样例：小乔 1 技能 A 366%→256%（×0.7 ✓），B(1级) 160→440（前期补偿 ×2.75），B(5级) 410→700（后期补偿 ×1.71）。<b>本张表里所有元梦数据都是旧版数据</b>，不要直接拿去做新版春节英雄的数值参考。"
+    </p>
+  </div>
+
+  <a href="第7张表-装备属性价值.html" class="backlink">← 回到第⑦张表</a>
+  <a href="index.html" class="backlink" style="margin-left:20px">← 回到目录</a>
+</section>
+
+</div>
+
+<div class="score">已答对 <b id="score">0</b> / <b>5</b></div>
+
+<script>
+let correctCount = 0;
+function updateScore(){ document.getElementById('score').textContent = correctCount; }
+
+document.querySelectorAll('.opts').forEach(opts => {
+  opts.querySelectorAll('.opt').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const ex = opt.closest('.exercise');
+      if (ex.classList.contains('done')) return;
+      const correct = opt.dataset.c === '1';
+      opt.classList.add(correct ? 'correct' : 'wrong');
+      if (correct){
+        ex.classList.add('done');
+        ex.querySelector('.explain').classList.add('show');
+        correctCount++; updateScore();
+      } else {
+        opt.style.opacity = '.5';
+      }
+    });
+  });
+});
+
+function checkEx2(){
+  const a = parseFloat(document.getElementById('ex2a').value);
+  const b = parseFloat(document.getElementById('ex2b').value);
+  const fb = document.getElementById('fb-2');
+  const ex = document.getElementById('ex2a').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  if (Math.abs(a-178.5)<=1 && Math.abs(b-54.6)<=0.5){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！总伤害=178.5 / A%=54.6%';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次（1.3×75+81=178.5；97.5/178.5=54.6%）';
+  }
+}
+function checkEx5(){
+  const a = parseFloat(document.getElementById('ex5a').value);
+  const b = parseFloat(document.getElementById('ex5b').value);
+  const fb = document.getElementById('fb-5');
+  const ex = document.getElementById('ex5a').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  if (Math.abs(a-0.7)<=0.01 && Math.abs(b-2.75)<=0.05){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！A 倍率=0.7（验证 A×0.7 ✓）/ B(1级) 倍率=2.75';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次（256/366≈0.7；440/160=2.75）';
+  }
+}
+</script>
+</body>
+</html>

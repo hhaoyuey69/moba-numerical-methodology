@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>王者 vs 元梦 · 单表沉浸式学习</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:920px;margin:0 auto;padding:20px 18px 100px}
+
+/* 顶部进度 */
+.topbar{position:sticky;top:0;background:rgba(15,17,21,.96);backdrop-filter:blur(8px);
+  z-index:50;padding:14px 0 10px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.title{font-size:18px;font-weight:600;margin:0}
+.subtitle{font-size:12px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:5px;margin-top:10px;flex-wrap:wrap}
+.dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;border:1px solid var(--line);background:var(--panel);color:var(--muted);
+  cursor:pointer;transition:.15s;font-weight:600;user-select:none}
+.dot.done{background:var(--good);color:#0c0e13;border-color:var(--good)}
+.dot.active{background:var(--accent);color:#1a1a1a;border-color:var(--accent);transform:scale(1.1)}
+.dot.locked{cursor:not-allowed;opacity:.4}
+.bar{height:4px;background:var(--panel);border-radius:2px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--accent));transition:width .3s}
+
+/* 卡片 */
+.lesson{display:none}
+.lesson.active{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:24px;color:var(--accent);margin:0 0 4px}
+.meta{color:var(--muted);font-size:13px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;box-shadow:var(--shadow)}
+.card h3{margin:0 0 8px;font-size:16px;color:var(--text)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.wz{background:rgba(58,160,255,.15);color:var(--wz)}
+.tag.ym{background:rgba(255,122,138,.15);color:var(--ym)}
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:10px 14px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;color:var(--accent);margin:8px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+
+/* 互动小练习 */
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.exercise .tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+/* 计算练习 */
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.next{background:var(--good);float:right;padding:9px 22px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+/* 拖拽排序题 */
+.sort-area{padding:10px 0}
+.sort-item{padding:9px 12px;background:#0c0e13;border:1px solid var(--line);border-radius:6px;
+  margin:6px 0;cursor:move;font-size:13px;user-select:none;display:flex;align-items:center;gap:10px}
+.sort-item:hover{border-color:var(--accent)}
+.sort-item.dragging{opacity:.4}
+.sort-item .num{color:var(--muted);font-family:monospace;width:24px}
+
+/* 配对题 */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-col{display:flex;flex-direction:column;gap:6px}
+.match-item{padding:9px 12px;background:#0c0e13;border:1px solid var(--line);border-radius:6px;
+  cursor:pointer;font-size:13px;transition:.12s}
+.match-item:hover{border-color:var(--accent)}
+.match-item.selected{background:rgba(255,182,72,.15);border-color:var(--accent)}
+.match-item.matched{background:rgba(76,208,125,.12);border-color:var(--good);
+  color:var(--good);cursor:default;text-decoration:line-through}
+.match-item.wrong{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* 拨片样式（通过/未通过） */
+.lock-msg{text-align:center;padding:30px 20px;color:var(--muted);font-size:14px}
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:30px;
+  padding-top:20px;border-top:1px solid var(--line)}
+.intro{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;
+  margin:14px 0;font-size:14px;line-height:1.8}
+.intro p{margin:6px 0}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 14px;font-size:13px}
+.kv b{color:var(--accent);font-weight:600}
+.code{background:#0c0e13;padding:1px 6px;border-radius:4px;color:var(--accent);font-size:12px;font-family:monospace}
+@media(max-width:680px){
+  .calc-input{grid-template-columns:1fr}
+  .match-grid{grid-template-columns:1fr}
+  .kv{grid-template-columns:90px 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- 顶部进度条 -->
+<div class="topbar">
+  <div class="title-row">
+    <div>
+      <h1 class="title">王者 vs 元梦 · 单表沉浸式学习</h1>
+      <div class="subtitle"><span id="curr-name">开始之前</span> · 共 12 张表 + 1 个总图</div>
+    </div>
+    <div style="font-size:13px;color:var(--muted)">已通过 <b id="done-count" style="color:var(--good)">0</b> / 13</div>
+  </div>
+  <div class="bar"><i id="bar" style="width:0%"></i></div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<!-- ============ 第 0 课：开始之前 ============ -->
+<section class="lesson active" data-id="0">
+  <h2>开始之前 · 这套学习怎么用</h2>
+  <div class="meta">预计每张表 5~10 分钟 · 一次只学一张 · 通过练习才能解锁下一张</div>
+
+  <div class="card good">
+    <h3>📖 学习方式说明</h3>
+    <ul>
+      <li><b>每一节内容都来自原 Excel 真实数据</b>，不会编造</li>
+      <li>每一节最后有 1~3 个互动小练习（选择 / 计算 / 配对 / 排序）</li>
+      <li><b>必须练习全部答对</b>才会自动解锁下一张表</li>
+      <li>顶部 ⚪ 圆点是导航：金色=当前 / 绿色=已通过 / 灰色=未解锁</li>
+      <li>答错可以重试，不会扣分；按你的节奏来</li>
+    </ul>
+  </div>
+
+  <div class="card note">
+    <h3>🎯 学完你会得到什么</h3>
+    <ul>
+      <li>能在 30 秒内讲清楚王者 vs 元梦的核心机制差异</li>
+      <li>能用真实数字举例（不是空话）</li>
+      <li>掌握"跨产品数值翻译"这套通用方法论</li>
+      <li>这套方法可以直接用在面试 / 答辩 / 海斗大乱斗项目里</li>
+    </ul>
+  </div>
+
+  <div class="card hot">
+    <h3>📐 唯一一条你要先记住的公式</h3>
+    <div class="formula">王者技能伤害 = A × <b>额外</b>攻击力 + B</div>
+    <div class="formula">元梦技能伤害 = A × <b>最终</b>攻击力 + B（最终 = 基础 + 额外）</div>
+    <p style="font-size:13px;color:var(--muted);margin:8px 0 0">这一条机制差异是文档里所有其他差异的根源。先盯着它看 30 秒再继续。</p>
+  </div>
+
+  <div class="nav-row">
+    <div></div>
+    <button class="btn next" onclick="nextLesson()">开始第 ① 张表 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 1 课：总结表 ============ -->
+<section class="lesson" data-id="1">
+  <h2>① 总结表</h2>
+  <div class="meta">82 行 · 全文档的"主页面"——先讲差异，再写改动方向</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：它是整份文档的<b>结论页</b>。其他 11 张表全部是它的论据。如果只让你看一张，就看这张。</p>
+    <p>结构分两块：<b>"差异在哪里"</b>（4 大差异） + <b>"我们要做什么"</b>（6 大改动）。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>差异 1 · 身板差异（真实表数据）</h3>
+    <p>表里给了 4 个英雄不同等级的攻击/生命对比，我抽 2 个最有代表性的：</p>
+    <table>
+      <tr><th>英雄</th><th>等级</th><th>王者攻击</th><th>王者生命</th><th>元梦攻击</th><th>元梦生命</th></tr>
+      <tr><td>亚瑟</td><td>1级 / 15级</td><td>208 / 392</td><td>3628 / 8064</td><td>47 / 102</td><td>2169 / 5882</td></tr>
+      <tr><td>后羿</td><td>1级 / 15级</td><td>185 / 376</td><td>3362 / 6535</td><td>77 / 153</td><td>1701 / 4068</td></tr>
+    </table>
+    <p>👉 <b>注意元梦的攻击数字有多小</b>（亚瑟 15 级才 102，王者是 392）。这不是元梦英雄"弱"，而是元梦 A 值乘的是<b>最终攻击力</b>，所以基础攻击数值必须做小，否则乘出来会爆表。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>差异 2 · 技能 A 值算法（最关键的一条）</h3>
+    <table>
+      <tr><th></th><th>计算方式</th><th>升级英雄会发生什么</th></tr>
+      <tr><td><span class="tag wz">王者</span></td><td>A × 额外攻击 + B</td><td>技能伤害<b>不变</b>，全靠技能加点</td></tr>
+      <tr><td><span class="tag ym">元梦</span></td><td>A × 最终攻击 + B</td><td>技能伤害随等级<b>自然成长</b></td></tr>
+    </table>
+    <p>这个差异带来的连锁反应：</p>
+    <ul>
+      <li>王者每个英雄 A 值占比不同 → 对装备依赖度不同 → 战士可以出肉装</li>
+      <li>元梦因为基础攻击就被 A 值乘进伤害 → 所有英雄都看起来"吃装备"</li>
+      <li>程咬金王者里 A 值占比 8.5%（出肉装） vs 元梦 53%（必须出输出装），就是这种<b>定位错位</b></li>
+    </ul>
+  </div>
+
+  <div class="card good">
+    <h3>要做什么 · 6 大改动（原文）</h3>
+    <ol>
+      <li><b>基础身板调整</b>：后羿15级 攻击 153→169 / 生命 4068→3200；亚瑟15级 攻击 102→176 / 生命 5882→3948</li>
+      <li><b>普攻系数调整</b>：射手 120%→100%、法师 100%→40% 攻击+定值、近战 100%→60%</li>
+      <li><b>属性卡价值调整</b>：物攻 50→30、攻击百分比 72→50、暴击率 50→40 等（详见⑤表）</li>
+      <li><b>技能伤害机制改造</b>：A 值改算"额外攻击力"、全技能 A 值 ×0.7、B 值上修保前期不变</li>
+      <li><b>基础暴击伤害</b>：普攻暴击 200%→180%；技能暴击保持 140%</li>
+      <li><b>其他</b>：用生命值打伤害的技能重算；百分比攻击力尽量替换为固定值</li>
+    </ol>
+  </div>
+
+  <div class="card note">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>这张表的本质：把元梦从"乘最终攻击力 + 大数值"模型，往"乘额外攻击力 + 王者式数值"模型迁移，迁移过程中所有数字都要等比缩放。</b></p>
+  </div>
+
+  <!-- 练习 1.1 -->
+  <div class="exercise" data-ex="1-1">
+    <span class="tag-ex">练习 1·1</span>
+    <h3>选择题</h3>
+    <p>看上面亚瑟的数据：王者亚瑟 15 级攻击 392，元梦亚瑟 15 级攻击 102。为什么元梦的数字这么小？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 元梦英雄做得弱</div>
+      <div class="opt" data-correct="1">B. 元梦 A 值乘最终攻击力，数值必须做小才能匹配伤害量级</div>
+      <div class="opt" data-correct="0">C. 美术资源限制</div>
+      <div class="opt" data-correct="0">D. 跟 A 值算法无关，只是策划喜好</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      回到唯一公式：王者用"额外攻击力"（前期可能是 0），元梦用"最终攻击力"（前期就有上百）。如果元梦也用 392 这种数字，A·攻击 = 1.3 × 392 = 509，再加 B 值，前期就会爆表。所以元梦的基础攻击必须缩小到王者的 1/4 左右，伤害量级才合理。
+    </div>
+  </div>
+
+  <!-- 练习 1.2 -->
+  <div class="exercise" data-ex="1-2">
+    <span class="tag-ex">练习 1·2</span>
+    <h3>选择题</h3>
+    <p>"6 大改动"里的"全技能 A 值 ×0.7"配合"B 值上修"，目标是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 整体降低伤害（前后期都削）</div>
+      <div class="opt" data-correct="1">B. 前期伤害不变（保手感），后期伤害削弱（压上限）</div>
+      <div class="opt" data-correct="0">C. 增强后期伤害</div>
+      <div class="opt" data-correct="0">D. 跟 A 值无关，只为了换数字</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      A 值×0.7 → 装备膨胀部分被砍（后期影响大）；B 值上修 → 把基础伤害补回来（前期感受不变）。这是元梦表里小乔1技能的真实改动方式：A 3.66→2.56（×0.7），B 1级 160→440（升），1级总伤害几乎不变，满级满装伤害约为原来 70%。
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-1" disabled onclick="nextLesson()">完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 2 课：新属性 ============ -->
+<section class="lesson" data-id="2">
+  <h2>② 新属性</h2>
+  <div class="meta">116 行 · 验证"差异 1：身板差异"的具体数据来源</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：把<b>同一批英雄</b>（亚瑟、后羿、孙策、刘备、夏侯惇等 16 个）放到王者和元梦两套体系下，列出 1 级、4 级、15 级、15 级满装的攻/血/物防/法防 16 个面板数据，让你用眼睛看出"差异有多大"。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>🔍 关键发现：元梦满级满装攻击约为王者的 15%~30%</h3>
+    <table>
+      <tr><th>英雄</th><th>分类</th><th>王者15级满装 攻击</th><th>元梦15级满装 攻击</th><th>元梦/王者</th></tr>
+      <tr><td>亚瑟</td><td>半肉</td><td>532</td><td>107</td><td><b>0.20</b></td></tr>
+      <tr><td>夏侯惇</td><td>全肉</td><td>334</td><td>102</td><td><b>0.31</b></td></tr>
+      <tr><td>后羿</td><td>射手</td><td>691</td><td>203</td><td><b>0.29</b></td></tr>
+      <tr><td>小乔</td><td>法师</td><td>1549</td><td>239</td><td><b>0.15</b></td></tr>
+      <tr><td>阿轲</td><td>刺客</td><td>950</td><td>263</td><td>0.28</td></tr>
+    </table>
+    <p>看出规律没？<b>法师比例最低</b>（小乔 15%），<b>战士/坦克最高</b>（夏侯惇 31%）。这是为什么？</p>
+    <p>因为元梦小乔的 A 值（3.66）比夏侯惇的 A 值大得多，A 大就要求"乘的攻击数"更小。<b>属性面板的差距是在反推 A 值差距</b>。</p>
+  </div>
+
+  <div class="card note">
+    <h3>📋 表里给每个英雄打的"流派标签"</h3>
+    <p>这是元梦自由属性卡定位的标签，决定推荐玩法：</p>
+    <table>
+      <tr><th>流派标签</th><th>代表英雄</th></tr>
+      <tr><td>生命防御流</td><td>孙策、亚瑟、夏侯惇、项羽、东皇太一</td></tr>
+      <tr><td>攻速暴击流</td><td>刘备、后羿、狄仁杰</td></tr>
+      <tr><td>法攻暴击流</td><td>安琪拉、小乔、妲己、王昭君、西施</td></tr>
+      <tr><td>物攻暴击流 / 物攻穿透流</td><td>孙悟空 / 阿轲</td></tr>
+      <tr><td>攻防均衡流 / 半肉</td><td>蔡文姬 / 花木兰</td></tr>
+    </table>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>元梦面板数字小不是英雄弱，是机制要求；面板数字差距大说明 A 值差距大；流派标签是元梦版本的"职业定位"。</b></p>
+  </div>
+
+  <!-- 练习 2 -->
+  <div class="exercise" data-ex="2-1">
+    <span class="tag-ex">练习 2·1</span>
+    <h3>计算题：拿表里数据自己算一算</h3>
+    <p>真实数据：<b>元梦小乔</b>15级满装 攻击=239。她 1 技能元梦 A 值=3.66、B 值=410。<br>
+    问：小乔满级技能伤害 = ?（元梦公式：A × 最终攻击 + B）</p>
+    <div class="calc-input">
+      <div>
+        <label>你的答案</label>
+        <input type="number" id="ex2-input" placeholder="输入数字">
+      </div>
+    </div>
+    <button class="btn" onclick="checkCalc('2-1', 239*3.66+410, 'ex2-input', 5)">提交答案</button>
+    <div class="feedback" id="fb-2-1"></div>
+  </div>
+
+  <div class="exercise" data-ex="2-2">
+    <span class="tag-ex">练习 2·2</span>
+    <h3>选择题</h3>
+    <p>同样满级满装，<b>王者小乔</b>攻击 1549、A=1.44、B=1503。假设额外攻击=1497（即 1549-52基础）。问王者小乔1技能满级伤害约多少？哪个比例对元梦伤害正确？</p>
+    <div class="opts">
+      <div class="opt" data-correct="1">A. 王者≈3658，元梦≈1285，王者约为元梦 2.85 倍</div>
+      <div class="opt" data-correct="0">B. 王者≈1503，元梦≈239，差距 6 倍以上</div>
+      <div class="opt" data-correct="0">C. 两边伤害相等</div>
+      <div class="opt" data-correct="0">D. 元梦伤害更高</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：A</b><br>
+      王者：1.44 × 1497 + 1503 ≈ 3658；元梦：3.66 × 239 + 410 ≈ 1285。乍看王者更高，但<b>这是当前未改造版本</b>。结合⑨表的"伤害膨胀系数"，元梦在中段（10级）伤害反而是王者的 2~3 倍，原因是元梦的 A 值占比从早期就高。这道题的目的是让你体会：<b>不能只看一个时点，要看整条曲线</b>。
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-2" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 3 课：属性比例 ============ -->
+<section class="lesson" data-id="3">
+  <h2>③ 属性比例</h2>
+  <div class="meta">48 行 · 5 类职业（法师/坦克/辅助/射手/战士刺客）的攻/血/防成长基线</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：定义每个职业的<b>每一级</b>该有什么属性比例。这是一个"<b>骨架表</b>"——先定职业曲线，再把具体英雄套上去。和你之前学的"对标→曲线→差距策略→填值"四步法的<b>第二步</b>对应。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>5 类职业的关键基线（真实数据）</h3>
+    <table>
+      <tr><th>职业</th><th>1级 攻击比</th><th>15级 攻击比</th><th>1级 生命比</th><th>15级 生命比</th></tr>
+      <tr><td>法师</td><td>1.236</td><td>1.103</td><td>1.153</td><td>0.787</td></tr>
+      <tr><td>坦克</td><td><b>2.425</b></td><td>1.725</td><td>1.000</td><td>0.671</td></tr>
+      <tr><td>辅助</td><td>1.560</td><td>1.250</td><td>1.000</td><td>0.671</td></tr>
+      <tr><td>射手</td><td>1.317</td><td>1.103</td><td>1.182</td><td>0.787</td></tr>
+      <tr><td>战士/刺客</td><td>1.909</td><td>1.507</td><td>1.000</td><td>0.658</td></tr>
+    </table>
+    <p>看坦克 vs 法师的<b>攻击比例</b>：<span class="tag">2.425 vs 1.236</span> → 坦克的基础攻击成长是法师的 <b>2 倍</b>。这就是为什么元梦坦克天生比王者坦克"还能打"，因为坦克的基础攻击系数本身就高。</p>
+  </div>
+
+  <div class="card note">
+    <h3>怎么读这张表</h3>
+    <ul>
+      <li><b>攻击比例从 1级到 15级递减</b>：意味着满级时基础攻击差距被装备拉平了，符合"装备主导"</li>
+      <li><b>生命比例</b>降得比攻击狠（坦克 1.0→0.671）：<b>装备生命差距</b>影响要大</li>
+      <li><b>防御 1级"固定 150"</b>：所有英雄前期都给 150 物理防御垫底，避免被秒</li>
+      <li><b>15级 防御×0.85</b>：满级有装备时按基础 0.85 倍递减</li>
+    </ul>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>属性比例表是"职业的体型 DNA"。具体英雄是 DNA × 个体微调系数得到的。</b></p>
+  </div>
+
+  <!-- 练习 3 -->
+  <div class="exercise" data-ex="3-1">
+    <span class="tag-ex">练习 3·1</span>
+    <h3>选择题</h3>
+    <p>表里坦克 1 级攻击比 2.425，法师 1 级攻击比 1.236。这是在告诉我们什么？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 坦克的攻击数值绝对比法师高</div>
+      <div class="opt" data-correct="1">B. 坦克的"攻击成长系数"约为法师的 2 倍，决定基础攻击的天然分布</div>
+      <div class="opt" data-correct="0">C. 坦克的暴击伤害更高</div>
+      <div class="opt" data-correct="0">D. 这是错误数据</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      系数本身是相对值，要乘上一个基准才得到具体数字。坦克的 2.425 vs 法师的 1.236 是说"在同等条件下，坦克的基础攻击应该是法师的 2 倍左右"——这反映了坦克近战需要威胁、法师远程靠技能的设计原则。
+    </div>
+  </div>
+
+  <div class="exercise" data-ex="3-2">
+    <span class="tag-ex">练习 3·2</span>
+    <h3>排序题</h3>
+    <p>把 5 类职业按"<b>1级生命比例</b>从高到低"排序（拖动调整顺序，点击"提交"检查）。提示：射手生命系数是最高的之一。</p>
+    <div class="sort-area" id="sort-3-2">
+      <div class="sort-item" draggable="true" data-val="1.000-坦克"><span class="num">①</span>坦克 (1.000)</div>
+      <div class="sort-item" draggable="true" data-val="1.182-射手"><span class="num">②</span>射手 (1.182)</div>
+      <div class="sort-item" draggable="true" data-val="1.153-法师"><span class="num">③</span>法师 (1.153)</div>
+      <div class="sort-item" draggable="true" data-val="1.000-辅助"><span class="num">④</span>辅助 (1.000)</div>
+      <div class="sort-item" draggable="true" data-val="1.000-战士/刺客"><span class="num">⑤</span>战士/刺客 (1.000)</div>
+    </div>
+    <button class="btn" onclick="checkSort('3-2', ['1.182-射手','1.153-法师','1.000-坦克','1.000-辅助','1.000-战士/刺客'])">提交答案</button>
+    <div class="feedback" id="fb-3-2"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-3" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 4 课：新技能 ============ -->
+<section class="lesson" data-id="4">
+  <h2>④ 新技能</h2>
+  <div class="meta">40 行 · 8 个英雄技能 AB 值的"原版 → 新版"改造案例</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：把"6 大改动里的第 4 条（技能 AB 重做）"<b>具体落到 8 个英雄上</b>，让你看到改造规则怎么应用。涉及英雄：阿珂、赵云、小乔、武则天、妲己、虞姬、程咬金、吕布。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>看真实数据：小乔 1 技能改造（最干净的样例）</h3>
+    <table>
+      <tr><th></th><th>1级 A</th><th>满级 A</th><th>1级 B</th><th>满级 B</th></tr>
+      <tr><td>原版</td><td>3.66</td><td>3.66</td><td>160</td><td>410</td></tr>
+      <tr><td>新版</td><td>2.56</td><td>2.56</td><td>440</td><td>700</td></tr>
+      <tr><td>变化</td><td colspan="2">A × 0.7</td><td colspan="2">B 大幅上调</td></tr>
+    </table>
+    <p>验算前期：原版 A·攻击+B = 3.66×90+160 ≈ <b>489</b>；新版 = 2.56×90+440 ≈ <b>670</b>。<br>
+    咦，<b>新版前期反而更高</b>？再看后期满级满装攻击 239：原版 = 3.66×239+410 ≈ <b>1285</b>；新版 = 2.56×239+700 ≈ <b>1312</b>。</p>
+    <p>这说明<b>小乔不是"前期不变后期削"，而是把伤害结构整体重组</b>了——前期更线性，后期不会指数膨胀。这是改造比简单"砍 30%"更精妙的地方。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>看 A 值占比的变化</h3>
+    <p>同一英雄改造前后，A 值占比（A·攻击 ÷ 总伤害）的变化：</p>
+    <table>
+      <tr><th>英雄</th><th>10级 旧 A 占比</th><th>10级 新 A 占比</th></tr>
+      <tr><td>赵云 1技能</td><td>60.7%</td><td><b>20.9%</b></td></tr>
+      <tr><td>小乔 1技能</td><td>62.2%</td><td><b>20.6%</b></td></tr>
+      <tr><td>妲己 1技能</td><td>60.9%</td><td><b>23.2%</b></td></tr>
+    </table>
+    <p>新版中段 A 值占比从 60% 降到 20% — <b>这就是"向王者形态靠拢"的具体体现</b>。王者射手中期 A 值占比也是 20~30%。</p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>改造的本质不是"砍数值"，是"改 A:B 配比"。从"A 值占主导"重组成"B 值前期主导、A 值后期跟上"，让英雄间的 A 值占比差异能转化为"装备依赖度差异"。</b></p>
+  </div>
+
+  <!-- 练习 4 -->
+  <div class="exercise" data-ex="4-1">
+    <span class="tag-ex">练习 4·1</span>
+    <h3>计算题</h3>
+    <p>用上面真实数据：<b>新版小乔1技能</b>满级 A=2.56、B=700，元梦小乔满级满装攻击=239。<br>
+    算出新版满级技能伤害。</p>
+    <div class="calc-input">
+      <div>
+        <label>你的答案</label>
+        <input type="number" id="ex4-input" placeholder="输入数字">
+      </div>
+    </div>
+    <button class="btn" onclick="checkCalc('4-1', 2.56*239+700, 'ex4-input', 5)">提交</button>
+    <div class="feedback" id="fb-4-1"></div>
+  </div>
+
+  <div class="exercise" data-ex="4-2">
+    <span class="tag-ex">练习 4·2</span>
+    <h3>计算题：A 值占比</h3>
+    <p>接上题：A·攻击 = 2.56 × 239 = 611.84；总伤害 = 1311.84。请算出 A 值占比百分比（保留 1 位小数，例如 46.7）。</p>
+    <div class="calc-input">
+      <div>
+        <label>A 值占比 (%)</label>
+        <input type="number" step="0.1" id="ex4-input2" placeholder="输入数字">
+      </div>
+    </div>
+    <button class="btn" onclick="checkCalc('4-2', 611.84/1311.84*100, 'ex4-input2', 1.5)">提交</button>
+    <div class="feedback" id="fb-4-2"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-4" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 5 课：属性汇总修正 ============ -->
+<section class="lesson" data-id="5">
+  <h2>⑤ 属性汇总修正对比</h2>
+  <div class="meta">37 行 · 卡牌/装备属性价值的"调整指令清单"</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：列出 28 个属性的"<b>元梦原值 → 新值 → 王者参考</b>"三栏对比。所有属性都以"<b>最大生命值 = 2</b>"为锚点等价折算。这张表是改革指令的<b>核心数据库</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据：核心调整清单（精选）</h3>
+    <table>
+      <tr><th>属性</th><th>元梦原</th><th>新</th><th>王者</th><th>变化</th></tr>
+      <tr><td>物理攻击</td><td>50</td><td><b>30</b></td><td>27.5</td><td>-40%</td></tr>
+      <tr><td>物理攻击百分比</td><td>72</td><td><b>50</b></td><td><span class="tag wz">否</span></td><td>-31%</td></tr>
+      <tr><td>物理暴击率</td><td>50</td><td><b>40</b></td><td>75</td><td>-20%</td></tr>
+      <tr><td>暴击伤害</td><td>30</td><td><b>25</b></td><td>—</td><td>-17%</td></tr>
+      <tr><td>攻击速度</td><td>40</td><td><b>30</b></td><td>60</td><td>-25%</td></tr>
+      <tr><td>物理穿透</td><td>7</td><td><b>5</b></td><td>10</td><td>-29%</td></tr>
+      <tr><td>冷却缩减</td><td>72</td><td><b>60</b></td><td>120</td><td>-17%</td></tr>
+      <tr><td>物理吸血</td><td>72</td><td><b>40</b></td><td>75</td><td>-44%</td></tr>
+      <tr><td>移速（百分比）</td><td>48</td><td><b>60</b></td><td>120</td><td><span style="color:var(--good)">+25%</span></td></tr>
+      <tr><td>最大生命值</td><td>2</td><td>2</td><td>2</td><td>不变（基准）</td></tr>
+      <tr><td>基础暴击伤害</td><td>2.0</td><td><b>1.8</b></td><td>1.8</td><td>-10%</td></tr>
+    </table>
+    <p>👀 <b>3 个值得注意的反常点</b>：</p>
+    <ul>
+      <li><b>移速反而上调</b>（48→60）：因为低移速会让游戏顿挫感重（⑪表玩家反馈"后羿手感差"），不能纯按数学砍</li>
+      <li><b>物理攻击百分比王者完全没投放</b>（仅博学者帽子被动）：说明改革要砍这块</li>
+      <li><b>物理吸血砍最狠</b>（-44%）：因为元梦技能可暴击+可吸血，吸血价值天然偏高</li>
+    </ul>
+  </div>
+
+  <div class="card hot">
+    <h3>卡牌价值同步调整</h3>
+    <table>
+      <tr><th></th><th>原（元梦）</th><th>新</th><th>张数</th></tr>
+      <tr><td>蓝卡</td><td>1200</td><td><b>900</b></td><td>1</td></tr>
+      <tr><td>紫卡</td><td>1800</td><td><b>1350</b></td><td>2</td></tr>
+      <tr><td>橙卡</td><td>2400</td><td><b>1800</b></td><td>2</td></tr>
+    </table>
+    <p>三档卡总价值都打了 <b>0.75 折</b>，与"属性价值整体下调 25~40%"方向一致。</p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>不能简单"砍 30% 完事"——属性价值要看体验（如移速反向上调）+ 看机制差异（如吸血砍狠）+ 看王者投放规模（如百分比攻击力直接砍）。</b></p>
+  </div>
+
+  <!-- 练习 5 -->
+  <div class="exercise" data-ex="5-1">
+    <span class="tag-ex">练习 5·1</span>
+    <h3>选择题</h3>
+    <p>整体方向是属性价值<b>下调 25~40%</b>，但<b>移动速度（百分比）从 48 上调到 60</b>。最有说服力的解释是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 表填错了</div>
+      <div class="opt" data-correct="0">B. 王者数值是 120，要追平</div>
+      <div class="opt" data-correct="1">C. 体验侧反馈低移速顿挫感重，需逆数学方向调整</div>
+      <div class="opt" data-correct="0">D. 跟体验无关，纯计算结果</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：C</b><br>
+      数值不是孤立数学。⑪表玩家反馈"后羿手感跟王者不一样，元梦有明显的顿挫感"——这种体验问题压不下去就没用。改革方案能在"普遍下调"的大方向里坚持把移速上调，说明<b>方案方真的把体验放进去了</b>。这种细节正是面试时能体现你"懂数值不止懂数字"的关键。
+    </div>
+  </div>
+
+  <div class="exercise" data-ex="5-2">
+    <span class="tag-ex">练习 5·2</span>
+    <h3>计算题</h3>
+    <p>新版橙卡总价值 = 1800。如果一张橙卡装"物理攻击 + 攻击速度"两条属性，新值分别是 30 和 30。<br>
+    问：如果分配 60% 价值给物理攻击、40% 给攻击速度，那这张卡应该给多少点物攻 + 多少点攻速？<br>
+    （提示：1 点物攻=30，1 点攻速=30；先算金币分配再除以单价）</p>
+    <div class="calc-input">
+      <div>
+        <label>物攻点数</label>
+        <input type="number" id="ex5-input1" placeholder="数字">
+      </div>
+      <div>
+        <label>攻速点数</label>
+        <input type="number" id="ex5-input2" placeholder="数字">
+      </div>
+    </div>
+    <button class="btn" onclick="checkTwoInputs('5-2', [1800*0.6/30, 1800*0.4/30], ['ex5-input1','ex5-input2'], 2)">提交</button>
+    <div class="feedback" id="fb-5-2"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-5" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 6 课：属性差异 ============ -->
+<section class="lesson" data-id="6">
+  <h2>⑥ 属性差异</h2>
+  <div class="meta">41 行 · 36 项底层属性的有/无清单 · 跨产品翻译字典</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：把 36 项底层属性逐项打勾——王者有/没有？元梦有/没有？这是<b>跨产品翻译时不出错的基础</b>。如果你想把王者某个英雄/装备/铭文搬到元梦，必须先在这里查"机制兼容性"。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实差异 · 元梦独占（王者没有）</h3>
+    <ul>
+      <li><b>法术暴击率 + 法术暴击伤害</b>（差异 2）</li>
+      <li><b>技能可暴击</b>（差异 3）— 元梦从机制上把伤害拆成"普攻伤害"，所以可以暴击且能触发物理吸血</li>
+      <li><b>法术免伤</b>（差异 15）</li>
+      <li><b>物理攻击百分比</b>（差异 23）</li>
+      <li><b>普攻增伤 / 技能增伤 / 单技能增伤</b>（差异 32~34）</li>
+    </ul>
+  </div>
+
+  <div class="card hot">
+    <h3>真实差异 · 王者独占（元梦没有）</h3>
+    <ul>
+      <li><b>普攻射程加成</b>（差异 4）— 仅对远程英雄生效</li>
+      <li><b>普攻伤害</b>（差异 5）— 直接增加普攻伤害值（吃防御和免伤）</li>
+      <li><b>攻击范围设定</b>（差异 6）— 王者对"近战/远程"职业有特殊设定，部分装备会有加成区别</li>
+      <li><b>冷却恢复速度</b>（差异 12）— 跟冷却缩减是两个属性</li>
+      <li><b>法力值（蓝量）+ 每秒回蓝</b>（差异 16~17）— 元梦没有蓝量系统</li>
+    </ul>
+  </div>
+
+  <div class="card note">
+    <h3>3 个最容易翻车的差异</h3>
+    <ol>
+      <li><b>"物理吸血"实际不一样</b>（差异 7）：王者的物理吸血是<b>普攻才能触发</b>，元梦因为技能可暴击，吸血范围更广 → 等价折算偏差</li>
+      <li><b>真实伤害多重叠加</b>（差异 10）：元梦伤害可同时是"物理 + 真伤"，所以真伤<b>无法触发吸血</b>（因为它已经不是"纯真伤"）</li>
+      <li><b>法术攻击百分比</b>：王者只投放在博学者帽子被动里 → 不具普适性，元梦投放过多就是问题</li>
+    </ol>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>这张表是你"跨产品对标"的字典。每次拿王者做参考前，先来这里确认"机制兼容性"，否则等价折算结果一定错。</b></p>
+  </div>
+
+  <!-- 练习 6 - 配对题 -->
+  <div class="exercise" data-ex="6-1">
+    <span class="tag-ex">练习 6·1</span>
+    <h3>配对题：把属性和"独占方"匹配上</h3>
+    <p>点击左右两边各一个，正确就会消失。错误会闪烁红色。</p>
+    <div class="match-grid" id="match-6-1">
+      <div class="match-col" data-col="L">
+        <div class="match-item" data-key="K1">法术暴击率</div>
+        <div class="match-item" data-key="K2">普攻射程加成</div>
+        <div class="match-item" data-key="K3">技能可暴击</div>
+        <div class="match-item" data-key="K4">法力值（蓝量）</div>
+        <div class="match-item" data-key="K5">普攻伤害（直接加值）</div>
+      </div>
+      <div class="match-col" data-col="R">
+        <div class="match-item" data-key="K2">王者独占</div>
+        <div class="match-item" data-key="K1">元梦独占</div>
+        <div class="match-item" data-key="K4">王者独占</div>
+        <div class="match-item" data-key="K3">元梦独占</div>
+        <div class="match-item" data-key="K5">王者独占</div>
+      </div>
+    </div>
+    <div class="feedback" id="fb-6-1"></div>
+  </div>
+
+  <div class="exercise" data-ex="6-2">
+    <span class="tag-ex">练习 6·2</span>
+    <h3>选择题</h3>
+    <p>你想把王者"逐日之弓"（被动给远程英雄+25 普攻伤害+20%物穿，主动加射程和移速）搬到元梦。最大障碍是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 元梦没有装备槽位</div>
+      <div class="opt" data-correct="1">B. 元梦没有"普攻射程加成"和"普攻伤害"两个属性，机制上不可直接复制</div>
+      <div class="opt" data-correct="0">C. 元梦不允许复制王者装备</div>
+      <div class="opt" data-correct="0">D. 没有任何障碍</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      ⑥表清楚标记：差异 4（普攻射程加成）和差异 5（普攻伤害）都是<b>王者有元梦无</b>。这意味着"逐日之弓"的核心爽点在元梦做不出来——你只能拿其他属性等价折算（例如用"百分比增伤"近似"普攻伤害"），但效果会变，不是平等翻译。<b>这就是为什么必须先查⑥表再开始改装备。</b>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-6" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 7 课：装备属性价值 ============ -->
+<section class="lesson" data-id="7">
+  <h2>⑦ 装备属性价值</h2>
+  <div class="meta">97 行 · 装备金币 ÷ 属性价值 = 倍率，找超模/欠模装备</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：拿装备<b>实际金币 ÷ 计算金币</b>（属性数量×单价之和）= 倍率。倍率告诉你<b>这件装备的属性数值是亏是赚</b>，差额部分就是"特殊效果的隐性价值"。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>核心公式</h3>
+    <div class="formula">倍率 = 实际金币 ÷ 计算金币</div>
+    <ul>
+      <li><b>倍率 ≈ 1.0</b>：属性值刚好对应金币（属性平衡型）</li>
+      <li><b>倍率 &lt; 1.0</b>：装备属性<b>溢出</b>（同样钱给的属性更多 → 强势装）</li>
+      <li><b>倍率 &gt; 1.0</b>：装备属性<b>劣势</b>（同样钱给的属性少 → 必有强特效补偿）</li>
+    </ul>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据（按倍率排序）</h3>
+    <table>
+      <tr><th>装备</th><th>分类</th><th>金币</th><th>计算金币</th><th>倍率</th><th>解读</th></tr>
+      <tr><td>难知月神</td><td>4级法术</td><td>3340</td><td>1741</td><td><b>0.521</b></td><td>顶级溢出 — 辉月升级版</td></tr>
+      <tr><td>徐行凛冬</td><td>4级防御</td><td>3190</td><td>1763</td><td><b>0.553</b></td><td>顶级溢出 — 寒霜升级版</td></tr>
+      <tr><td>不动天穹</td><td>4级攻击</td><td>3280</td><td>2113</td><td>0.644</td><td>苍穹升级版</td></tr>
+      <tr><td>博学者之怒</td><td>3级法术</td><td>2140</td><td>1650</td><td>0.771</td><td>30% 法攻被动是核心</td></tr>
+      <tr><td>纯净苍穹</td><td>3级攻击</td><td>2140</td><td>2113</td><td>0.987</td><td>属性数值平衡</td></tr>
+      <tr><td>极寒风暴</td><td>3级防御</td><td>2040</td><td>2460</td><td>1.206</td><td>属性低 → 受击减速特效补偿</td></tr>
+      <tr><td>制裁之刃</td><td>3级攻击</td><td>2080</td><td>2725</td><td>1.310</td><td>属性低 → 濒危回血+重伤补偿</td></tr>
+    </table>
+  </div>
+
+  <div class="card note">
+    <h3>规律</h3>
+    <ul>
+      <li><b>4 级装备倍率普遍 &lt; 0.7</b>：作为"升级版"，本身就该比 3 级强</li>
+      <li><b>核心装备倍率 ≈ 0.85~1.0</b>：属性给得满，特效是锦上添花</li>
+      <li><b>倍率 &gt; 1.1 的装备</b>：基本都靠"主动技能"或"强力被动"撑场（极寒风暴的范围减速、制裁的重伤）</li>
+    </ul>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>装备调整的工作流：先用⑤表新属性单价 → 算"计算金币" → 倍率不在 0.85~1.05 区间就检查特效是否够强 / 金币是否合理。</b></p>
+  </div>
+
+  <!-- 练习 7 -->
+  <div class="exercise" data-ex="7-1">
+    <span class="tag-ex">练习 7·1</span>
+    <h3>计算题：新装备评估</h3>
+    <p>你设计一件 3 级法术装备，属性：法术攻击 200 + 冷却缩减 8 + 最大生命值 600，售价 2080 金币。<br>
+    用⑤表"新值"单价：法攻 30 / 冷缩 60 / 生命 2。算出<b>计算金币</b>和<b>倍率</b>（保留 2 位小数）。</p>
+    <div class="calc-input">
+      <div>
+        <label>计算金币</label>
+        <input type="number" id="ex7-jb" placeholder="单价×数量之和">
+      </div>
+      <div>
+        <label>倍率</label>
+        <input type="number" step="0.01" id="ex7-bl" placeholder="实际÷计算">
+      </div>
+    </div>
+    <button class="btn" onclick="checkTwoInputs('7-1', [200*30+8*60+600*2, 2080/(200*30+8*60+600*2)], ['ex7-jb','ex7-bl'], 0.05)">提交</button>
+    <div class="feedback" id="fb-7-1"></div>
+  </div>
+
+  <div class="exercise" data-ex="7-2">
+    <span class="tag-ex">练习 7·2</span>
+    <h3>选择题</h3>
+    <p>你算出某 3 级新装备倍率=1.35，意味着什么？接下来该怎么办？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 装备超模，立刻减少售价</div>
+      <div class="opt" data-correct="1">B. 装备属性偏少，必须有强力特效（主动技能/强被动）才合理</div>
+      <div class="opt" data-correct="0">C. 装备完全合理，无需调整</div>
+      <div class="opt" data-correct="0">D. 倍率没意义，直接发布</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      倍率=1.35 意味着实际金币=1.35倍计算金币，即"属性给得不够本"。这部分差额（35%）必须靠特效价值补回来。表里"极寒风暴"和"制裁之刃"都是这种类型，看它们的特效栏（受击减速/濒危回血+重伤），都是非常硬的机制。<b>反过来说，如果你的装备倍率高但特效平庸，就是数值失衡。</b>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-7" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 8 课：铭文 ============ -->
+<section class="lesson" data-id="8">
+  <h2>⑧ 铭文属性价值</h2>
+  <div class="meta">37 行 · 30 个铭文按红/蓝/绿三色，每个换算总价值</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：把 30 个铭文用<b>属性单价</b>反推总价值，再贴上"使用优先级"标签（高/中/低/无），帮你快速找到<b>性价比高且实战强势</b>的铭文。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据（节选 8 个铭文）</h3>
+    <table>
+      <tr><th>编号·色</th><th>铭文</th><th>属性</th><th>总价值</th><th>优先级</th></tr>
+      <tr><td>1红</td><td>传承</td><td>物攻 3.2</td><td>32</td><td>无</td></tr>
+      <tr><td>2红</td><td>圣人</td><td>法攻 5.3</td><td>32</td><td><b>高</b></td></tr>
+      <tr><td>3红</td><td>红月</td><td>攻速 1.6 + 暴击 0.5</td><td>30.8</td><td><b>高</b></td></tr>
+      <tr><td>5红</td><td>纷争</td><td>物攻 2.5 + 物吸 0.5</td><td>35.0</td><td>低</td></tr>
+      <tr><td>10红</td><td>祸源</td><td>暴击率 1.6</td><td>32</td><td><b>高</b></td></tr>
+      <tr><td>18蓝</td><td>轮回</td><td>法攻 2.4 + 法吸 1</td><td>34.5</td><td>中</td></tr>
+      <tr><td>23绿</td><td>怜悯</td><td>冷缩 1</td><td>32</td><td><b>高</b></td></tr>
+      <tr><td>28绿</td><td>献祭</td><td>法攻 2.2 + 冷缩 0.75</td><td>37.3</td><td>中</td></tr>
+    </table>
+  </div>
+
+  <div class="card hot">
+    <h3>反常现象：价值高 ≠ 优先级高</h3>
+    <ul>
+      <li>"传承"价值=32，优先级<b>无</b>；"圣人"价值=32，优先级<b>高</b> — 同价值差天差</li>
+      <li>"纷争"价值 35（最高之一），优先级却是<b>低</b></li>
+      <li>"祸源"价值 32（中等），优先级<b>高</b></li>
+    </ul>
+    <p>👉 <b>原因</b>：使用优先级还要看<b>当前版本玩什么、英雄定位</b>。比如"祸源"给的是单一暴击率，搭配射手/刺客时收益爆炸；"纷争"给物攻+物吸，但纯物吸的边际效益低（你又不是泣血流），所以低优先级。</p>
+  </div>
+
+  <div class="card note">
+    <h3>红/蓝/绿的设计主题</h3>
+    <ul>
+      <li><b>红色</b>：进攻属性（物攻、法攻、攻速、暴击、吸血）</li>
+      <li><b>蓝色</b>：续航属性（生命、回血、移速、防御补强）</li>
+      <li><b>绿色</b>：穿透/冷缩/防御补强</li>
+    </ul>
+    <p>这种"红蓝绿主题"就是为了让铭文搭配天然形成 <span class="tag">输出 build</span> <span class="tag">续航 build</span> <span class="tag">破甲 build</span> 三种思路，而不是开放式自由乱搭。</p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>铭文价值 ≈ 32（基准）；价值差 + 优先级 + 颜色主题 = 一个完整的"铭文设计三要素"。设计新铭文时三者都要考虑。</b></p>
+  </div>
+
+  <!-- 练习 8 -->
+  <div class="exercise" data-ex="8-1">
+    <span class="tag-ex">练习 8·1</span>
+    <h3>选择题</h3>
+    <p>"纷争"（物攻 2.5 + 物吸 0.5）总价值 35，比基准 32 还高，但优先级却是"低"。最合理的解释是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 表填错了</div>
+      <div class="opt" data-correct="1">B. 物吸的边际效益低，与"纯输出 build"比"双属性混搭"的吸引力差</div>
+      <div class="opt" data-correct="0">C. 价值越高优先级一定越高，是错评级</div>
+      <div class="opt" data-correct="0">D. 红色铭文不重要</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      数值价值是<b>静态属性价值之和</b>，但实战收益还要看：<b>能不能形成 build 协同</b>、<b>是否被英雄定位需要</b>、<b>是否有更好替代</b>。"纷争"的 0.5 物吸太少形成不了战斗续航闭环，又抢了"输出"槽位 → 实战远不如"圣人"或"红月"。这就是<b>"价值≠强度"</b>的典型案例。
+    </div>
+  </div>
+
+  <div class="exercise" data-ex="8-2">
+    <span class="tag-ex">练习 8·2</span>
+    <h3>设计题（选择最合理方案）</h3>
+    <p>你要设计一个"<b>给法师射手通用</b>的红色铭文"，目标价值≈32。哪种属性组合最合适？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 物理攻击 3.2（变成"传承"翻版）</div>
+      <div class="opt" data-correct="0">B. 最大生命 90（蓝色铭文主题，违和）</div>
+      <div class="opt" data-correct="1">C. 攻击速度 1 + 暴击率 0.7（双输出属性，攻速暴击两类都受益）</div>
+      <div class="opt" data-correct="0">D. 物理防御 14（绿色主题，违和）</div>
+    </div>
+    <div class="explain">
+      <b>正确答案：C</b><br>
+      法师射手共需的 = 攻击速度 + 暴击率（元梦法师可暴击/有攻速）。属性组合得在<b>红色主题（输出）</b>之内 + <b>双属性形成协同</b> + <b>价值≈32</b>。验算：1×13 + 0.7×20 = 27（接近 32 范围）。这道题模拟你做"通用铭文设计"的实际工作。
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-8" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 9 课：技能AB对比（旧版） ============ -->
+<section class="lesson" data-id="9">
+  <h2>⑨ 技能 AB 值对比（旧版）</h2>
+  <div class="meta">35 行 · 把元梦 vs 王者所有英雄技能放同一时点对比，算"伤害膨胀系数"</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：用<b>同一英雄同一技能在同一时点</b>下，元梦伤害 ÷ 王者伤害 = 伤害膨胀系数。这是<b>量化"元梦比王者强多少"的核心指标</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据：膨胀系数排行（满级满装）</h3>
+    <table>
+      <tr><th>英雄·技能</th><th>1级膨胀</th><th>满级膨胀</th></tr>
+      <tr><td>妲己 3技能</td><td>1.68×</td><td><b>5.07×</b> 👈 最严重</td></tr>
+      <tr><td>妲己 2技能</td><td>2.02×</td><td><b>5.02×</b></td></tr>
+      <tr><td>武则天 2技能</td><td>2.24×</td><td><b>4.71×</b></td></tr>
+      <tr><td>阿珂 1技能</td><td>2.71×</td><td>3.93×</td></tr>
+      <tr><td>武则天 1技能</td><td>2.25×</td><td>3.86×</td></tr>
+      <tr><td>程咬金 1技能</td><td>1.73×</td><td>2.19×</td></tr>
+    </table>
+    <p>👀 <b>规律</b>：满级满装下普遍 3~5 倍膨胀。膨胀越严重的技能，<b>A 值占比越高</b>（妲己和武则天都是 A:B 大约 3:1 的高 A 配置）。这就是 A 值乘"最终攻击力"+ 装备给"最终攻击力"叠加的<b>复利效应</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>程咬金的"定位错位"案例（必看）</h3>
+    <p>同一个程咬金，A 值占比的差距：</p>
+    <table>
+      <tr><th></th><th>1级</th><th>11级</th><th>满级</th></tr>
+      <tr><td>元梦 A 值占比</td><td>50.9%</td><td>46.0%</td><td>53.1%</td></tr>
+      <tr><td>王者 A 值占比</td><td>4.0%</td><td>2.0%</td><td><b>8.5%</b></td></tr>
+    </table>
+    <p>王者程咬金满级 A 值占比仅 8.5%（完全不吃装备 → 出肉装的战士）；元梦同一个程咬金达到 53%（被迫看起来吃装备）。<b>这种定位错位是改革要解决的核心问题之一。</b></p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>伤害膨胀系数 = 量化"元梦比王者强多少"的硬指标。它和 A 值占比一起，构成"找出哪些英雄需要重点改"的两把尺子。</b></p>
+  </div>
+
+  <div class="exercise" data-ex="9-1">
+    <span class="tag-ex">练习 9·1</span>
+    <h3>选择题</h3>
+    <p>妲己 3 技能满级伤害膨胀 5.07×（元梦/王者）。最准确的解读？</p>
+    <div class="opts">
+      <div class="opt" data-correct="1">A. 元梦满级满装下该技能伤害是王者同时点的 5 倍多</div>
+      <div class="opt" data-correct="0">B. 王者妲己 3 技能伤害是元梦的 5 倍</div>
+      <div class="opt" data-correct="0">C. 数据错误</div>
+      <div class="opt" data-correct="0">D. 跟王者无关</div>
+    </div>
+    <div class="explain"><b>正确答案：A</b><br>膨胀系数 = 元梦/王者，所以 5.07× 意味着元梦伤害是王者的 5 倍多。这是 A 值乘最终攻击力 + 装备膨胀 + 高 A:B 配比叠加的复利效应。</div>
+  </div>
+
+  <div class="exercise" data-ex="9-2">
+    <span class="tag-ex">练习 9·2</span>
+    <h3>选择题</h3>
+    <p>程咬金王者 A 值占比 8.5%、元梦 53%。这暴露的核心问题是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 元梦更强</div>
+      <div class="opt" data-correct="1">B. 元梦把"出肉装战士"强行变成"吃装备战士"，定位错位</div>
+      <div class="opt" data-correct="0">C. 王者程咬金做得不好</div>
+      <div class="opt" data-correct="0">D. 跟 A 值无关</div>
+    </div>
+    <div class="explain"><b>正确答案：B</b><br>王者里程咬金 A 值占比仅 8.5% → 几乎不吃装备 → 出肉装就行；元梦因机制差异让他变成 53% → 必须出输出装才打出伤害 → 但这跟程咬金角色定位完全相反。<b>"角色定位"和"数值机制"必须匹配，否则就会出现这种错位。</b></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-9" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 10 课：AB对比新版 ============ -->
+<section class="lesson" data-id="10">
+  <h2>⑩ 技能 AB 对比（新版）</h2>
+  <div class="meta">37 行 · ⑨表的"目标态"版本，加入 10 级中段时点</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：⑨表是"现状有多坏"，⑩表是"改造后应该长什么样"。新版用 A 值×0.7 + B 值上修，<b>追求前期不变 / 后期削弱 / 中段 A 值占比 ≈ 王者形态</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据：5 个英雄的"前期伤害变化"（改造后）</h3>
+    <table>
+      <tr><th>英雄·技能</th><th>旧 1级伤害</th><th>新 1级伤害</th><th>变化</th></tr>
+      <tr><td>赵云 1技能</td><td>513.26</td><td>516.7</td><td><b>+0.7%</b></td></tr>
+      <tr><td>小乔 1技能</td><td>489.4</td><td>478.4</td><td>-2.2%</td></tr>
+      <tr><td>妲己 1技能</td><td>398.52</td><td>389.4</td><td>-2.3%</td></tr>
+      <tr><td>虞姬 1技能</td><td>422.4</td><td>422</td><td>-0.1%</td></tr>
+      <tr><td>吕布 1技能</td><td>365.82</td><td>365.55</td><td>-0.1%</td></tr>
+    </table>
+    <p>👉 1 级伤害<b>几乎不变</b>，玩家手感不会突变。这就是 B 值上修的目的。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据：中段 10 级 A 值占比的剧变</h3>
+    <table>
+      <tr><th>英雄·技能</th><th>旧 10级 A 占比</th><th>新 10级 A 占比</th></tr>
+      <tr><td>赵云 1技能</td><td>60.7%</td><td><b>20.9%</b></td></tr>
+      <tr><td>小乔 1技能</td><td>62.2%</td><td><b>20.6%</b></td></tr>
+      <tr><td>妲己 1技能</td><td>60.9%</td><td><b>23.2%</b></td></tr>
+    </table>
+    <p>从 60% 降到 20% — <b>这就是"向王者形态靠拢"的具体证据</b>。王者射手中期 A 值占比通常也是 20~30%。</p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>新版的目标不是"砍 30%"，是"重组 A:B 配比让中段 A 值占比 ≈ 王者形态"。这样英雄间装备依赖度差异才能被恢复出来。</b></p>
+  </div>
+
+  <div class="exercise" data-ex="10-1">
+    <span class="tag-ex">练习 10·1</span>
+    <h3>选择题</h3>
+    <p>新版改造后，1 级伤害几乎不变。这种"前期不变后期削"的设计意图是什么？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 让后期英雄变弱，玩家不喜欢</div>
+      <div class="opt" data-correct="1">B. 保留玩家熟悉的前期手感，同时压制满级满装伤害膨胀</div>
+      <div class="opt" data-correct="0">C. 数学上必须这样</div>
+      <div class="opt" data-correct="0">D. 没有意图</div>
+    </div>
+    <div class="explain"><b>正确答案：B</b><br>玩家最敏感的是"我熟悉的英雄突然变了"——所以前期手感必须留住。压制后期是为了解决⑨表 3~5 倍膨胀问题。"前期不变后期削"是改革的<b>政治智慧</b>，技术上比"全削 30%"更精妙。</div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-10" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 11 课：属性膨胀 ============ -->
+<section class="lesson" data-id="11">
+  <h2>⑪ 属性膨胀对比</h2>
+  <div class="meta">208 行 · 整合所有英雄属性，算"有效血量"和"伤害膨胀曲线"</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：把第②表的属性 + 第⑨表的伤害膨胀<b>合并到一张大表</b>，用统一公式算出每个英雄每个时点的"<b>有效血量</b>"和"<b>实际承伤能力</b>"。这是<b>量化游戏节奏的核心表</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>核心公式</h3>
+    <div class="formula">物理免伤 = 物理防御 ÷ (物理防御 + 600)</div>
+    <div class="formula">有效血量 = 生命值 ÷ (1 - 免伤率)</div>
+    <p>例：王者亚瑟15级满装，物防 1283 → 免伤 = 1283/(1283+600) = 68.1%；生命 10784 → 物理有效血量 = 10784/(1-0.681) ≈ <b>33806</b></p>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据：满级满装"物理有效血量"对比</h3>
+    <table>
+      <tr><th>英雄</th><th>类型</th><th>王者 物理有效血量</th><th>元梦 物理有效血量</th><th>元梦/王者</th></tr>
+      <tr><td>夏侯惇</td><td>全肉</td><td>47654</td><td>19297</td><td><b>0.40</b></td></tr>
+      <tr><td>钟馗</td><td>全肉</td><td>43950</td><td>17238</td><td><b>0.39</b></td></tr>
+      <tr><td>东皇太一</td><td>全肉</td><td>44020</td><td>20049</td><td>0.46</td></tr>
+      <tr><td>亚瑟</td><td>半肉</td><td>33806</td><td>15104</td><td>0.45</td></tr>
+      <tr><td>后羿</td><td>射手</td><td>10958</td><td>6258</td><td>0.57</td></tr>
+    </table>
+  </div>
+
+  <div class="card hot">
+    <h3>结合⑨表的"打"vs"抗"对比</h3>
+    <table>
+      <tr><th>维度</th><th>元梦/王者</th><th>含义</th></tr>
+      <tr><td>满级满装<b>伤害</b>（⑨表）</td><td><b>3~5×</b></td><td>打的比王者狠</td></tr>
+      <tr><td>满级满装<b>有效血量</b>（⑪表）</td><td><b>0.40~0.57</b></td><td>抗的比王者脆</td></tr>
+    </table>
+    <p>👉 <b>这就是元梦节奏更快的数学根因</b>：双倍打 + 半倍抗 = 战斗时长大幅缩短。</p>
+  </div>
+
+  <div class="card note">
+    <h3>表里隐藏的玩家手感反馈（备注栏）</h3>
+    <ul>
+      <li>刘备："明显跟王者相比有差别，伤害变化"+ 8 秒回合长度</li>
+      <li>后羿："手感跟不一样，元梦有明显的顿挫感"</li>
+      <li>狄仁杰："射手不放技能，纯平 A"</li>
+    </ul>
+    <p class="meta">这些备注是"为什么要改"的体验侧证据。<b>纯数值表 + 体验注 = 完整的论证</b>。</p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>"打多狠"和"抗多脆"必须一起看，单看一边没意义。元梦"3~5 倍打 / 0.4~0.6 倍抗"的失衡是节奏快的根因。</b></p>
+  </div>
+
+  <div class="exercise" data-ex="11-1">
+    <span class="tag-ex">练习 11·1</span>
+    <h3>计算题</h3>
+    <p>真实数据：元梦夏侯惇满级满装 物理防御=735，生命=8673。算出他的<b>物理有效血量</b>（取整即可）。</p>
+    <div class="calc-input">
+      <div>
+        <label>有效血量</label>
+        <input type="number" id="ex11-input" placeholder="生命/(1-免伤)">
+      </div>
+    </div>
+    <button class="btn" onclick="checkCalc('11-1', 8673/(1-735/(735+600)), 'ex11-input', 200)">提交</button>
+    <div class="feedback" id="fb-11-1"></div>
+  </div>
+
+  <div class="exercise" data-ex="11-2">
+    <span class="tag-ex">练习 11·2</span>
+    <h3>选择题</h3>
+    <p>"元梦满装伤害是王者 3~5 倍，但有效血量只有 40~57%" — 哪个推论最符合产品体验？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 元梦更难玩</div>
+      <div class="opt" data-correct="1">B. 元梦战斗时长更短，节奏更快，容错更低</div>
+      <div class="opt" data-correct="0">C. 元梦更平衡</div>
+      <div class="opt" data-correct="0">D. 跟节奏无关</div>
+    </div>
+    <div class="explain"><b>正确答案：B</b><br>同样一场1v1：双倍输出 + 半倍承伤 → 大约 25% 的战斗时长。这就是为什么元梦给玩家的感觉是"快、爽、容易翻车"，而王者是"久、博弈、能逆风翻盘"。<b>这个数学模型是元梦面向年轻/低龄用户的"快节奏"产品定位的体现。</b></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-11" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 12 课：技能详细对比 ============ -->
+<section class="lesson" data-id="12">
+  <h2>⑫ 技能详细对比</h2>
+  <div class="meta">1428 行 · 每个英雄每个技能逐条 AB 对照（最大表）</div>
+
+  <div class="intro">
+    <p><b>这张表在做什么</b>：上一张表给的是<b>整体</b>数据，这张表给的是<b>每个技能每个时点</b>的细节。它不是阅读表，是<b>查询表</b>——拿到任务"调整某英雄某技能"，从这里查王者基线 → 套上元梦改造系数 → 反推目标值。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>表的结构（每个技能 4~6 行一组）</h3>
+    <table>
+      <tr><th>行</th><th>含义</th></tr>
+      <tr><td>1级 基础</td><td>技能 1 级的基础伤害（A·属性 + B）</td></tr>
+      <tr><td>1级 追加1/2</td><td>额外伤害条目（如阿珂 1技能"目标生命×0.01"）</td></tr>
+      <tr><td>满级 基础</td><td>技能满级的基础伤害</td></tr>
+      <tr><td>满级 追加</td><td>满级的额外伤害条目</td></tr>
+      <tr><td>倍率</td><td>1级→满级的伤害倍率</td></tr>
+      <tr><td>其他</td><td>非伤害效果（控制时长、移速、特殊机制）</td></tr>
+    </table>
+  </div>
+
+  <div class="card hot">
+    <h3>真实数据：亚瑟 1 技能的逐条对照</h3>
+    <table>
+      <tr><th></th><th>计算属性</th><th>伤害类型</th><th>A</th><th>B</th></tr>
+      <tr><td><span class="tag wz">王者 1级</span></td><td>额外物攻</td><td>物理</td><td>1.0</td><td>325</td></tr>
+      <tr><td><span class="tag wz">王者 满级</span></td><td>额外物攻</td><td>物理</td><td>1.0</td><td>650</td></tr>
+      <tr><td><span class="tag wz">王者 追加</span></td><td>目标生命</td><td>法术</td><td>0.01</td><td>—</td></tr>
+      <tr><td><span class="tag ym">元梦 1级</span></td><td>物攻</td><td>物理</td><td>1.8</td><td>146</td></tr>
+      <tr><td><span class="tag ym">元梦 满级</span></td><td>物攻</td><td>物理</td><td>1.8</td><td>214</td></tr>
+    </table>
+    <p>"其他"栏对比：<br>
+    <span class="tag wz">王者</span> 移速+30% / 沉默1.25s / 标记 / 友军移速+10% / 强化普攻<br>
+    <span class="tag ym">元梦</span> 移速+40% / 沉默1.25s / 强化普攻</p>
+    <p>👉 <b>王者多 2 个机制</b>（标记、友军增益），元梦做了<b>简化</b>。这与元梦"低龄用户友好"产品定位一致——少机制 = 心智负担小 = 上手快。</p>
+  </div>
+
+  <div class="card good">
+    <h3>📌 记住这 1 句</h3>
+    <p style="font-size:15px"><b>这张表是"可编辑的字典"，不是"要读完的书"。需要时来查，平时不必背。但你要知道<b>它存在</b>，遇到具体英雄技能问题第一反应是"打开⑫表查王者基线"。</b></p>
+  </div>
+
+  <div class="exercise" data-ex="12-1">
+    <span class="tag-ex">练习 12·1</span>
+    <h3>选择题</h3>
+    <p>对比亚瑟1技能的"其他效果"：王者比元梦多了"标记"和"友军移速+10%"。最合理的解读是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 元梦做得不够好，需要补全</div>
+      <div class="opt" data-correct="1">B. 元梦面向低龄用户做了机制简化，是产品定位选择</div>
+      <div class="opt" data-correct="0">C. 元梦没设计完</div>
+      <div class="opt" data-correct="0">D. 没有差别</div>
+    </div>
+    <div class="explain"><b>正确答案：B</b><br>"标记"和"友军增益"对低龄玩家来说是认知负担——让标记决策、给队友增益都需要博弈意识。元梦的目标用户（11~15岁）需要更直接的爽点，所以做减法。这是<b>产品定位驱动数值/机制设计</b>的典型案例，不是缺陷。</div>
+  </div>
+
+  <div class="exercise" data-ex="12-2">
+    <span class="tag-ex">练习 12·2</span>
+    <h3>选择题</h3>
+    <p>需要做"调整海斗大乱斗的某英雄技能"任务，正确的工作流是？</p>
+    <div class="opts">
+      <div class="opt" data-correct="0">A. 凭感觉填数字</div>
+      <div class="opt" data-correct="1">B. 先在⑫表查王者基线 → 用⑥表确认机制兼容 → 套元梦改造系数 → 用③表反推职业基线 → 用计算器验算 A 值占比</div>
+      <div class="opt" data-correct="0">C. 直接抄王者数据</div>
+      <div class="opt" data-correct="0">D. 等领导拍数字</div>
+    </div>
+    <div class="explain"><b>正确答案：B</b><br>这就是 12 张表合在一起形成的<b>标准工作流</b>：⑫ 提供基线 → ⑥ 翻译保护 → ④/⑩ 改造规则 → ③ 职业曲线 → 计算器验算。<b>这套流程值得直接抄到你以后所有数值工作里。</b></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" id="next-12" disabled>完成全部练习后解锁 →</button>
+  </div>
+</section>
+
+<!-- ============ 第 13 课：整体逻辑总图 ============ -->
+<section class="lesson" data-id="13">
+  <h2>🎯 总图 · 12 张表怎么串成一套论证</h2>
+  <div class="meta">收尾 · 把 12 张表升维成方法论</div>
+
+  <div class="card hot">
+    <h3>核心论证链路（一图看懂）</h3>
+    <pre style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:var(--text);line-height:1.7;background:#0c0e13;padding:14px;border-radius:6px;overflow-x:auto">
+[问题] 元梦节奏比王者快太多、英雄定位模糊、属性卡选择策略弱
+            ↓
+[根因] ① 身板差异（坦克过肉/射手攻击高）           ← ②③ 表
+       ② A 值乘最终攻击力（不是额外攻击力）         ← ④⑨⑩ 表
+       ③ 属性卡价值整体过高                         ← ⑤ 表
+       ④ 装备/铭文价值受身板影响膨胀                ← ⑦⑧ 表
+            ↓
+[结果] 满级满装伤害是王者 3~5 倍，有效血量 40~57%      ← ⑪ 表
+       → 节奏快、容错低、英雄间策略差异不明显
+            ↓
+[解法] 1. 砍身板（远程攻击↓ / 近战生命↓）            ← ① 表
+       2. 调普攻系数                                  ← ① 表
+       3. 压属性卡价值 ×0.6~0.8                        ← ⑤ 表
+       4. A 值×0.7 + B 上修 + A 算"额外攻击力"        ← ①④⑩ 表
+       5. 1428 行技能逐条按规则套用                    ← ⑫ 表</pre>
+  </div>
+
+  <div class="card good">
+    <h3>这是一个标准的「数值改革论证模板」</h3>
+    <p>把它升维成你<b>未来写答辩 / 方案文档</b>都能用的骨架：</p>
+    <ol>
+      <li><b>① 摆论点</b>（总结表）：差异在哪里，要做什么</li>
+      <li><b>②~⑥ 上证据</b>：基础属性 / 职业曲线 / 技能 AB / 属性卡 / 翻译字典</li>
+      <li><b>⑦~⑧ 给基准</b>（装备/铭文）：所有调整都需要锚定到金币基准</li>
+      <li><b>⑨~⑪ 量化失衡</b>：现状到底坏到什么程度</li>
+      <li><b>⑩ 给目标</b>（AB 新版）：改造后应该长什么样</li>
+      <li><b>⑫ 落地清单</b>（1428 行）：每英雄每技能的执行级数据</li>
+    </ol>
+    <p style="margin-top:8px"><b>👉 你以后写类似论证 / 答辩材料，直接照抄这个 6 段式骨架。</b></p>
+  </div>
+
+  <div class="card note">
+    <h3>跟你已有知识的对接</h3>
+    <ul>
+      <li><b>A/B 值体系</b>（A:B=7:3 / A 值占比）：本文档的"灵魂差异"，所有其他差异是它衍生的</li>
+      <li><b>三表互译</b>（白衡/玄玄子/春节模型）：本文档是"跨产品三表互译"升级版（王者→元梦），所以才有⑥差异字典</li>
+      <li><b>四步法</b>（对标→曲线→差距策略→填值）：完整对应 ②/③/⑤/⑫</li>
+      <li><b>海斗大乱斗</b>：你可以拿这个骨架直接套——把"元梦 vs 王者"换成"海斗 vs 王者大乱斗"</li>
+    </ul>
+  </div>
+
+  <div class="exercise" data-ex="13-1">
+    <span class="tag-ex">最终练习 13·1</span>
+    <h3>30 秒电梯陈述自检</h3>
+    <p>不看任何资料，<b>在心里</b>用 30 秒讲清楚"王者 vs 元梦的核心机制差异 + 改革主张"。讲完之后选下面哪个选项最接近你说出来的版本：</p>
+    <div class="opts">
+      <div class="opt" data-correct="1">A. 王者 A 值乘额外攻击力，元梦 A 值乘最终攻击力，导致元梦满级伤害是王者 3~5 倍但有效血量只 40~57%。改革方向：砍身板+压属性卡 0.6~0.8+ A 值×0.7 配 B 值上修。</div>
+      <div class="opt" data-correct="0">B. 元梦比王者节奏快，要砍数值。</div>
+      <div class="opt" data-correct="0">C. 王者强，元梦弱。</div>
+      <div class="opt" data-correct="0">D. 我讲不清楚。</div>
+    </div>
+    <div class="explain"><b>正确答案：A（请诚实选）</b><br>
+    选了 A → 你已经达到 Level 2「能迁移」，求职面试足够用了。<br>
+    选了 B → Level 1「能拆解」，回去把第①课和总图重读一遍。<br>
+    选了 C/D → Level 0，建议从头再走一遍 12 课。<br><br>
+    <b>记住这个 30 秒版本，写进你的「3 个抽屉」里。这就是你 4 个月实习生身份能拿出来的、真正"可以用来面试"的存货。</b></div>
+  </div>
+
+  <div class="card good" style="text-align:center;padding:24px">
+    <h3 style="font-size:20px;color:var(--good)">🎉 全部 12 张表通关</h3>
+    <p style="font-size:14px;color:var(--muted)">下一步建议：</p>
+    <p style="font-size:13px;text-align:left">
+      1. 打开附件「内化路径.md」按 5 步法落实<br>
+      2. 拿一个海斗大乱斗的英雄/技能/装备，套用这套方法做一份 mini 报告<br>
+      3. 改写简历项目描述，加上"完成跨产品数值差异分析项目..."<br>
+      4. 把 30 秒电梯陈述背下来 — 面试随时能用
+    </p>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn ghost" onclick="prevLesson()">← 返回</button>
+    <button class="btn next" onclick="document.getElementById('dots').scrollIntoView({behavior:'smooth'})">回到顶部 ↑</button>
+  </div>
+</section>
+
+<script>
+// ====================== 状态管理 ======================
+const TOTAL = 13;
+const STORAGE_KEY = 'wz_ym_progress_v2';
+let curr = 0;
+let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+function getDoneCount(){
+  let n = 0;
+  for (let i=1; i<=TOTAL; i++) if (isLessonDone(i)) n++;
+  return n;
+}
+function isLessonDone(id){
+  const exs = document.querySelectorAll(`.lesson[data-id="${id}"] .exercise`);
+  if (!exs.length) return true;
+  return Array.from(exs).every(e => progress[e.dataset.ex]);
+}
+function isLessonUnlocked(id){
+  if (id === 0 || id === 1) return true;
+  return isLessonDone(id - 1);
+}
+
+function renderDots(){
+  const dots = document.getElementById('dots');
+  dots.innerHTML = '';
+  const labels = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','🎯'];
+  for (let i=1; i<=TOTAL; i++){
+    const d = document.createElement('div');
+    d.className = 'dot';
+    d.textContent = labels[i-1];
+    if (curr === i) d.classList.add('active');
+    if (isLessonDone(i)) d.classList.add('done');
+    if (!isLessonUnlocked(i)) d.classList.add('locked');
+    d.addEventListener('click', () => {
+      if (!isLessonUnlocked(i)) return;
+      gotoLesson(i);
+    });
+    dots.appendChild(d);
+  }
+  document.getElementById('done-count').textContent = getDoneCount();
+  document.getElementById('bar').style.width = (getDoneCount()/TOTAL*100) + '%';
+}
+
+function gotoLesson(id){
+  document.querySelectorAll('.lesson').forEach(l => l.classList.remove('active'));
+  const target = document.querySelector(`.lesson[data-id="${id}"]`);
+  if (target) target.classList.add('active');
+  curr = id;
+  const names = ['开始之前','① 总结','② 新属性','③ 属性比例','④ 新技能','⑤ 属性汇总修正',
+    '⑥ 属性差异','⑦ 装备价值','⑧ 铭文价值','⑨ 技能AB对比旧','⑩ 技能AB对比新',
+    '⑪ 属性膨胀','⑫ 技能详细','🎯 整体逻辑总图'];
+  document.getElementById('curr-name').textContent = names[id] || '';
+  renderDots();
+  window.scrollTo({top:0, behavior:'smooth'});
+  refreshNextBtn(id);
+}
+
+function nextLesson(){ if (curr+1 <= TOTAL) gotoLesson(curr+1); }
+function prevLesson(){ if (curr-1 >= 0) gotoLesson(curr-1); }
+
+document.querySelectorAll('.exercise .opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const ex = opt.closest('.exercise');
+    if (ex.classList.contains('done')) return;
+    const correct = opt.dataset.correct === '1';
+    const explain = ex.querySelector('.explain');
+    if (correct){
+      opt.classList.add('correct');
+      ex.querySelectorAll('.opt').forEach(o => o.style.pointerEvents='none');
+      ex.classList.add('done');
+      progress[ex.dataset.ex] = true;
+      saveProgress();
+      explain.classList.add('show');
+      refreshNextBtn(curr);
+    } else {
+      opt.classList.add('wrong');
+      setTimeout(()=>opt.classList.remove('wrong'), 800);
+    }
+  });
+});
+
+function checkCalc(exId, correctVal, inputId, tolerance){
+  const ex = document.querySelector(`.exercise[data-ex="${exId}"]`);
+  const fb = document.getElementById('fb-'+exId);
+  const val = parseFloat(document.getElementById(inputId).value);
+  if (isNaN(val)){ fb.className='feedback bad show'; fb.textContent='请输入数字'; return; }
+  if (Math.abs(val - correctVal) <= tolerance){
+    fb.className='feedback ok show';
+    fb.textContent=`✅ 正确！标准答案 ≈ ${correctVal.toFixed(2)}`;
+    ex.classList.add('done');
+    progress[exId] = true;
+    saveProgress();
+    refreshNextBtn(curr);
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent=`❌ 不对，再想想（差距 ${Math.abs(val-correctVal).toFixed(2)}，正确值≈${correctVal.toFixed(2)}）`;
+  }
+}
+function checkTwoInputs(exId, correctVals, inputIds, tolerance){
+  const ex = document.querySelector(`.exercise[data-ex="${exId}"]`);
+  const fb = document.getElementById('fb-'+exId);
+  const vals = inputIds.map(id => parseFloat(document.getElementById(id).value));
+  if (vals.some(v=>isNaN(v))){ fb.className='feedback bad show'; fb.textContent='请填写所有空'; return; }
+  const ok = vals.every((v,i)=>Math.abs(v-correctVals[i])<=tolerance);
+  if (ok){
+    fb.className='feedback ok show';
+    fb.textContent=`✅ 正确！标准答案 ${correctVals.map(v=>v.toFixed(2)).join(' / ')}`;
+    ex.classList.add('done');
+    progress[exId]=true; saveProgress(); refreshNextBtn(curr);
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent=`❌ 再算一下（标准答案 ${correctVals.map(v=>v.toFixed(2)).join(' / ')}）`;
+  }
+}
+
+function initSort(containerId){
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  let dragged = null;
+  c.querySelectorAll('.sort-item').forEach(item => {
+    item.addEventListener('dragstart', e => { dragged=item; item.classList.add('dragging'); });
+    item.addEventListener('dragend', e => item.classList.remove('dragging'));
+    item.addEventListener('dragover', e => { e.preventDefault();
+      if (!dragged || dragged===item) return;
+      const rect = item.getBoundingClientRect();
+      const after = (e.clientY - rect.top) > rect.height/2;
+      c.insertBefore(dragged, after ? item.nextSibling : item);
+    });
+  });
+}
+function checkSort(exId, expected){
+  const ex = document.querySelector(`.exercise[data-ex="${exId}"]`);
+  const fb = document.getElementById('fb-'+exId);
+  const items = document.querySelectorAll(`#sort-${exId} .sort-item`);
+  const got = Array.from(items).map(i => i.dataset.val);
+  items.forEach((it,i) => it.querySelector('.num').textContent = ['①','②','③','④','⑤'][i]);
+  if (JSON.stringify(got) === JSON.stringify(expected)){
+    fb.className='feedback ok show';
+    fb.textContent='✅ 排序正确！射手 1.182 > 法师 1.153 > 坦克/辅助/战士并列 1.000。';
+    ex.classList.add('done');
+    progress[exId]=true; saveProgress(); refreshNextBtn(curr);
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent='❌ 顺序不对（提示：射手 1.182 > 法师 1.153 > 其他三个 1.000）';
+  }
+}
+
+function initMatch(containerId){
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  let selectedL = null, selectedR = null;
+  c.querySelectorAll('.match-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (item.classList.contains('matched')) return;
+      const isLeft = item.parentElement.dataset.col === 'L';
+      if (isLeft){
+        c.querySelectorAll('.match-col[data-col="L"] .match-item').forEach(x=>x.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedL = item;
+      } else {
+        c.querySelectorAll('.match-col[data-col="R"] .match-item').forEach(x=>x.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedR = item;
+      }
+      if (selectedL && selectedR){
+        if (selectedL.dataset.key === selectedR.dataset.key){
+          selectedL.classList.add('matched'); selectedL.classList.remove('selected');
+          selectedR.classList.add('matched'); selectedR.classList.remove('selected');
+          selectedL = null; selectedR = null;
+          const remain = c.querySelectorAll('.match-item:not(.matched)').length;
+          if (remain === 0){
+            const ex = c.closest('.exercise');
+            const fb = document.getElementById('fb-'+ex.dataset.ex);
+            fb.className='feedback ok show';
+            fb.textContent='✅ 全部配对正确！法术暴击/技能可暴击=元梦独占；普攻射程/普攻伤害/法力值=王者独占。';
+            ex.classList.add('done');
+            progress[ex.dataset.ex]=true; saveProgress(); refreshNextBtn(curr);
+          }
+        } else {
+          selectedL.classList.add('wrong'); selectedR.classList.add('wrong');
+          setTimeout(()=>{
+            if (selectedL) selectedL.classList.remove('wrong','selected');
+            if (selectedR) selectedR.classList.remove('wrong','selected');
+            selectedL = null; selectedR = null;
+          }, 600);
+        }
+      }
+    });
+  });
+}
+
+function refreshNextBtn(id){
+  const btn = document.getElementById('next-'+id);
+  if (!btn) return;
+  if (isLessonDone(id)){
+    btn.disabled = false;
+    btn.textContent = id+1 <= 12 ? `进入第 ${id+1} 张表 →` : '进入🎯总图 →';
+    btn.onclick = () => nextLesson();
+  } else {
+    btn.disabled = true;
+    btn.textContent = '完成全部练习后解锁 →';
+  }
+}
+function saveProgress(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+  renderDots();
+}
+
+function restoreState(){
+  Object.keys(progress).forEach(exId => {
+    if (progress[exId]){
+      const ex = document.querySelector(`.exercise[data-ex="${exId}"]`);
+      if (!ex) return;
+      ex.classList.add('done');
+      ex.querySelectorAll('.opt').forEach(o => {
+        if (o.dataset.correct === '1') o.classList.add('correct');
+        o.style.pointerEvents = 'none';
+      });
+      const explain = ex.querySelector('.explain');
+      if (explain) explain.classList.add('show');
+      const fb = document.getElementById('fb-'+exId);
+      if (fb && !fb.classList.contains('show')){
+        fb.className='feedback ok show'; fb.textContent='✅ 已完成';
+      }
+      ex.querySelectorAll('.match-item').forEach(m => m.classList.add('matched'));
+    }
+  });
+  for (let i=1; i<=12; i++) refreshNextBtn(i);
+}
+
+initSort('sort-3-2');
+initMatch('match-6-1');
+restoreState();
+renderDots();
+
+let rkey=0;
+document.addEventListener('keydown', e => {
+  if (e.key.toLowerCase()==='r'){
+    rkey++;
+    if (rkey>=3){
+      if (confirm('清空所有学习进度？')){
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+      rkey=0;
+    }
+    setTimeout(()=>rkey=Math.max(0,rkey-1), 1000);
+  } else rkey=0;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第②张表 · 新属性 · 深度精读</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{margin:0;font-size:23px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.toc a{padding:5px 11px;font-size:12px;color:var(--muted);background:#0c0e13;
+  border-radius:14px;text-decoration:none;border:1px solid var(--line);transition:.12s}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2{font-size:21px;color:var(--accent);margin:30px 0 8px;padding-top:8px;
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:14px 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.card.danger{border-left:3px solid var(--hot);background:rgba(255,91,110,.06)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.wz{background:rgba(58,160,255,.15);color:var(--wz)}
+.tag.ym{background:rgba(255,122,138,.15);color:var(--ym)}
+.tag.new{background:rgba(76,208,125,.15);color:var(--good)}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.hl{background:rgba(255,182,72,.1);color:var(--accent);font-weight:600}
+td.hl-hot{background:rgba(255,91,110,.12);color:var(--hot);font-weight:600}
+td.hl-good{background:rgba(76,208,125,.12);color:var(--good);font-weight:600}
+
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:12px 16px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;
+  color:var(--accent);margin:10px 0;font-size:13.5px;line-height:1.9;overflow-x:auto}
+.formula b{color:var(--good)}
+.formula .wzcol{color:var(--wz)}
+.formula .ymcol{color:var(--ym)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+
+.step{margin:16px 0 10px;padding:12px 16px;background:#0c0e13;border-left:3px solid var(--accent);
+  border-radius:4px}
+.step b.num{color:var(--accent);font-size:15px;margin-right:8px}
+
+/* 互动题 — 答题前不显示解析 */
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.exercise .q-body{margin:8px 0}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);margin-left:6px}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+.score{position:fixed;right:18px;bottom:18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:8px 16px;font-size:13px;
+  box-shadow:var(--shadow);z-index:100}
+.score b{color:var(--accent);font-weight:700}
+
+.fill-input{display:inline-block;width:100px;padding:2px 6px;background:#0c0e13;
+  border:1px solid var(--line);border-radius:4px;color:var(--text);text-align:center;font-size:14px}
+.fill-input.ok{border-color:var(--good);color:var(--good)}
+.fill-input.bad{border-color:var(--hot);color:var(--hot)}
+select.fill-input{width:140px;padding:5px 6px}
+
+.backlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--link);text-decoration:none}
+.backlink:hover{color:var(--accent)}
+
+@media(max-width:720px){.calc-input{grid-template-columns:1fr}table{font-size:11.5px}th,td{padding:4px 5px}.formula{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第②张表 · 新属性 · 深度精读</h1>
+  <div class="sub">116 行 · 本表的<b>真正主题</b>：用"亚瑟锚点法 + 价值比折算"把元梦英雄属性拉回王者形态
+    <br><a class="backlink" href="第1张表-总结.html">← 回到第①张表</a></div>
+</header>
+
+<div class="toc">
+  <a href="#p1">① 起点：价值比基准 + 核心锚点</a>
+  <a href="#p2">② 结构：6 大区块全景</a>
+  <a href="#p3">③ 核心推导：亚瑟 4 步算法</a>
+  <a href="#p4">④ 扩展算法：其他英雄（刘备/后羿）</a>
+  <a href="#p5">⑤ 数据形态：C 区块 3 种数据</a>
+  <a href="#p6">⑥ 真相视角：D/E/F 生命攻击价值比</a>
+  <a href="#p7">⑦ 落地表：右侧总金币</a>
+  <a href="#p8">⑧ 总图 + 30秒陈述</a>
+</div>
+
+<!-- ============ ① 起点：价值比基准 + 核心锚点 ============ -->
+<section id="p1">
+  <h2>① 起点 · 价值比基准 + 核心锚点</h2>
+
+  <div class="card note">
+    <p>打开这张表之前，必须先理解两样"基石"：一个是<b>属性价值比</b>（整套计算的"汇率"），一个是<b>核心锚点</b>（所有英雄新属性推导的"起点"）。这两样东西在表顶最不起眼的地方——但<b>没它们，后面 116 行全是天书</b>。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>基石 1 · 属性价值比（第 1~2 行）</h3>
+    <p>以"<b>生命值单价 = 1</b>"作为基准锚点，用其他属性的单价除以生命单价，得到三方各自的"价值比"：</p>
+    <table>
+      <tr>
+        <th></th>
+        <th>单元格位置</th>
+        <th>攻击 / 生命<br>（价值比）</th>
+        <th>生命<br>（基准）</th>
+        <th>物防 / 生命<br>（价值比）</th>
+      </tr>
+      <tr>
+        <td><span class="tag wz">王者</span></td>
+        <td>第 1 行</td>
+        <td class="hl-good">13.75 (E1)</td>
+        <td>1 (I1)</td>
+        <td>2.75 (M1)</td>
+      </tr>
+      <tr>
+        <td><span class="tag ym">元梦原</span></td>
+        <td>第 2 行左列</td>
+        <td class="hl-hot">25 (E2)</td>
+        <td>1 (I2)</td>
+        <td>2.25 (M2)</td>
+      </tr>
+      <tr>
+        <td><span class="tag new">元梦新（目标）</span></td>
+        <td>第 2 行右列</td>
+        <td class="hl-good">15 (F2/F3)</td>
+        <td>1</td>
+        <td>—</td>
+      </tr>
+    </table>
+    <ul>
+      <li><b>王者攻击 13.75</b>：1 点攻击值 13.75 点生命的钱</li>
+      <li><b>元梦原值 25</b>：比王者贵 1.82 倍 — 因为元梦 A 乘最终攻击力，每点攻击都进乘法，边际价值天然高</li>
+      <li><b>元梦新目标 15</b>：配合"A 值改算额外攻击 + A×0.7"后，向王者靠拢但不完全等于（留一点差异化空间）</li>
+      <li><b>物防价值</b>：王者 2.75、元梦 2.25（元梦防御相对便宜，因为元梦坦克本来就肉，防御不需要那么贵）</li>
+    </ul>
+  </div>
+
+  <div class="card hot">
+    <h3>基石 2 · 核心锚点 = 元梦亚瑟 2 级生命 2169</h3>
+    <p>整张表所有"新属性"的推导，都以这个数字为起点：</p>
+    <div class="formula"><b>元梦新亚瑟 2 级生命 = 元梦原亚瑟 2 级生命 = 2169（锚点，恒不变）</b></div>
+    <p>为什么选这个位置？</p>
+    <ul>
+      <li><b>亚瑟是半肉职业</b>，身板居中，数学上是最稳定的"测量点"</li>
+      <li><b>2 级是英雄刚出来的时点</b>，装备干扰最小，最能代表英雄"裸身板"</li>
+      <li><b>生命值价值最稳定</b>（无百分比投放问题，单价始终是 1）</li>
+    </ul>
+    <p>定下这个锚点之后，后面所有英雄的新属性——无论是亚瑟自己的 15 级、还是其他英雄如刘备后羿的 2/15 级——都是从这个 2169 派生出来的。</p>
+  </div>
+
+  <!-- 互动 1·1 -->
+  <div class="exercise">
+    <span class="tag-ex">练习 1·1</span>
+    <h3>概念题</h3>
+    <div class="q-body">
+      <p>王者攻击价值比 13.75，元梦原值 25。算出元梦攻击比王者贵多少倍（保留 2 位小数）。</p>
+      <div class="calc-input">
+        <div><label>元梦 ÷ 王者 =</label><input type="number" step="0.01" id="ex1-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex1-1', 25/13.75, 0.05, 'fb-1-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-1-1"></div>
+    <div class="explain">
+      <b>≈ 1.82 倍</b>。元梦攻击因 A 值乘最终攻击力的机制特性，边际价值更高。改革后 15/13.75 ≈ 1.09，向王者大幅靠拢。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 1·2</span>
+    <h3>推理题</h3>
+    <div class="q-body">
+      <p>为什么选"元梦亚瑟 2 级生命 2169"作为核心锚点，而不选别的英雄或别的等级？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 随便选的</div>
+        <div class="opt" data-c="1">B. 亚瑟是半肉居中职业、2 级裸身板、生命价值最稳定——三个"稳"叠加，作为锚点最可靠</div>
+        <div class="opt" data-c="0">C. 因为亚瑟是最强英雄</div>
+        <div class="opt" data-c="0">D. 因为 2169 是个好看的数字</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      策划选锚点的原则是"<b>稳定性最大</b>"。亚瑟（职业居中）+ 2 级（无装备干扰）+ 生命（价值单价最稳）= 三重稳定。这也是你以后做类似改革时可以借鉴的锚点选择方法。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ② 结构 ============ -->
+<section id="p2">
+  <h2>② 结构 · 这张表的 6 大区块全景</h2>
+
+  <div class="card">
+    <p>理解基石之后看整表布局。表分为<b>上下两层 × 三方对照 = 6 个区块</b>：</p>
+    <table>
+      <tr><th>区块</th><th>行号</th><th>内容</th><th>核心用途</th></tr>
+      <tr><td>A</td><td>4~22</td><td>王者 16 个英雄的基础属性（1/4/15/15满装 4 时点）</td><td>王者基线 — 推导公式的"参考系"</td></tr>
+      <tr><td>B</td><td>23~41</td><td>元梦同批英雄当前属性 + <b>流派标签</b></td><td>元梦现状 — 改革前状态</td></tr>
+      <tr><td>C</td><td>42~60</td><td>元梦"新"属性（目标态）+ 职业分组</td><td>改革目标 — 公式算出来的结果</td></tr>
+      <tr><td>D</td><td>62~79</td><td>王者数据 + <b>生命攻击价值比衍生列</b>（生命÷攻击单价÷攻击）</td><td>王者基线</td></tr>
+      <tr><td>E</td><td>80~97</td><td>元梦当前数据 + 生命攻击价值比衍生列</td><td>看当前是否过肥</td></tr>
+      <tr><td>F</td><td>99~115</td><td>元梦新数据 + 生命攻击价值比衍生列（有 #DIV/0! 未填完）</td><td>看新版是否对齐王者</td></tr>
+    </table>
+    <p>上层（A/B/C）是<b>原始属性值</b>，下层（D/E/F）是<b>同一批数据 + 生命攻击价值比这一列衍生指标</b>。读表时要会切换视角 — 看数字是一码事、看比例是另一码事。</p>
+  </div>
+</section>
+
+
+<!-- ============ ③ 核心推导：亚瑟 4 步算法 ============ -->
+<section id="p3">
+  <h2>③ 核心推导 · 亚瑟的 4 步算法</h2>
+
+  <div class="card hot">
+    <p>这是整张表<b>最重要的一节</b>。导师给出的公式把"锚点 + 价值比 + 王者攻血比"三者组合，用 4 个公式生成亚瑟的新属性。每个公式都值得你理解清楚——掌握了这 4 步，你就能自己推导任何英雄的新身板。</p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step 1</b>锚定 — 新 2 级生命 = 原 2 级生命（不变）</p>
+    <div class="formula">新亚瑟 2 级生命 = I46 = I8 = <b>2169</b></div>
+    <p><b>为什么生命可以直接保留？</b>因为生命单价在三方都是 1（基准不动），所以"同样数值的生命"在任何体系下价值不变，可以原封不动搬过去。<b>这是锚点法的起点。</b></p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step 2</b>价值折算 — 新 2 级攻击（基于锚点）</p>
+    <div class="formula">
+新亚瑟 2 级攻击 = <span class="wzcol">(E8/I8)</span> × I46 × <span class="wzcol">E2/F3</span>
+      <br>= <span class="wzcol">(208/3628)</span> × 2169 × <span class="wzcol">13.75/15</span>
+      <br>= <b>113.99</b>
+    </div>
+    <p><b>公式拆解</b>：</p>
+    <ul>
+      <li><b>E8/I8 = 208/3628</b>：这里 E8 和 I8 其实指向<b>王者亚瑟 1 级的攻击和生命</b>（208/3628）— 即"<b>王者亚瑟的攻血比例</b>"。这是"元梦新英雄的攻血比例应该回到王者水平"的数学表达</li>
+      <li><b>× I46</b>：乘上新生命（2169 就是我们 Step 1 锚定的数字）</li>
+      <li><b>× E2/F3 = 13.75/15</b>：<b>价值比折算</b>。为什么要除以 15 乘以 13.75？因为王者和元梦新版的攻击价值不同，要把"按王者价值算出来的攻击量"折成"按元梦新价值算的等价攻击量"</li>
+    </ul>
+    <p class="callout">📐 一句话归纳：<b>新攻击 = 王者攻血比 × 新生命 × 价值比折算</b>。本质是"让元梦新英雄的攻/血结构等价于王者，但用元梦新的属性价格体系计价"。</p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step 3</b>生命扩展 — 新 15 级生命（用<b>王者生命成长曲线</b>）</p>
+    <div class="formula">
+新亚瑟 15 级生命 = I46 × <span class="wzcol">(K8/I8)</span><sup>0.75</sup>
+      <br>= 2169 × <span class="wzcol">(8064/3628)</span><sup>0.75</sup>
+      <br>= <b>3948.41</b>
+    </div>
+    <p><b>公式拆解</b>：</p>
+    <ul>
+      <li><b>K8/I8 = 8064/3628 = 2.222</b>：这里 K8、I8 指向<b>王者亚瑟的 15 级生命 / 1 级生命</b>（注意和 Step 2 一样，E/G/I/K 列都是王者区块）。2.222 意思是"王者亚瑟从 1 级到 15 级生命涨了 2.222 倍"，即<b>王者的生命成长曲线</b></li>
+      <li><b>^0.75 次方</b>：把 2.222 倍压到 1.82 倍（2.222 的 0.75 次方 ≈ 1.82）。也就是<b>"把王者的生命成长缩放到 82% 左右"</b>。为什么要开次方？因为原成长倍数直接乘上去会太肉，开 0.75 方相当于"留住成长趋势但砍掉一部分幅度"</li>
+      <li>最终 2169 × 1.82 ≈ 3948</li>
+    </ul>
+    <p class="callout">📐 一句话归纳：<b>新 15 级生命 = 新 2 级生命 × (王者生命成长) <sup>0.75</sup></b>。核心思想是"成长曲线参考王者，但用幂次压一压幅度"。<br>
+    这和第③表"属性比例"里坦克 15 级生命比 0.6713 算出来的 5882×0.671 ≈ 3948 数值等价——两种方法殊途同归。</p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step 4</b>价值折算 — 新 15 级攻击（同 Step 2 的结构）</p>
+    <div class="formula">
+新亚瑟 15 级攻击 = <span class="wzcol">(G8/K8)</span> × K46 × <span class="wzcol">E2/F3</span>
+      <br>= <span class="wzcol">(392/8064)</span> × 3948 × <span class="wzcol">13.75/15</span>
+      <br>= <b>175.94</b>
+    </div>
+    <p>结构和 Step 2 完全一样：<b>王者 15 级攻血比 × 新 15 级生命 × 价值比折算</b>。</p>
+    <p>G8 = 王者亚瑟 15 级攻击 = 392；K8 = 王者亚瑟 15 级生命 = 8064；K46 = Step 3 算出的新 15 级生命 3948。</p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step 5</b>装备加成 — 新 15 级满装攻击（装备金币不变，按新价值采购）</p>
+    <div class="formula">
+新 15 级满装攻击 = G46 + <span class="ymcol">(H27 - G27)</span> / <span class="ymcol">F3</span> × <span class="ymcol">E3</span>
+      <br>= 175.94 + <span class="ymcol">(107 - 102)</span> / <span class="ymcol">15</span> × <span class="ymcol">25</span>
+      <br>= 175.94 + 5 × (25/15)
+      <br>= 175.94 + 8.33
+      <br>= <b>184.27</b>
+    </div>
+    <p><b>公式拆解</b>（注意这一步全部用元梦数据，没有王者）：</p>
+    <ul>
+      <li><b>G46 = 175.94</b>：Step 4 算出的新 15 级裸攻击（不含装备）</li>
+      <li><b>H27 - G27 = 107 - 102 = 5</b>：<b>元梦当前</b>该英雄装备给的攻击点数（H27=元梦亚瑟15级满装107、G27=元梦亚瑟15级裸102，差值就是装备贡献。这里 H27/G27 在 B 区块）</li>
+      <li><b>F3 = 15</b>：元梦新攻击单价（注：用户公式标 F3，由于第 2 行中元梦原价值在 E2、新价值在 F2，这里实际指向 F2=15）</li>
+      <li><b>E3 = 25</b>：元梦原攻击单价（同上，实际指向 E2=25）</li>
+      <li><b>(H27-G27) / F3 × E3</b>：等价于 5 × (25/15) = 8.33。把"原装备给的 5 点攻击"折成金币（×25），再用新单价（÷15）反算成新装备能买的攻击量</li>
+    </ul>
+    <p class="callout">📐 一句话归纳：<b>新装备攻击 = 原装备攻击 × (原单价 / 新单价)</b>。<br>
+    本质：<b>装备的金币预算不变，但攻击单价从 25 降到 15，所以同样的钱在新体系下能买到更多攻击</b>（5 点 → 8.33 点，多了 67%）。这跟⑦节"蓝卡攻击加成 +18→+30"是同一个原理。</p>
+  </div>
+
+  <div class="card note">
+    <h3>亚瑟 4 步算法速查表</h3>
+    <table>
+      <tr><th>Step</th><th>要算什么</th><th>公式核心</th><th>结果</th></tr>
+      <tr><td>1</td><td>新 2 级生命</td><td>= 原 2 级生命（锚定）</td><td>2169</td></tr>
+      <tr><td>2</td><td>新 2 级攻击</td><td>= 王者 1 级攻血比 × 新生命 × 价值比折算</td><td>113.99</td></tr>
+      <tr><td>3</td><td>新 15 级生命</td><td>= 新 2 级生命 × 王者生命成长<sup>0.75</sup></td><td>3948.41</td></tr>
+      <tr><td>4</td><td>新 15 级攻击</td><td>= 王者 15 级攻血比 × 新 15 级生命 × 价值比折算</td><td>175.94</td></tr>
+      <tr><td>5</td><td>新 15 级满装攻击</td><td>= Step4 + (元梦原装备给的攻击) × (E3/F3) <br>= G46 + (H27-G27) × (25/15)</td><td>184.27</td></tr>
+    </table>
+  </div>
+
+  <!-- 练习 -->
+  <div class="exercise">
+    <span class="tag-ex">练习 3·1</span>
+    <h3>公式应用题 — Step 2</h3>
+    <div class="q-body">
+      <p>已知王者亚瑟 1 级攻击 208 / 生命 3628；新 2 级生命锚点 2169；王者价值 13.75 / 元梦新价值 15。<br>
+      按 Step 2 公式算出新亚瑟 2 级攻击（保留 2 位小数）。</p>
+      <p style="font-size:12px;color:var(--muted)">公式：(208/3628) × 2169 × (13.75/15)</p>
+      <div class="calc-input">
+        <div><label>新 2 级攻击</label><input type="number" step="0.01" id="ex3-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex3-1', 208/3628*2169*13.75/15, 2, 'fb-3-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-1"></div>
+    <div class="explain">
+      <b>≈ 113.99</b>。和原表记录的 113.99 完全一致。你已经能自己推导新亚瑟 2 级攻击了。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·2</span>
+    <h3>公式应用题 — Step 3</h3>
+    <div class="q-body">
+      <p>已知新 2 级生命 2169；王者亚瑟 15 级生命 8064；王者亚瑟 1 级生命 3628；指数 0.75。<br>
+      按 Step 3 公式算出新亚瑟 15 级生命（取整即可）。</p>
+      <p style="font-size:12px;color:var(--muted)">公式：2169 × (8064/3628)<sup>0.75</sup></p>
+      <div class="calc-input">
+        <div><label>新 15 级生命</label><input type="number" id="ex3-2"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex3-2', 2169*(8064/3628)**0.75, 10, 'fb-3-2')">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-2"></div>
+    <div class="explain">
+      <b>≈ 3948</b>。这个数值也等于 5882 × 0.671（原元梦生命 × 职业比例），正好对应第③表坦克 15 级生命比 0.6713。两种方法殊途同归。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·3</span>
+    <h3>概念题</h3>
+    <div class="q-body">
+      <p>Step 2 的公式 "(208/3628) × 2169 × (13.75/15)" 里面，三个因子分别代表什么？请正确匹配：</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <div><b>a. 208/3628</b>
+          <select id="ecm1" class="fill-input">
+            <option value="">选择...</option>
+            <option value="攻血比">王者攻血比</option>
+            <option value="新生命">新 2 级生命锚点</option>
+            <option value="价值比">价值比折算</option>
+          </select>
+        </div>
+        <div><b>b. 2169</b>
+          <select id="ecm2" class="fill-input">
+            <option value="">选择...</option>
+            <option value="攻血比">王者攻血比</option>
+            <option value="新生命">新 2 级生命锚点</option>
+            <option value="价值比">价值比折算</option>
+          </select>
+        </div>
+        <div><b>c. 13.75/15</b>
+          <select id="ecm3" class="fill-input">
+            <option value="">选择...</option>
+            <option value="攻血比">王者攻血比</option>
+            <option value="新生命">新 2 级生命锚点</option>
+            <option value="价值比">价值比折算</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="checkMatch()">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-3"></div>
+    <div class="explain">
+      <b>标准答案：攻血比 / 新生命 / 价值比</b>。<br>
+      这三个因子的组合就是"<b>新英雄的攻血结构等价于王者，但用元梦新的价格体系计价</b>"。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·4</span>
+    <h3>公式应用题 — Step 5（装备折算）</h3>
+    <div class="q-body">
+      <p>用 Step 5 公式算<b>新刘备 15 级满装攻击</b>。已知：</p>
+      <ul style="font-size:13px">
+        <li>新刘备 15 级裸攻击 G46 = 185.37</li>
+        <li>元梦当前刘备 15 级满装 H27 = 196，15 级裸 G27 = 123</li>
+        <li>元梦原攻击单价 E3 = 25，新单价 F3 = 15</li>
+      </ul>
+      <p style="font-size:12px;color:var(--muted)">公式：G46 + (H27-G27) / F3 × E3</p>
+      <div class="calc-input">
+        <div><label>新刘备 15 级满装</label><input type="number" step="0.1" id="ex3-4"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex3-4', 185.37+(196-123)/15*25, 1, 'fb-3-4')">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-4"></div>
+    <div class="explain">
+      <b>≈ 307.04</b>。原表记录新刘备 15级满装攻击是 307.03，完全吻合。<br>
+      物理意义：原刘备装备给了 73 点攻击（196-123），按原单价 25 是 1825 金币的装备预算；新单价降到 15，同样钱能买到 121.67 点攻击。所以新装备给的攻击是原来的 25/15 = 1.67 倍。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·5</span>
+    <h3>推理题</h3>
+    <div class="q-body">
+      <p>Step 5 公式 (H27-G27) / F3 × E3，等价于 (H27-G27) × (E3/F3) = 装备攻击 × (25/15)。这个倍率为什么是 <b>原价值 ÷ 新价值</b>，而不是反过来？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 公式写错了，应该是 F3/E3</div>
+        <div class="opt" data-c="1">B. 装备的<b>金币预算不变</b>。原装备攻击 × 原单价 = 装备金币 → 装备金币 ÷ 新单价 = 新装备攻击。所以倍率是 25/15，不是 15/25</div>
+        <div class="opt" data-c="0">C. 单纯设计师的偏好</div>
+        <div class="opt" data-c="0">D. 没有道理</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      理解关键：装备的"<b>金币价值</b>"是不变的——同一件装备，无论改不改属性单价，售价（金币）是固定的。改变的是同样金币能换到多少属性。<br>
+      原单价 25 代表"1 点攻击值 25 金币"；新单价 15 代表"1 点攻击值 15 金币"。同样的金币预算下，单价越低，能买到的属性越多 —— 所以倍率是 25/15 = 1.67。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ④ 扩展算法：其他英雄 ============ -->
+<section id="p4">
+  <h2>④ 扩展算法 · 其他英雄（以刘备、后羿为例）</h2>
+
+  <div class="card hot">
+    <p>亚瑟是锚点英雄，可以"直接保留 2 级生命"；其他英雄没有锚点，怎么算新属性？</p>
+    <p>答案：<b>以亚瑟生命为锚，按"王者职业间生命比例"横向扩展，再用价值比折算攻击</b>。</p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step A</b>新 2 级生命 — 从亚瑟横向派生</p>
+    <div class="formula">
+新后羿 2 级生命 = <b>新亚瑟 2 级生命</b> × <span class="wzcol">(王者后羿 1 级生命 / 王者亚瑟 1 级生命)</span>
+      <br>= 2169 × (3362 / 3628)
+      <br>= <b>2009.97</b>
+    </div>
+    <p><b>思路</b>：王者里后羿生命是亚瑟的 92.6%，所以元梦新版后羿生命也应该保持这个比例（2169 × 92.6% = 2010）。<b>职业间的相对关系向王者看齐</b>。</p>
+  </div>
+
+  <div class="step">
+    <p><b class="num">Step B</b>新 2 级攻击 — 公式结构和亚瑟一样</p>
+    <div class="formula">
+新后羿 2 级攻击 = <span class="wzcol">(王者后羿 1 级攻血比)</span> × 新后羿 2 级生命 × <span class="wzcol">价值比折算</span>
+      <br>= (185/3362) × 2009.97 × (13.75/15)
+      <br>= <b>101.39</b>
+    </div>
+    <p>公式结构和 Step 2 完全一致，只是换成了后羿的王者基线数据。</p>
+  </div>
+
+  <div class="card good">
+    <h3>刘备的验算（同样方法）</h3>
+    <table>
+      <tr><th></th><th>公式</th><th>结果</th></tr>
+      <tr><td>新刘备 2 级生命</td><td>2169 × (王者刘备1级生命3402 / 王者亚瑟1级生命3628)</td><td class="hl-good">2033.89</td></tr>
+      <tr><td>新刘备 2 级攻击</td><td>(216/3402) × 2033.89 × (13.75/15)</td><td class="hl-good">118.37</td></tr>
+    </table>
+    <p>都和原表记录的数值完全吻合。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>★ 例外路径 · 辅助/法师的攻击不走 Step B（必须单独记忆）</h3>
+    <p>Step A + Step B 适用于<b>坦克 / 战士刺客 / 射手</b>这 3 个职业的锚定英雄（亚瑟/刘备/后羿/夏侯惇/花木兰）。<b>但辅助（蔡文姬）和法师（小乔）的攻击不走这条标准路径</b>——它们的攻击<b>直接等于射手攻击</b>。</p>
+
+    <table>
+      <tr><th>属性</th><th>路径</th><th>公式</th></tr>
+      <tr><td>辅助/法师 <b>生命</b></td><td>同 Step A（走亚瑟比值映射）</td><td>蔡新生 = 2169 × (蔡王/亚瑟王) = 2169×3314/3628 = <b>1981.28</b></td></tr>
+      <tr><td>辅助/法师 <b>攻击</b></td><td class="hl-hot">不走 Step B！直接 = 射手攻击</td><td>蔡新攻 = <b>后羿新攻</b> = 168.76（15 级）/ 101.39（2 级）</td></tr>
+    </table>
+
+    <h4>为什么辅助/法师攻击要"借"射手</h4>
+    <p>如果走 Step B 用王者蔡文姬的攻血比算，得到的攻击会非常低（因为王者蔡文姬本就是辅助，攻击占比小）。<b>新版希望后排英雄也有基础普攻威胁</b>——所以攻击直接锁定到射手曲线。</p>
+
+    <h4>实例验算 · 蔡文姬 15 级</h4>
+    <ul>
+      <li>生命走 Step A：2169 × (8064/3628)^0.75 × (3314/3628 应用)... → <b>新 15 生 ≈ 2999.50</b>，与原表 2999.50 完全吻合 ✓</li>
+      <li>攻击走特殊路径：<b>新 15 攻 = 后羿新 15 攻 = 168.76</b>，与原表 168.76 完全吻合 ✓</li>
+    </ul>
+
+    <p class="callout">⚠️ 这条特殊路径直接决定了<b>表③辅助/法师攻击系数</b>的来源——下张表（表③）⑨ 节会详细对照。看到表③辅助攻击系数 1.5598/1.2501 = 168.76/135，分子直接取后羿值，记住这个口诀。</p>
+  </div>
+
+  <div class="card note">
+    <h3>整套推导的 3 条规律</h3>
+    <ol>
+      <li><b>锚点英雄（亚瑟）先算</b>，其他英雄横向派生 — <b>锚点法把 16 个英雄的工作量缩成 1 个</b></li>
+      <li><b>攻血比的参考系始终是"王者对应数据"</b> — 保证元梦新英雄的职业感、定位感向王者看齐</li>
+      <li><b>价值比 × (13.75/15) 是必做的一步</b> — 不做这步，算出来的攻击按王者价值体系，拿到元梦里会偏高</li>
+      <li><b>例外</b>：辅助/法师攻击不走 Step B，直接取射手新攻 — 这是表②到表③的唯一非标路径</li>
+    </ol>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4·1</span>
+    <h3>公式应用题 — 计算后羿 2 级生命</h3>
+    <div class="q-body">
+      <p>已知亚瑟锚点 2169、王者后羿 1 级生命 3362、王者亚瑟 1 级生命 3628。算出新后羿 2 级生命（保留 1 位小数）。</p>
+      <div class="calc-input">
+        <div><label>新后羿 2 级生命</label><input type="number" step="0.1" id="ex4-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex4-1', 2169*3362/3628, 1, 'fb-4-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-4-1"></div>
+    <div class="explain">
+      <b>≈ 2009.97</b>。这就是"以亚瑟为锚、以王者职业比例横向派生"的核心——所有非锚点英雄都这样算。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4·2</span>
+    <h3>推理题</h3>
+    <div class="q-body">
+      <p>在这套锚点+派生算法里，为什么"攻血比"要用王者的数据（E8/I8、G8/K8），而不用元梦自己的？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 元梦的数据有错</div>
+        <div class="opt" data-c="1">B. 改革的目标就是"把元梦英雄的攻血结构拉回王者形态"，所以参考系必须是王者</div>
+        <div class="opt" data-c="0">C. 习惯了用王者数据</div>
+        <div class="opt" data-c="0">D. 纯粹偶然</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      整张表的改革目标就是"拉回王者形态"（第①表已讲过），所以推导公式里必须把王者作为参考系。如果用元梦自己的攻血比，算出来的"新属性"只是原属性的线性缩放，没实质变化。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4·3</span>
+    <h3>综合题 — 推导法师新属性</h3>
+    <div class="q-body">
+      <p>用同样的方法算<b>新王昭君 2 级生命</b>。已知：亚瑟锚点 2169；王者王昭君 1 级生命 3206；王者亚瑟 1 级生命 3628。（保留 1 位小数）</p>
+      <div class="calc-input">
+        <div><label>新王昭君 2 级生命</label><input type="number" step="0.1" id="ex4-3"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex4-3', 2169*3206/3628, 1, 'fb-4-3')">提交</button>
+    </div>
+    <div class="feedback" id="fb-4-3"></div>
+    <div class="explain">
+      <b>≈ 1916.7</b>。你已经能独立推导任何英雄的新 2 级生命了 — 只需要知道"王者 1 级生命"这一个参数，套 <code>2169 × (该英雄王者生命 / 亚瑟王者生命)</code> 就行。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4·4</span>
+    <h3>★ 辅助特殊路径验算</h3>
+    <div class="q-body">
+      <p>已知：后羿新 15 级攻 = 168.76，蔡文姬元梦旧 15 级攻 = 135。蔡文姬的新 15 级攻击不走 Step B，<b>直接 = 后羿（射手）新攻</b>。算出蔡文姬新 15 级攻击 + 推出表③辅助 15 级攻击系数（保留 4 位小数）。</p>
+      <div class="calc-input">
+        <div><label>蔡新 15 攻</label><input type="number" step="0.01" id="ex4-4a"></div>
+        <div><label>辅助 15 攻系数</label><input type="number" step="0.0001" id="ex4-4b"></div>
+      </div>
+      <button class="btn" onclick="checkAuxiliary44()">提交</button>
+    </div>
+    <div class="feedback" id="fb-4-4"></div>
+    <div class="explain">
+      <b>蔡新 15 攻 = 168.76（= 后羿新攻，直接取值）/ 辅助 15 攻系数 = 168.76 / 135 = 1.2501</b>。<br>
+      关键：分子不是用王者蔡文姬攻血比算出来的，而是<b>直接取射手锚定英雄（后羿）的新攻</b>。法师小乔同理：新攻 = 后羿新攻 = 168.76 / 101.39。<br>
+      这条特殊路径解释了表③里辅助/法师攻击系数的真正来源。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ⑤ 数据形态 ============ -->
+<section id="p5">
+  <h2>⑤ 数据形态 · C 区块的 3 种数据</h2>
+
+  <div class="card hot">
+    <p>理解了公式之后再看 C 区块，你会发现它混着 3 种不同状态的数据——这是因为 16 个英雄的工作进度不一样，有些已经用公式算完了，有些还只有中间比例。</p>
+    <table>
+      <tr><th>形态</th><th>例子</th><th>含义</th><th>工作状态</th></tr>
+      <tr>
+        <td><span class="tag new">① 已算数值</span></td>
+        <td>亚瑟新2级攻击=113.99<br>刘备新15级=185.37<br>后羿新2级=101.39<br>小乔新2级=101.39</td>
+        <td>用第③/④节的公式算完了</td>
+        <td>✅ 完成</td>
+      </tr>
+      <tr>
+        <td><span class="tag">② 缩放比例</span></td>
+        <td>孙策 2.43 / 1.72 / 1.72<br>夏侯惇 1.91 / 1.51 / 1.57<br>东皇太一 1.56 / 1.25 / 1.25</td>
+        <td>表达<b>新值/原值</b>的倍率，还没乘回原值变成具体数字</td>
+        <td>🔄 中间态</td>
+      </tr>
+      <tr>
+        <td><span class="tag wz">③ 原样保留</span></td>
+        <td>王昭君 75/149/225<br>西施 68/135/211<br>孙悟空 74/147/268<br>阿轲 65~70/142/263</td>
+        <td>新值 = B 区块当前值（特殊模型不套公式）</td>
+        <td>⏸️ 不改</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card good">
+    <h3>形态②的"比例"其实是公式的中间产物</h3>
+    <p>用验算证明：已经算完的亚瑟新 2 级攻击 = 113.99，元梦原亚瑟 2 级攻击 = 47。</p>
+    <div class="formula">113.99 / 47 = <b>2.4253</b>（这个数字在孙策那行也是 2.4253）</div>
+    <p>所以同为"生命防御流"的孙策，它的 2.4253 表达的就是"新/原攻击倍率"。<b>只要把它乘回孙策的原攻击，就能得到新数值</b>。</p>
+    <p style="color:var(--muted);font-size:13px;margin-top:8px">表底部第 61 行只是<b>花木兰一行的验算</b>（攻击比例 / 生命比例的反推数字），<b>不是全英雄汇总</b>——别误读为平均缩放倍率。</p>
+  </div>
+
+  <div class="card note">
+    <h3>形态③"原样保留"的 3 种原因</h3>
+    <ol>
+      <li><b>特殊模型不适用统一公式</b>：王昭君（辅助型法师）、西施（控制型）、孙悟空（暴击特殊机制）、阿轲（穿透特殊机制）</li>
+      <li><b>还没被改到</b>：表是动态演进的中间产物</li>
+      <li><b>故意做对照组</b>：改革上线后观察"改 vs 不改"的平衡差异</li>
+    </ol>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 5·1</span>
+    <h3>识别题</h3>
+    <div class="q-body">
+      <p>判断下面 4 组数据的形态：</p>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+        <div>a. <b>蔡文姬新 2 级攻击 = 101.39</b>
+          <select id="ecf1" class="fill-input">
+            <option value="">选择...</option>
+            <option value="数值">① 已算数值</option>
+            <option value="比例">② 缩放比例</option>
+            <option value="原样">③ 原样保留</option>
+          </select>
+        </div>
+        <div>b. <b>孙策新 2 级攻击 = 2.43</b>
+          <select id="ecf2" class="fill-input">
+            <option value="">选择...</option>
+            <option value="数值">① 已算数值</option>
+            <option value="比例">② 缩放比例</option>
+            <option value="原样">③ 原样保留</option>
+          </select>
+        </div>
+        <div>c. <b>王昭君新 2 级攻击 = 75（与 B 区块相同）</b>
+          <select id="ecf3" class="fill-input">
+            <option value="">选择...</option>
+            <option value="数值">① 已算数值</option>
+            <option value="比例">② 缩放比例</option>
+            <option value="原样">③ 原样保留</option>
+          </select>
+        </div>
+        <div>d. <b>后羿新 15 级攻击 = 168.76</b>
+          <select id="ecf4" class="fill-input">
+            <option value="">选择...</option>
+            <option value="数值">① 已算数值</option>
+            <option value="比例">② 缩放比例</option>
+            <option value="原样">③ 原样保留</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="checkForm()">提交</button>
+    </div>
+    <div class="feedback" id="fb-form"></div>
+    <div class="explain">
+      <b>标准答案：数值 / 比例 / 原样 / 数值</b>。判别口诀：数字大（或带很多小数位） = 已算数值；1~3 之间的小数 = 缩放比例；与 B 区块完全相同 = 原样保留。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ⑥ 真相视角：D/E/F 攻血比 ============ -->
+<section id="p6">
+  <h2>⑥ 真相视角 · D/E/F 的"生命攻击价值比"衍生列</h2>
+
+  <div class="card">
+    <p>D/E/F 三个区块是 A/B/C 的"另一种视角"——同样的数据，多算了一列<b>"生命攻击价值比"</b>。这一列才是整张表的"<b>体检指标</b>"——一眼看出"哪种英雄身板偏肉、哪种偏脆"。</p>
+    <p class="callout">⚠️ <b>名词区分（重要）</b>：第①张表里的"<b>攻血比</b>" = <code>生命 ÷ 攻击</code>（直观比例）。第②张表 D/E/F 区块的<b>"生命攻击价值比"</b>则<b>多除一个攻击单价</b>——把生命换算成等价攻击力之后再比，是<b>跨王者/元梦可比的金币口径</b>。两者不是同一个东西，不要混用。</p>
+  </div>
+
+  <!-- ★ 重点：导师原公式 =I8/$E$2/E8 的拆解 -->
+  <div class="card danger">
+    <h3>★ 导师原公式：<code>= I8 / $E$2 / E8</code></h3>
+
+    <p>第①张表的"攻血比"是 <code>生命/攻击</code>，但第②张表 D/E/F 区块用的是<b>带价值比折算的版本</b>——本质是<b>生命攻击价值比</b>：</p>
+
+    <div class="formula">
+      <p style="font-size:1.1em;margin:6px 0"><b>生命攻击价值比 = 生命 ÷ 攻击单价 ÷ 攻击力</b></p>
+      <p style="margin:6px 0;color:var(--muted)">= I8 / $E$2 / E8</p>
+    </div>
+
+    <h4>每个因子拆解</h4>
+    <table>
+      <tr><th>位置</th><th>含义</th><th>王者</th><th>元梦旧</th><th>元梦新</th></tr>
+      <tr><td><b>I8</b>（分子）</td><td>该英雄该等级<b>生命值</b></td><td>3628</td><td>2169</td><td>2169</td></tr>
+      <tr><td><b>$E$2</b>（除数1，固定引用）</td><td><b>攻击单价</b>（每点攻击多少金币）</td><td>13.75</td><td>25</td><td>15</td></tr>
+      <tr><td><b>E8</b>（除数2）</td><td>该英雄该等级<b>攻击力</b></td><td>208</td><td>47</td><td>114</td></tr>
+      <tr><td colspan="2" style="text-align:right"><b>结果（生命攻击价值比）</b></td><td class="hl">126.85%</td><td class="hl-hot">184.60%</td><td class="hl-good">126.85%</td></tr>
+    </table>
+
+    <h4>它到底是什么意思？两步拆开看（你的猜测完全正确）</h4>
+    <ol>
+      <li><b>第一步：把生命折算成"等价攻击力"</b>。<code>生命 ÷ 攻击单价</code> = 这堆生命如果用来买攻击能买多少。<br>
+      例：王者亚瑟 1 级生命 3628，攻击单价 13.75，折算后 = <b>3628 / 13.75 = 263.85 点等价攻击</b>。</li>
+      <li><b>第二步：再除以"实际攻击"</b>，得到<b>"生命的等价攻击价值是实际攻击的几倍"</b>。<br>
+      例：王者亚瑟 263.85 / 208 = <b>1.2685 = 126.85%</b>。</li>
+    </ol>
+
+    <p class="callout">📐 一句话归纳：<b>生命攻击价值比 = 这个英雄的"生命价值"是"攻击价值"的几倍</b>。等于 1 表示生命和攻击花的金币一样多，&gt;1 偏肉，&lt;1 偏脆。</p>
+  </div>
+
+  <!-- 三个区块对照 -->
+  <div class="card">
+    <h3>三个区块为什么要分别算？— 把"价格变了"和"属性变了"分开</h3>
+
+    <p>D/E/F 用<b>同一个公式</b>分别算了 3 次，但代入的<b>价格 + 属性</b>不一样：</p>
+
+    <table>
+      <tr><th>区块</th><th>位置</th><th>代入数据</th><th>亚瑟 1/2 级结果</th><th>读法</th></tr>
+      <tr><td><span class="tag wz">D</span></td><td>I~K 列<br>62~78 行</td><td>王者价格 13.75 + 王者属性</td><td class="hl">126.85%</td><td>王者职业基线</td></tr>
+      <tr><td><span class="tag ym">E</span></td><td>I~K 列<br>80~96 行</td><td>元梦旧价格 25 + 元梦旧属性</td><td class="hl-hot">184.60%</td><td>元梦旧太肉（偏离基线 +45%）</td></tr>
+      <tr><td><span class="tag new">F</span></td><td>I~K 列<br>99~115 行</td><td>元梦新价格 15 + 元梦新属性</td><td class="hl-good">126.85%</td><td>元梦新已对齐王者基线 ✓</td></tr>
+    </table>
+
+    <h4>你的理解完全正确（验算）</h4>
+    <ul>
+      <li>王者亚瑟生命攻击价值比 <b>1.27</b>，已经接近 1，意味着生命和攻击在金币上是<b>大体平衡</b>的（生命价值仅比攻击高 27%）。</li>
+      <li>元梦旧亚瑟生命攻击价值比 <b>1.85</b>，意味着生命的等价攻击价值是攻击的 <b>1.85 倍</b>——这英雄"太能扛、出手太软"，脱离 MOBA 基本盘。</li>
+      <li>元梦新亚瑟生命攻击价值比 <b>1.27</b>——和王者完全一致。这<b>就是改革的目标值</b>，第③节 Step 2~5 公式的精髓就是为了让这个数字回到 1.27。</li>
+    </ul>
+  </div>
+
+  <!-- 对照原表 -->
+  <div class="card">
+    <h3>对照截图（行 64 王者 vs 行 82 元梦旧 vs 元梦新）</h3>
+
+    <table>
+      <tr><th>区块</th><th>1/2 级</th><th>4 级</th><th>15 级</th></tr>
+      <tr><td>D · 王者亚瑟</td><td>126.85%</td><td>134.80%</td><td>149.61%</td></tr>
+      <tr><td>E · 元梦旧亚瑟</td><td class="hl-hot">184.60%</td><td class="hl-hot">207.10%</td><td class="hl-hot">230.67%</td></tr>
+      <tr><td>F · 元梦新亚瑟</td><td class="hl-good">126.85%</td><td>—</td><td class="hl-good">149.61%</td></tr>
+    </table>
+
+    <p><b>王者从 1 级到 15 级生命攻击价值比上涨</b>（126.85% → 149.61%），是因为生命成长比攻击成长快——这是 MOBA 通用形态：<b>等级越高生命价值占比越高</b>。元梦新版完全跟着王者的曲线走（126.85%/149.61% 两端完全相同）。</p>
+  </div>
+
+  <div class="card">
+    <p>聚焦<b>亚瑟一个英雄</b>，看它在三个版本里的生命攻击价值比变化（这就是改革要解决的核心问题）：</p>
+    <table>
+      <tr><th>版本</th><th>亚瑟生命攻击价值比</th><th>解读</th></tr>
+      <tr><td><span class="tag wz">王者</span></td><td>1.27</td><td>基准——攻血结构合理</td></tr>
+      <tr><td><span class="tag ym">元梦旧</span></td><td class="hl-hot">1.85</td><td>偏胖 +45%（生命占比远超王者）</td></tr>
+      <tr><td><span class="tag new">元梦新</span></td><td class="hl-good">1.27</td><td>对齐王者 ✓ 改革目标达成</td></tr>
+    </table>
+
+    <h3>这张小表说明什么</h3>
+    <ol>
+      <li><b>元梦旧亚瑟偏胖</b>：1.85 比王者 1.27 高出 45%，即同等攻击下生命过量——这是"坦克过肉"问题的量化证据</li>
+      <li><b>元梦新亚瑟刚好回到 1.27</b>：与王者亚瑟完全相同，证实了改革目标"<b>让新属性的攻血结构等价于王者</b>"已落地</li>
+      <li>这个 1.27 不是巧合，而是 Step 2 公式里"<span class="wzcol">(E8/I8) × 价值比 (13.75/15)</span>"<b>必然导出的结果</b>——攻血结构按王者锁死，价值体系换成元梦新单价</li>
+    </ol>
+    <p class="callout">📐 <b>结论锁定在亚瑟</b>：因为亚瑟是 5 步锚点法的唯一精确锚定英雄，只有它的三档对比能直接验证算法。其他英雄（刘备/后羿等）的元梦新值来自比值映射而非独立 5 步法计算，方法路径不同，不在同一对照维度上。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·1</span>
+    <h3>推理题</h3>
+    <div class="q-body">
+      <p>元梦新亚瑟的生命攻击价值比刚好回到 1.27（= 王者亚瑟）。这是巧合吗？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 是巧合，刚好碰上</div>
+        <div class="opt" data-c="1">B. 不是巧合——Step 2 公式里"(王者攻血比) × 价值比 (13.75/15)"已经把攻血结构按王者锁死，新亚瑟必然落到 1.27</div>
+        <div class="opt" data-c="0">C. 是策划手动凑出来的</div>
+        <div class="opt" data-c="0">D. 数据错误</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      公式结构决定：新攻击 = (王者攻血比) × 新生命 × (13.75/15)。把这个新攻击代入生命攻击价值比 = 生命/(攻击单价×攻击)，价值比 (13.75/15) 与攻击单价 15 抵消后，<b>结果必然 = 王者攻血比 × 13.75</b>——也就是王者的生命攻击价值比。1.27 是公式的<b>必然产物</b>，不是凑数。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·2</span>
+    <h3>验算题（按导师原公式）</h3>
+    <div class="q-body">
+      <p>新亚瑟 15 级满装：攻击 184.28，生命 5287。<b>用导师原公式</b> <code>= 生命 / 15 / 攻击</code> 算出生命攻击价值比（保留 2 位小数）。</p>
+      <div class="calc-input">
+        <div><label>生命攻击价值比</label><input type="number" step="0.01" id="ex6-2"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex6-2', 5287/15/184.28, 0.05, 'fb-6-2')">提交</button>
+    </div>
+    <div class="feedback" id="fb-6-2"></div>
+    <div class="explain">
+      <b>= 5287 / 15 / 184.28 ≈ 1.91</b>。<br>
+      注意：这个 1.91 是<b>满装备状态</b>下的数（生命堆得多，价值比上升），并非裸体身板。裸体新亚瑟 15 级生命攻击价值比 = 3948/15/175.94 ≈ <b>1.50</b>，正好对齐王者亚瑟 15 级的 149.61% ✓。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·3</span>
+    <h3>验算题 · 元梦旧亚瑟 184.60%</h3>
+    <div class="q-body">
+      <p>元梦旧亚瑟 2 级：生命 2169、攻击 47、攻击单价 25。用<b>导师公式</b>验算生命攻击价值比（百分比保留 2 位）。</p>
+      <div class="calc-input">
+        <div><label>生命攻击价值比 (%)</label><input type="number" step="0.01" id="ex6-3"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex6-3', 2169/25/47*100, 0.5, 'fb-6-3')">提交</button>
+    </div>
+    <div class="feedback" id="fb-6-3"></div>
+    <div class="explain">
+      <b>= 2169 / 25 / 47 = 1.8460 = 184.60%</b> ✓ 与原表一致。<br>
+      解读：旧元梦亚瑟"生命的等价攻击价值"是"实际攻击"的 1.85 倍，意味着<b>金币严重投入到了生命</b>（攻击便宜得不成比例）。改革后改攻击单价 25 → 15，让玩家用同样的金币能买 67% 更多攻击——价值比立即回到 1.27 与王者持平。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·4</span>
+    <h3>理解题</h3>
+    <div class="q-body">
+      <p>导师为什么不直接用 <code>生命/攻击</code>，而要用 <code>生命/攻击单价/攻击</code>？多除一个攻击单价的意义是什么？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 让数字小一点好看</div>
+        <div class="opt" data-c="1">B. 把"生命"和"攻击"换算到同一货币（金币）量纲下，跨王者/元梦才能公平对比</div>
+        <div class="opt" data-c="0">C. 这是 Excel 的语法要求</div>
+        <div class="opt" data-c="0">D. 防止除数为 0</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      关键在于"<b>跨体系可比</b>"。直接用 生命/攻击 算（这就是第①张表里说的<b>攻血比</b>），王者亚瑟 = 3628/208 = 17.4，元梦旧亚瑟 = 2169/47 = 46.1，元梦新亚瑟 = 2169/114 = 19.0——三个数字看起来差异巨大但其实都是"<b>不同价格体系下的属性堆叠程度</b>"，没法直接比较。导师除以攻击单价（13.75 / 25 / 15）后，三者都变成了"<b>用金币结算的生命攻击价值比</b>"——这才是<b>同一把尺子下的肥瘦指标</b>，也才能看出"元梦旧 1.85 vs 王者 1.27"是真的偏胖了 45%。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ⑦ 落地表：右侧总金币 ============ -->
+<section id="p7">
+  <h2>⑦ 落地表 · 右侧"总属性价值计算表"</h2>
+
+  <div class="card">
+    <p>表格右边 V~Z 列（跟左边主表分开）还有一张单独的"总金币"表，把后羿、亚瑟的四个时点（原2/原15/新2/新15）身板金币 + 配套蓝/橙卡加成完整展示。</p>
+
+    <h3>后羿真实数据</h3>
+    <table>
+      <tr><th></th><th>原 2级</th><th>蓝卡</th><th>原 15级</th><th>橙卡</th></tr>
+      <tr><th>攻击</th><td>77</td><td>+18</td><td>153</td><td>+36</td></tr>
+      <tr><th>生命</th><td>1701</td><td>+450</td><td>4068</td><td>+900</td></tr>
+      <tr><th>防御</th><td>72</td><td>+128</td><td>323</td><td>+256</td></tr>
+      <tr><th>总金币</th><td class="hl-hot">7756</td><td>—</td><td class="hl-hot">18047</td><td>—</td></tr>
+    </table>
+
+    <table style="margin-top:10px">
+      <tr><th></th><th>新 2级</th><th>蓝卡</th><th>新 15级</th><th>橙卡</th></tr>
+      <tr><th>攻击</th><td>101</td><td>+30</td><td>169</td><td>+60</td></tr>
+      <tr><th>生命</th><td>2010</td><td>+450</td><td>3200</td><td>+900</td></tr>
+      <tr><th>防御</th><td>150</td><td>+150</td><td>275</td><td>+300</td></tr>
+      <tr><th>总金币</th><td class="hl-good">7950</td><td>—</td><td class="hl-good">13120</td><td>—</td></tr>
+    </table>
+
+    <h3>亚瑟真实数据</h3>
+    <table>
+      <tr><th></th><th>原 2级</th><th>蓝卡</th><th>原 15级</th><th>橙卡</th></tr>
+      <tr><th>攻击</th><td>47</td><td>+18</td><td>102</td><td>+36</td></tr>
+      <tr><th>生命</th><td>2169</td><td>+450</td><td>5882</td><td>+900</td></tr>
+      <tr><th>防御</th><td>100</td><td>+128</td><td>392</td><td>+256</td></tr>
+      <tr><th>总金币</th><td class="hl-hot">7388</td><td>—</td><td class="hl-hot">19608</td><td>—</td></tr>
+    </table>
+
+    <table style="margin-top:10px">
+      <tr><th></th><th>新 2级</th><th>蓝卡</th><th>新 15级</th><th>橙卡</th></tr>
+      <tr><th>攻击</th><td>114</td><td>+30</td><td>176</td><td>+60</td></tr>
+      <tr><th>生命</th><td>2169</td><td>+450</td><td>3948</td><td>+900</td></tr>
+      <tr><th>防御</th><td>150</td><td>+150</td><td>326</td><td>+300</td></tr>
+      <tr><th>总金币</th><td class="hl-good">8658</td><td>—</td><td class="hl-good">15132</td><td>—</td></tr>
+    </table>
+
+    <h3>★ 总金币的计算公式（导师 Excel 原文）</h3>
+    <p>表格里的"总金币"<b>不是简单加起来</b>，而是用属性单价加权求和：</p>
+
+    <div class="formula">
+      <b>总金币 = 攻击 × 攻击单价 + 生命 × 生命单价 + 防御 × 物理防御单价 × 2</b><br>
+      （以后羿 W10/W11/W12 单元格为例：W10×30 + W11×2 + W12×3×2）
+    </div>
+
+    <h4>每个因子的含义</h4>
+    <ul>
+      <li><b>攻击 × 攻击单价</b>：攻击属性的金币价值（元梦新 = 30，元梦旧 = 50）</li>
+      <li><b>生命 × 生命单价</b>：生命属性的金币价值（元梦新 = 2，元梦旧 = 2，<b>基准不变</b>）</li>
+      <li><b>防御 × 物理防御单价 × 2</b>：<b>关键的 ×2</b>——因为<b>防御要算物理 + 法术两份</b>（同一个防御点同时给玩家"挡物理"和"挡法术"两种价值，所以乘 2）。元梦新物防单价 = 3，元梦旧 ≈ 3.5</li>
+    </ul>
+
+    <h4>4 个时点逐项验算（元梦新版）</h4>
+    <table>
+      <tr><th>英雄/时点</th><th>攻×30</th><th>生×2</th><th>防×3×2</th><th>总金币</th><th>原表</th></tr>
+      <tr><td>后羿新 2 级</td><td>101×30=3030</td><td>2010×2=4020</td><td>150×6=900</td><td>3030+4020+900=<b>7950</b></td><td class="hl-good">7950 ✓</td></tr>
+      <tr><td>后羿新 15 级</td><td>169×30=5070</td><td>3200×2=6400</td><td>275×6=1650</td><td>5070+6400+1650=<b>13120</b></td><td class="hl-good">13120 ✓</td></tr>
+      <tr><td>亚瑟新 2 级</td><td>114×30=3420</td><td>2169×2=4338</td><td>150×6=900</td><td>3420+4338+900=<b>8658</b></td><td class="hl-good">8658 ✓</td></tr>
+      <tr><td>亚瑟新 15 级</td><td>176×30=5280</td><td>3948×2=7896</td><td>326×6=1956</td><td>5280+7896+1956=<b>15132</b></td><td class="hl-good">15132 ✓</td></tr>
+    </table>
+
+    <p class="callout">📐 <b>为什么防御要 ×2？</b>因为玩家身上的物理防御和法术防御<b>共用一个数字</b>（亚瑟 15 级物防 326 = 法防 326）——同一个防御值同时挡物理和法术两种伤害，所以在计算"这个属性总共值多少金币"时要算两份。这是元梦的设计简化，避免给两条防御线分别投放属性。</p>
+
+    <p class="callout">⚠️ <b>注意单价口径切换</b>：这里的 30/2/3 是<b>"生命单价 = 2"基准</b>下的单价（直接来自第⑤表）。第②表 5 步法里用的 15/1/—— 是<b>"生命单价 = 1"基准</b>下的简写（30/2 = 15、2/2 = 1）。两套数字描述的是同一件事，只是基准不同——计算总金币用第⑤表原值（生命=2），计算 5 步法的攻血比折算用简化值（生命=1）。</p>
+
+    <h3>这张表印证了前面所有公式</h3>
+    <ul>
+      <li><b>亚瑟新 2 级生命 = 2169</b>：和原 2 级相同（Step 1 锚点不变 ✓）</li>
+      <li><b>亚瑟新 2 级攻击 114</b>：约等于 Step 2 算的 113.99 ✓</li>
+      <li><b>亚瑟新 15 级生命 3948</b>：和 Step 3 算的 3948 一致 ✓</li>
+      <li><b>亚瑟新 15 级攻击 176</b>：约等于 Step 4 算的 175.94 ✓</li>
+      <li><b>蓝卡攻击加成 +18 → +30</b>：卡的金币没变，单价从 50→30，同样钱能买更多攻击</li>
+      <li><b>蓝卡生命 +450 不变</b>：生命单价始终是 2（基准没变）</li>
+    </ul>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 7·1</span>
+    <h3>缩水率对比</h3>
+    <div class="q-body">
+      <p>算出后羿和亚瑟 15 级身板缩水率（百分比，保留 1 位）：后羿 18047→13120；亚瑟 19608→15132</p>
+      <div class="calc-input">
+        <div><label>后羿缩水率 (%)</label><input type="number" step="0.1" id="ex7-1a"></div>
+        <div><label>亚瑟缩水率 (%)</label><input type="number" step="0.1" id="ex7-1b"></div>
+      </div>
+      <button class="btn" onclick="checkTwo7_1()">提交</button>
+    </div>
+    <div class="feedback" id="fb-7-1"></div>
+    <div class="explain">
+      <b>后羿 ≈ 27.3% / 亚瑟 ≈ 22.8%</b>。<b>射手缩得更狠，坦克缩得少</b>——这符合"坦克不能砍太狠（保定位）、射手可以多砍（差异化）"的改革策略。两者都接近第⑤表属性卡价值下调 25~30% 的整体方向。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 7·1·5</span>
+    <h3>验算题 · 总金币公式</h3>
+    <div class="q-body">
+      <p>用导师公式 <code>攻×30 + 生×2 + 防×3×2</code> 算出新 15 级亚瑟的总金币（攻 176 / 生 3948 / 防 326）。</p>
+      <div class="calc-input">
+        <div><label>总金币</label><input type="number" id="ex7-15"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex7-15', 176*30+3948*2+326*3*2, 5, 'fb-7-15')">提交</button>
+    </div>
+    <div class="feedback" id="fb-7-15"></div>
+    <div class="explain">
+      <b>= 176×30 + 3948×2 + 326×3×2 = 5280 + 7896 + 1956 = 15132</b>。<br>
+      与原表完全吻合 ✓。<b>注意防御那项的 ×2</b>——这是物理防御和法术防御共用同一个值的设计简化（同一个防御点既挡物理又挡法术，金币价值要算两份）。这个 ×2 是元梦/王者的通用做法，不是元梦特色。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 7·2</span>
+    <h3>卡加成数字变化的原理</h3>
+    <div class="q-body">
+      <p>为什么蓝卡攻击加成从 +18 涨到 +30，但生命 +450 不变？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 蓝卡变强了</div>
+        <div class="opt" data-c="1">B. 蓝卡金币预算不变，但攻击单价从 50 降到 30，所以同样钱能买更多攻击；生命单价始终是 2（没动），所以加成不变</div>
+        <div class="opt" data-c="0">C. 生命单价也变了但碰巧相同</div>
+        <div class="opt" data-c="0">D. 数据错了</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      金币预算 = 属性数量 × 单价。攻击单价从 50 降到 30，所以同样的金币预算能买到更多攻击；生命单价始终是 2（没动）所以加成数字不变。这就是"价值比调整"在卡牌层面的具体落地。
+    </div>
+  </div>
+</section>
+
+
+<!-- ============ ⑧ 总图 ============ -->
+<section id="p8">
+  <h2>⑧ 总图 + 30 秒电梯陈述</h2>
+
+  <div class="card hot">
+    <h3>第②表的完整论证链</h3>
+    <pre style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:var(--text);line-height:1.7;background:#0c0e13;padding:14px;border-radius:6px;overflow-x:auto">
+[① 起点] 
+   价值比基准：王者攻击=13.75 / 元梦原=25 / 新目标=15（生命=1 为锚）
+   核心锚点：元梦亚瑟 2 级生命 = 2169（不变）
+            ↓
+[② 结构] 
+   6 大区块：A/B/C 原始属性 × D/E/F 生命攻击价值比衍生
+            ↓
+[③ 核心推导（亚瑟）] 5 步算法
+   Step 1: 新 2 级生命 = 2169（锚定）
+   Step 2: 新 2 级攻击 = (王者攻血比) × 新生命 × (13.75/15)
+   Step 3: 新 15 级生命 = 新 2 级生命 × 王者生命成长^0.75
+   Step 4: 新 15 级攻击 = (王者 15 级攻血比) × 新生命 × (13.75/15)
+   Step 5: 新 15 级满装 = G46 + (元梦原装备给的攻击) × (E3/F3)
+                       = G46 + (H27-G27) × (25/15)
+            ↓
+[④ 扩展算法（其他英雄）]
+   坦克/战刺/射手锚定 — 走标准路径
+   Step A: 以亚瑟生命为锚 × 王者职业间生命比
+   Step B: 同 Step 2 结构（攻血比 × 新生命 × 价值比）
+   辅助/法师锚定 — 走例外路径 ★
+   生命: 同 Step A
+   攻击: 直接 = 射手新攻（不走 Step B）
+        蔡新攻 = 后羿新攻 = 168.76 / 101.39
+            ↓
+[⑤ 数据形态] C 区块混 3 种：已算数值 / 中间比例 / 原样保留
+            ↓
+[⑥ 真相视角] D/E/F 生命攻击价值比
+   元梦旧 3 坦克都是 1.85 = 职业锚点法证据
+   新亚瑟生命攻击价值比 = 1.27 = 王者亚瑟 1.27 ✓
+            ↓
+[⑦ 落地表] 右侧总金币
+   后羿 18047→13120（↓27%）/ 亚瑟 19608→15132（↓23%）
+   蓝卡攻击 +18→+30（单价降、同金币买更多）</pre>
+  </div>
+
+  <div class="card good">
+    <h3>30 秒电梯陈述</h3>
+    <p style="font-size:14px;background:#0c0e13;padding:14px;border-radius:6px;border-left:3px solid var(--good)">
+      "第②表是把元梦英雄身板拉回王者形态的完整推导表。它<b>以元梦亚瑟 2 级生命 2169 为锚点</b>，用 5 步算法生成亚瑟的新属性（Step 1 锚定 → Step 2 价值折算算攻击 → Step 3 用王者生命成长^0.75 算 15 级生命 → Step 4 再算 15 级攻击 → Step 5 装备按新价值加回）。<b>核心公式是：新攻击 = 王者攻血比 × 新生命 × 价值比 (13.75/15)</b>，本质是把元梦新英雄的攻血结构等价于王者，但用元梦新的价格体系计价。其他英雄（刘备/后羿等）以亚瑟生命为锚横向派生 — <b>锚点法把 16 个英雄的工作量缩成 1 个</b>。<b>唯一例外</b>是辅助/法师（蔡文姬、小乔）的攻击：<b>不走 Step B，直接 = 射手新攻</b>——为了避免后排英雄攻击太弱无法普攻。最后 D/E/F <b>生命攻击价值比</b>衍生列验证：新亚瑟价值比正好 = 王者亚瑟 1.27（注意此指标是 生命/攻击单价/攻击，不是第①表的攻血比 生命/攻击），改革目标达成。本表的产物（每个锚定英雄的新属性）就是<b>表③职业系数</b>的真正数据源。"
+    </p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">最终自检</span>
+    <h3>综合题</h3>
+    <div class="q-body">
+      <p>用一句话概括第②表"新属性推导"的核心思路。</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 直接把元梦数值砍 30%</div>
+        <div class="opt" data-c="0">B. 按王者数据完全照搬</div>
+        <div class="opt" data-c="1">C. 以亚瑟 2 级生命为锚点，让新英雄的攻血结构对齐王者形态，再用"王者价值 13.75 / 元梦新价值 15"做价值折算，其他英雄按王者职业比例横向派生</div>
+        <div class="opt" data-c="0">D. 随机调整</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：C</b><br>
+      这一句话就是第②表的全部精髓 — <b>锚点法 + 攻血结构对齐 + 价值比折算 + 横向派生</b>。面试官问"你们项目怎么调整英雄身板"时，你就可以按这个框架答。
+    </div>
+  </div>
+
+  <div class="card note" style="margin-top:20px">
+    <a href="第1张表-总结.html" class="backlink">← 回到第①张表</a>
+  </div>
+</section>
+
+</div>
+
+<div class="score">已答对 <b id="score">0</b> / 16</div>
+
+<script>
+let correctCount = 0;
+function updateScore(){ document.getElementById('score').textContent = correctCount; }
+
+document.querySelectorAll('.exercise .opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const ex = opt.closest('.exercise');
+    if (ex.classList.contains('done')) return;
+    const c = opt.dataset.c === '1';
+    if (c){
+      opt.classList.add('correct');
+      ex.classList.add('done');
+      ex.querySelectorAll('.opt').forEach(o => o.style.pointerEvents='none');
+      const exps = ex.querySelectorAll('.explain');
+      exps.forEach(e => e.classList.add('show'));
+      correctCount++; updateScore();
+    } else {
+      opt.classList.add('wrong');
+      setTimeout(()=>opt.classList.remove('wrong'), 700);
+    }
+  });
+});
+
+function checkCalc(inputId, target, tol, fbId){
+  const input = document.getElementById(inputId);
+  const fb = document.getElementById(fbId);
+  const val = parseFloat(input.value);
+  const ex = input.closest('.exercise');
+  if (isNaN(val)){ fb.className='feedback bad show'; fb.textContent='请输入数字'; return; }
+  if (Math.abs(val - target) <= tol){
+    fb.className='feedback ok show';
+    fb.textContent = `✅ 正确！`;
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      const exps = ex.querySelectorAll('.explain');
+      exps.forEach(e => e.classList.add('show'));
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = `❌ 再算一次（差 ${Math.abs(val-target).toFixed(2)}）`;
+  }
+}
+
+function checkTwo7_1(){
+  const a = parseFloat(document.getElementById('ex7-1a').value);
+  const b = parseFloat(document.getElementById('ex7-1b').value);
+  const fb = document.getElementById('fb-7-1');
+  const ex = document.getElementById('ex7-1a').closest('.exercise');
+  if (isNaN(a) || isNaN(b)){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  const ta = (18047-13120)/18047*100;
+  const tb = (19608-15132)/19608*100;
+  if (Math.abs(a-ta)<=1 && Math.abs(b-tb)<=1){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 都对！';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      const exps = ex.querySelectorAll('.explain');
+      exps.forEach(e => e.classList.add('show'));
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再算一次';
+  }
+}
+
+function checkForm(){
+  const ans = ['数值','比例','原样','数值'];
+  const ids = ['ecf1','ecf2','ecf3','ecf4'];
+  const inputs = ids.map(id => document.getElementById(id));
+  const vals = inputs.map(i => i.value);
+  const fb = document.getElementById('fb-form');
+  const ex = inputs[0].closest('.exercise');
+  inputs.forEach(i => i.classList.remove('ok','bad'));
+  let allOk = true;
+  vals.forEach((v,i) => {
+    if (v === ans[i]) inputs[i].classList.add('ok');
+    else { inputs[i].classList.add('bad'); allOk = false; }
+  });
+  if (allOk){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      const exps = ex.querySelectorAll('.explain');
+      exps.forEach(e => e.classList.add('show'));
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再想想';
+  }
+}
+
+function checkAuxiliary44(){
+  const a = parseFloat(document.getElementById('ex4-4a').value);
+  const b = parseFloat(document.getElementById('ex4-4b').value);
+  const fb = document.getElementById('fb-4-4');
+  const ex = document.getElementById('ex4-4a').closest('.exercise');
+  const inputs = [document.getElementById('ex4-4a'), document.getElementById('ex4-4b')];
+  inputs.forEach(i => i.classList.remove('ok','bad'));
+  if ([a,b].some(v=>isNaN(v))){ fb.className='feedback bad show'; fb.textContent='请填两个数'; return; }
+  let allOk = true;
+  if (Math.abs(a - 168.76) <= 0.5) inputs[0].classList.add('ok'); else { inputs[0].classList.add('bad'); allOk = false; }
+  if (Math.abs(b - 1.2501) <= 0.005) inputs[1].classList.add('ok'); else { inputs[1].classList.add('bad'); allOk = false; }
+  if (allOk){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！蔡新攻 = 168.76（取后羿值），系数 = 168.76/135 = 1.2501';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      const exps = ex.querySelectorAll('.explain');
+      exps.forEach(e => e.classList.add('show'));
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再想想（分子取射手锚定英雄的新攻，分母取自己旧攻）';
+  }
+}
+
+function checkMatch(){
+  const ans = ['攻血比','新生命','价值比'];
+  const ids = ['ecm1','ecm2','ecm3'];
+  const inputs = ids.map(id => document.getElementById(id));
+  const vals = inputs.map(i => i.value);
+  const fb = document.getElementById('fb-3-3');
+  const ex = inputs[0].closest('.exercise');
+  inputs.forEach(i => i.classList.remove('ok','bad'));
+  let allOk = true;
+  vals.forEach((v,i) => {
+    if (v === ans[i]) inputs[i].classList.add('ok');
+    else { inputs[i].classList.add('bad'); allOk = false; }
+  });
+  if (allOk){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      const exps = ex.querySelectorAll('.explain');
+      exps.forEach(e => e.classList.add('show'));
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再想想';
+  }
+}
+</script>
+</body>
+</html>

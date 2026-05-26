@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>M1 · A/B 值伤害结构分析法 · MOBA 数值方法论</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html">← MOBA · 数值方法论</a>
+    <div class="topbar-links">
+      <a href="M1.html" style="color:var(--accent)">M1 A/B 值</a>
+      <a href="M2.html">M2 5 步锚点</a>
+      <a href="M3.html">M3 金本位</a>
+      <a href="M4.html">M4 膨胀诊断</a>
+      <a href="M5.html">M5 二阶段</a>
+    </div>
+    <span class="topbar-meta">方法论 1 / 5</span>
+  </div>
+</nav>
+
+<div class="wrap-narrow">
+<header class="hero">
+  <div class="tag-line">方法论 M1 · 5 套中第 1 套</div>
+  <h1>A/B 值伤害结构分析法</h1>
+  <div class="sub">
+    任何 MOBA / ARPG 的技能伤害都可以拆解成 <b>A × 攻击力 + B</b> 两段。
+    用 A 值占比演化曲线，可以诊断英雄的"装备依赖度 / 前后期节奏 / 设计定位"，是数值策划工作流的核心工具。
+  </div>
+</header>
+
+<!-- ============ 1. 何时使用 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">1</span>什么场景下用这套方法</h2>
+  <div class="card">
+    <ul>
+      <li>设计一个新英雄的技能数值（决定 A 值 / B 值的配比）</li>
+      <li>诊断现有英雄"为什么前期太强 / 后期掉队"</li>
+      <li>跨版本 / 跨游戏迁移技能数据（不能直接照搬，要看机制底层）</li>
+      <li>把游戏内现象（"这个英雄堆攻击装没用"）翻译成数值结论（"因为他 A 值低，攻击对技能贡献小"）</li>
+    </ul>
+
+    <p class="callout">📌 这是<b>数值策划的"看图说话"工具</b>——给你一组英雄数据，你能用这套方法判断他的设计意图、出装路线和成长节奏。</p>
+  </div>
+</section>
+
+<!-- ============ 2. 核心公式 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">2</span>核心公式</h2>
+  <div class="card">
+    <div class="formula">
+      技能伤害 = <b>A × 攻击力</b> + <b>B</b><br>
+      A 值占比 = (A × 攻击力) ÷ 技能伤害
+    </div>
+
+    <p>看似简单的两条公式，<b>但"攻击力"的定义在不同游戏里不一样</b>，这就是整套方法论的精华所在：</p>
+
+    <table>
+      <tr><th>游戏</th><th>A × 什么</th><th>B 成长来源</th><th>前期 A 部分</th></tr>
+      <tr><td>项目 A</td><td>× <b>最终攻击力</b>（基础+成长+装备）</td><td>等级（每级递增）</td><td>已有值（基础攻 50~90）</td></tr>
+      <tr><td>对标 MOBA</td><td>× <b>额外攻击力</b>（仅装备）</td><td>技能加点</td><td>几乎为 0（裸装时额外攻击=0）</td></tr>
+    </table>
+
+    <p class="callout hot">⚠️ <b>这就是"诊断 ≠ 治疗"的来源</b>：同样一组数据，在两套机制下读出来是完全不同的伤害形态——
+    项目 A 的 A% 从 50% 起步、稳定在 50~70%；对标 MOBA 的 A% 从 5% 起步、满级冲到 30~70%。<b>看 A% 演化曲线就能识别机制</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 3. 完整推导案例 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">3</span>完整推导案例 · 阿珂 1 技能</h2>
+
+  <div class="card">
+    <h3>原始数据</h3>
+    <table>
+      <tr><th>项</th><th>项目 A</th><th>对标 MOBA</th></tr>
+      <tr><td>A 值</td><td class="hl-b">1.3</td><td class="hl-a">0.65</td></tr>
+      <tr><td>B 值（1 级 / 满级）</td><td class="hl-b">81 / 141</td><td class="hl-a">150 / 250</td></tr>
+    </table>
+
+    <h3>计算前期伤害（裸装）</h3>
+    <div class="formula">
+      项目 A 前期：1.3 × 75（攻击）+ 81 = <b>178.5</b>，A% = 97.5 / 178.5 = <b>54.6%</b><br>
+      对标 MOBA 前期：0.65 × 0（额外攻击=0）+ 150 = <b>150</b>，A% = 0 / 150 = <b>0%</b>
+    </div>
+
+    <h3>计算满装伤害（满神装）</h3>
+    <div class="formula">
+      项目 A 满装：1.3 × 263 + 141 = <b>483</b>，A% = <b>70.8%</b><br>
+      对标 MOBA 满装：0.65 × 532 + 250 = <b>596</b>，A% = <b>58.0%</b>
+    </div>
+
+    <h3>A 值占比演化曲线</h3>
+    <div style="background:#06080d;border:1px solid var(--line);border-radius:6px;padding:12px;margin:10px 0">
+      <svg viewBox="0 0 600 240" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:'PingFang SC'">
+        <!-- 网格 -->
+        <g stroke="#262b3a" stroke-width="1">
+          <line x1="60" y1="30" x2="60" y2="200"/>
+          <line x1="60" y1="200" x2="560" y2="200"/>
+          <line x1="60" y1="30" x2="560" y2="30" stroke-dasharray="3 3"/>
+          <line x1="60" y1="73" x2="560" y2="73" stroke-dasharray="3 3"/>
+          <line x1="60" y1="115" x2="560" y2="115" stroke-dasharray="3 3"/>
+          <line x1="60" y1="158" x2="560" y2="158" stroke-dasharray="3 3"/>
+        </g>
+        <g fill="#7a8094" font-size="10" text-anchor="end">
+          <text x="55" y="34">100%</text>
+          <text x="55" y="77">75%</text>
+          <text x="55" y="119">50%</text>
+          <text x="55" y="162">25%</text>
+          <text x="55" y="204">0%</text>
+        </g>
+        <g fill="#e8eaf2" font-size="12" text-anchor="middle">
+          <text x="143" y="220">前期裸装</text>
+          <text x="310" y="220">中期</text>
+          <text x="477" y="220">满级满装</text>
+        </g>
+        <!-- 项目 A 实线（粉色）: 54.6% / 64.1% / 70.8% -->
+        <polyline points="143,108 310,92 477,79" fill="none" stroke="#ff7a8a" stroke-width="2.5"/>
+        <circle cx="143" cy="108" r="4" fill="#ff7a8a"/>
+        <circle cx="310" cy="92" r="4" fill="#ff7a8a"/>
+        <circle cx="477" cy="79" r="4" fill="#ff7a8a"/>
+        <text x="495" y="73" fill="#ff7a8a" font-size="11">项目 A</text>
+        <!-- 对标 MOBA 虚线（蓝色）: 10.5% / 33.9% / 58.0% -->
+        <polyline points="143,182 310,143 477,103" fill="none" stroke="#3aa0ff" stroke-width="2.5" stroke-dasharray="6 3"/>
+        <circle cx="143" cy="182" r="4" fill="#3aa0ff"/>
+        <circle cx="310" cy="143" r="4" fill="#3aa0ff"/>
+        <circle cx="477" cy="103" r="4" fill="#3aa0ff"/>
+        <text x="495" y="103" fill="#3aa0ff" font-size="11">对标 MOBA</text>
+        <text x="310" y="18" fill="#ffb648" font-size="13" text-anchor="middle" font-weight="600">阿珂 1 技能 · A 值占比演化</text>
+      </svg>
+    </div>
+
+    <p>从图里能读出两件事：</p>
+    <ol>
+      <li><b>项目 A 曲线扁平</b>：54.6% → 70.8%，三档差距仅 16 个百分点 → "出场就完整"</li>
+      <li><b>对标 MOBA 曲线陡升</b>：10.5% → 58.0%，三档差距 47 个百分点 → "满装才完整"</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 4. 4 种典型 A%/B% 形态 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">4</span>4 种典型 A%/B% 形态（实战识别图鉴）</h2>
+  <div class="card">
+    <table>
+      <tr><th>形态</th><th>A 值</th><th>B 值</th><th>满级 A%</th><th>设计含义</th><th>样本</th></tr>
+      <tr>
+        <td><b>装备依赖型</b></td>
+        <td>中-高</td>
+        <td>低-中</td>
+        <td>60~70%</td>
+        <td>吃装备成长，前期靠 B 撑、后期靠 A 爆发</td>
+        <td>阿珂、妲己</td>
+      </tr>
+      <tr>
+        <td><b>技能爆发型</b></td>
+        <td>极低</td>
+        <td>极高</td>
+        <td>30~55%</td>
+        <td>靠技能加点提供伤害，装备成长贡献小</td>
+        <td>武则天（特殊低 A 模型）</td>
+      </tr>
+      <tr>
+        <td><b>坦克锁定型</b></td>
+        <td>极低</td>
+        <td>低</td>
+        <td>&lt; 10%</td>
+        <td>用低 A 锁定出装路线（堆攻击没用，只能堆肉）</td>
+        <td>程咬金（对标 MOBA 中 A%=8.5%）</td>
+      </tr>
+      <tr>
+        <td><b>双高破格型</b></td>
+        <td>高</td>
+        <td>高</td>
+        <td>30~40%</td>
+        <td>A 和 B 都拉满，绝对值伤害特别高</td>
+        <td>虞姬 1 技能（对标 MOBA）</td>
+      </tr>
+    </table>
+
+    <p class="callout">📐 <b>实战用法</b>：拿到一个英雄的数据，先看满级 A%，再看三档差距，<b>20 秒就能定位它属于哪种形态</b>。
+    然后据此判断他的出装路线、设计意图和调整方向。</p>
+  </div>
+</section>
+
+<!-- ============ 5. 可迁移场景 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">5</span>可迁移到哪些其他场景</h2>
+  <div class="card">
+    <ul>
+      <li><b>ARPG 类游戏</b>：Boss / 怪物的伤害也可拆 A × 玩家防御-相关属性 + B，用于判断"哪些 Boss 吃玩家属性、哪些不吃"</li>
+      <li><b>卡牌游戏</b>：随从攻击 = 基础攻击 × 倍率 + 固定加成，本质同样是 A/B 拆解</li>
+      <li><b>战棋游戏</b>：技能伤害公式更复杂但仍可拆 A/B 段，用于角色定位分析</li>
+      <li><b>跨版本数值平衡</b>：把"A% 演化曲线"作为<b>平衡性指标</b>，监测某英雄是否偏离设计预期</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ 6. 实战应用：两种设计 AB 值方法 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">6</span>实战应用 · 我推导过的两种设计 AB 值方法</h2>
+
+  <!-- 6.1 引言 -->
+  <div class="card">
+    <p>给一个新英雄定 AB 值，不是凭直觉填数字，而是<b>先选锚点 → 再算系数 → 最后落数</b>的标准化流程。
+    我在两个真实英雄上分别实操过两种不同方向的方法：</p>
+    <ul>
+      <li><b>方法 ① 自上而下（对标法）</b>—— 玄玄子（远程 Poke 法师）</li>
+      <li><b>方法 ② 自下而上（段配置法）</b>—— 孙策（春节版本，物理战士）</li>
+    </ul>
+
+    <div class="formula">
+      自上而下：先定<b>技能总 A、总 B</b> → 拆段算每段 A_i、B_i<br>
+      &nbsp;&nbsp;&nbsp;单段A = 总A × H / G / I<br>
+      自下而上：先定每段<b>效果系数 P</b> → 系统按 Z/AA 配比算 A、B<br>
+      &nbsp;&nbsp;&nbsp;A = Z × P；B = 身板属性 × AA × (1 + 等级补偿) × P<br>
+      互译桥：<b>P = 单段 A / Z</b>（典型 Z = 0.7）
+    </div>
+  </div>
+
+  <!-- ====== 6.2 案例 ① 玄玄子 ====== -->
+  <div class="card good">
+    <h3>案例 ① · 玄玄子（自上而下 · 对标法）</h3>
+    <p><b>定位</b>：远程 Poke 法师，靠投掷符篆叠卦象、大招开结界控场。<br>
+    <b>对标</b>：表里明文写"以王昭君伤害作为参考"——选王昭君的理由是<b>同为远程消耗型法师</b>、技能形态接近（指向投掷 + 范围持续）。3 技能则<b>对标武则天大招</b>（同样是结界 / 大范围控场）。</p>
+
+    <h4>4 步流程</h4>
+    <ol>
+      <li><b>选对标英雄</b>：玄玄子 1/2 技能 → 王昭君，3 技能 → 武则天大招</li>
+      <li><b>测对标 5 档法强打满曲线</b>：法强 0 / 35 / 75 / 105 / 150 五档下，对标英雄一套连招打满多少伤害</li>
+      <li><b>价值等价（不只是伤害对齐）</b>：把对标的"伤害 + 特效"折算成总价值。<b>玄玄子 1 技能纯伤害（无减速）</b>，王昭君 1 技能"伤害 + 0.5 秒 10% 减速"——所以玄玄子 1 技能伤害 = 王昭君 × 1.3（减速折算 30%）</li>
+      <li><b>反算总 A / 总 B</b>：B 合 = Lv1 法强 0 时打满；A 合 = (Lv1 法强 150 时打满 - B 合) × 100 / 150</li>
+    </ol>
+
+    <h4>玄玄子三技能真实数据（来自我做的数值表）</h4>
+    <table>
+      <tr><th>技能</th><th>对标</th><th>总 A 值</th><th>总 B (Lv1 → Lv5)</th><th>CD (Lv1 → Lv5)</th></tr>
+      <tr><td>1 技能</td><td>王昭君 1 技能</td><td class="hl">163.8</td><td>390 → 530.4</td><td>4.5 → 4.0</td></tr>
+      <tr><td>2 技能</td><td>王昭君 2 技能</td><td class="hl">84</td><td>200 → 272</td><td>8 → 7</td></tr>
+      <tr><td>3 技能</td><td>武则天大招</td><td class="hl">436</td><td>960 → 1312</td><td>58 → 50</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:var(--muted)">
+    注：A 值采用 ×100 形态——A=163.8 表示"每点法强加 1.638 点伤害"，不是 163.8 倍。这是表里的常规口径。</p>
+
+    <h4>5 档法强打满曲线 SVG</h4>
+    <div style="background:#06080d;border:1px solid var(--line);border-radius:6px;padding:12px;margin:10px 0">
+      <svg viewBox="0 0 600 280" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:'PingFang SC'">
+        <!-- 网格 -->
+        <g stroke="#262b3a" stroke-width="1">
+          <line x1="70" y1="40" x2="70" y2="230"/>
+          <line x1="70" y1="230" x2="560" y2="230"/>
+          <line x1="70" y1="40" x2="560" y2="40" stroke-dasharray="3 3"/>
+          <line x1="70" y1="87.5" x2="560" y2="87.5" stroke-dasharray="3 3"/>
+          <line x1="70" y1="135" x2="560" y2="135" stroke-dasharray="3 3"/>
+          <line x1="70" y1="182.5" x2="560" y2="182.5" stroke-dasharray="3 3"/>
+        </g>
+        <!-- 纵轴标签 -->
+        <g fill="#7a8094" font-size="11" text-anchor="end">
+          <text x="65" y="44">3500</text>
+          <text x="65" y="91.5">2750</text>
+          <text x="65" y="139">2000</text>
+          <text x="65" y="186.5">1250</text>
+          <text x="65" y="234">500</text>
+        </g>
+        <!-- 横轴标签 -->
+        <g fill="#e8eaf2" font-size="11" text-anchor="middle">
+          <text x="118" y="250">法强 0</text>
+          <text x="216" y="250">35</text>
+          <text x="314" y="250">75</text>
+          <text x="412" y="250">105</text>
+          <text x="510" y="250">150</text>
+        </g>
+        <!-- 数据点 1550 / 1926 / 2337 / 2691 / 3140 在 [500..3500] 区间内的 y 坐标 -->
+        <!-- y = 230 - (val-500)/3000 * 190 -->
+        <!-- 1550 → y=163.5 / 1926 → 139.7 / 2337 → 113.7 / 2691 → 91.3 / 3140 → 62.9 -->
+        <polyline points="118,163.5 216,139.7 314,113.7 412,91.3 510,62.9"
+                  fill="none" stroke="#ffb648" stroke-width="2.5" stroke-linecap="round"/>
+        <g fill="#ffb648">
+          <circle cx="118" cy="163.5" r="4.5"/>
+          <circle cx="216" cy="139.7" r="4.5"/>
+          <circle cx="314" cy="113.7" r="4.5"/>
+          <circle cx="412" cy="91.3" r="4.5"/>
+          <circle cx="510" cy="62.9" r="4.5"/>
+        </g>
+        <!-- 数值标签 -->
+        <g fill="#ffb648" font-size="11" text-anchor="middle">
+          <text x="118" y="156">1550</text>
+          <text x="216" y="132">1926</text>
+          <text x="314" y="106">2337</text>
+          <text x="412" y="84">2691</text>
+          <text x="510" y="56">3140</text>
+        </g>
+        <!-- 标题 -->
+        <text x="315" y="22" fill="#ffb648" font-size="13" text-anchor="middle" font-weight="600">
+          玄玄子打满伤害曲线（法强 0/35/75/105/150）
+        </text>
+        <!-- 注释：B 合 / A 合 -->
+        <text x="120" y="180" fill="#7a8094" font-size="10">↑ 法强=0 时打满 = B 合 = 1550</text>
+        <text x="370" y="50" fill="#7a8094" font-size="10">法强=150 时打满 = 3140 →</text>
+      </svg>
+    </div>
+    <p>从图里反算：先算<b>总 A 合 / 总 B 合</b>（三技能相加），再代入公式 <b>打满 = A 合 × 法强 / 100 + B 合</b>。</p>
+
+    <h4>总 A、总 B 的相加（来自上面的三技能表）</h4>
+    <table>
+      <tr><th>技能</th><th>总 A 值</th><th>总 B (Lv1)</th><th>总 B (Lv5)</th></tr>
+      <tr><td>1 技能</td><td>163.8</td><td>390</td><td>530.4</td></tr>
+      <tr><td>2 技能</td><td>84</td><td>200</td><td>272</td></tr>
+      <tr><td>3 技能</td><td>436</td><td>960</td><td>1312</td></tr>
+      <tr><td><b>合计</b></td><td class="hl">A 合 = 683.8</td><td class="hl">B 合 (Lv1) = 1550</td><td class="hl">B 合 (Lv5) = 2114.4</td></tr>
+    </table>
+
+    <h4>代入公式 · 5 档打满验算</h4>
+    <table>
+      <tr><th>等级 / 法强</th><th>计算式（伤害 = A 合 × 法强 / 100 + B 合）</th><th>打满</th></tr>
+      <tr><td>Lv1 / 法强 0</td><td>683.8 × 0 / 100 + 1550</td><td class="hl">1550</td></tr>
+      <tr><td>Lv2 / 法强 35</td><td>683.8 × 35 / 100 + 1687.1</td><td class="hl">1926.4</td></tr>
+      <tr><td>Lv3 / 法强 75</td><td>683.8 × 75 / 100 + 1824.2</td><td class="hl">2337.0</td></tr>
+      <tr><td>Lv4 / 法强 105</td><td>683.8 × 105 / 100 + 1973.3</td><td class="hl">2691.3</td></tr>
+      <tr><td>Lv5 / 法强 150</td><td>683.8 × 150 / 100 + 2114.4</td><td class="hl">3140.1</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:var(--muted)">
+    注：这条曲线是<b>等级和装备同步成长</b>的对角线读法（Lv1+裸装 → Lv5+满神装），贴合实战节奏。也可以固定 Lv5 单看法强变化（设计阶段对标曲线常用此读法）。</p>
+
+    <h4>拆段公式 + 玄玄子 1 技能光圈段实算</h4>
+    <p>拿到大盘<b>总 A、总 B</b> 之后，要按"该技能内每段的位置"拆成单段单跳。三个旋钮：</p>
+    <table>
+      <tr><th>符号</th><th>含义</th><th>策划在控制什么</th></tr>
+      <tr><td class="hl">H</td><td><b>伤害占比</b>（该段占技能总伤的百分比）</td><td>段在技能内的相对权重，<b>同技能 ΣH = 1.0</b></td></tr>
+      <tr><td class="hl">G</td><td><b>命中系数</b> = 命中人数 × 技能覆盖率</td><td>多难打中（持续段易跳空、AOE 命中多人）</td></tr>
+      <tr><td class="hl">I</td><td><b>伤害次数</b>（这段技能打几跳）</td><td>持续段几跳、瞬爆段 1 跳</td></tr>
+    </table>
+    <p>玄玄子 1 技能拆为<b>路径段</b>（H=0.4 / G=0.75 / I=1）和<b>光圈持续段</b>（H=0.6 / G=0.75 / I=8 跳）。光圈段的<b>单跳</b> A 值：</p>
+    <div class="formula">
+      单段单跳 A = 总 A × H / G / I<br>
+      光圈段单跳 A = 163.8 × 0.6 ÷ 0.75 ÷ 8 = <b>16.38</b> ✓<br>
+      <span style="color:var(--muted);font-size:12px">和表里写的"光圈持续伤害 法术伤害 16.38"完全吻合。</span>
+    </div>
+    <p class="callout">📌 <b>为什么要除以 G？</b>—— 这是<b>期望值校准</b>。设计意图是"光圈段占 1 技能 60% 伤害"，但持续段 25% 跳空（G=0.75），如果直接按 60% 配数值，期望伤害只有 60% × 75% = 45%，达不到设计意图。所以 ÷ G 把名义数值放大，让"实际命中时"的每跳更猛，弥补跳空损失。</p>
+
+    <h4>价值等价的关键 · 特效折价表（精选 4 行）</h4>
+    <table>
+      <tr><th>特效</th><th>等价折算</th></tr>
+      <tr><td>减速 30%~50% / 1~2 秒</td><td>10%~20% 技能伤害</td></tr>
+      <tr><td>短控（眩晕 0.5~1 秒）</td><td>20%~35% 技能伤害</td></tr>
+      <tr><td>位移</td><td>20%~30% 技能伤害</td></tr>
+      <tr><td>护盾 / 治疗</td><td>1:1 直接折算</td></tr>
+    </table>
+    <p class="callout">📌 <b>玄玄子 vs 王昭君 1 技能</b>：王昭君 = 伤害 + 0.5 秒 10% 减速；玄玄子 = 纯伤害（无减速）。<b>价值等价后，玄玄子 1 技能伤害 = 王昭君 × 1.3</b>——多出来的 30% 就是把"减速"折算回来的伤害量。这一步是<b>对标法的精髓</b>，不只是"伤害看齐"而是"<b>总价值看齐</b>"。</p>
+  </div>
+
+  <!-- ====== 6.3 案例 ② 孙策 ====== -->
+  <div class="card good">
+    <h3>案例 ② · 孙策船新版本（自下而上 · 段配置法）</h3>
+    <p><b>定位</b>：物理战士，1/2 技能近战清线 + 大招撞击控场。设计起点是"<b>每段独立的效果系数 P</b>"，由系统按 Z / AA 自动展开 A、B。</p>
+
+    <h4>关键参数含义（先把符号说清）</h4>
+    <table>
+      <tr><th>符号</th><th>含义</th><th>典型值</th><th>策划填 / 系统算</th></tr>
+      <tr><td class="hl">P</td><td><b>效果系数</b>（这段想打多强）</td><td>普攻 0.8~1.2 / 1 技能 1.5~3.0 / 大招单段 2.0~5.0</td><td>填</td></tr>
+      <tr><td class="hl">Z</td><td><b>A 值基础比例</b>（决定这段多吃装备）</td><td>0.7（标配）/ 1.0（纯倍率）/ 0（纯固定）</td><td>填</td></tr>
+      <tr><td class="hl">AA</td><td><b>B 值基础比例</b>（决定这段多吃等级）</td><td>0.3（标配）/ 0（纯倍率）/ 1.0（纯固定）</td><td>填</td></tr>
+      <tr><td>身板属性</td><td>该等级英雄的标准属性（法攻/物攻），来自身板表</td><td>战士 Lv1 ~140 / Lv5 ~280</td><td>系统从身板表读</td></tr>
+      <tr><td>等级补偿</td><td>B 值在 Lv1~Lv5 的额外加成系数</td><td>战士曲线 1.0/0.8/0.6/0.5/0.5</td><td>填（按职业模板）</td></tr>
+    </table>
+
+    <h4>4 步流程</h4>
+    <ol>
+      <li><b>定每段的效果系数 P</b>：策划填"这段技能想打多强"——例如 P=1.4 表示"满威力 = 1.4 倍属性"</li>
+      <li><b>选 Z / AA 组合（决定段性格）</b>：见下面 Z/AA 段性格表</li>
+      <li><b>系统自动算 A、B</b>：A = Z × P（恒定，不分等级）；B = 身板属性 × AA × (1+等级补偿) × P</li>
+      <li><b>等级展开 Lv1~Lv5</b>：B 值用补偿曲线展开（战士曲线 1.0 / 0.8 / 0.6 / 0.5 / 0.5；法师 0.7 / 0.6 / 0.5 / 0.4 / 0.3）</li>
+    </ol>
+
+    <h4>Z / AA 段性格表（4 种典型组合）</h4>
+    <table>
+      <tr><th>Z / AA</th><th>段性格</th><th>含义</th><th>典型场景</th><th>孙策示例</th></tr>
+      <tr><td class="hl">0.7 / 0.3</td><td>标配 7:3</td><td>装备拿 70%、等级拿 30%</td><td>核心输出技能</td><td>1 技能、2 技能、大招</td></tr>
+      <tr><td class="hl">1.0 / 0</td><td>纯倍率</td><td>100% 吃装备、不吃等级</td><td>普攻、百分比技能</td><td>普攻、被动加成</td></tr>
+      <tr><td>0 / 1.0</td><td>纯固定</td><td>不吃装备、纯靠等级保底</td><td>被动治疗、Debuff</td><td>—</td></tr>
+      <tr><td>0.5 / 0.6</td><td>特殊配比</td><td>装备稍弱、等级稍强（保底优先）</td><td>辅助 / 特殊段</td><td>—</td></tr>
+    </table>
+
+    <h4>孙策（船新版本）真实数据（来自春节英雄能力模型表）</h4>
+    <table>
+      <tr><th>技能段</th><th>P</th><th>Z / AA</th><th>段性格</th><th>A 值</th><th>B (Lv1 → Lv5)</th></tr>
+      <tr><td>普攻</td><td>0.8</td><td>1 / 0</td><td>纯倍率</td><td class="hl">0.8</td><td>—</td></tr>
+      <tr><td>1 技能 路径碰撞</td><td>1.4</td><td>0.7 / 0.3</td><td>7:3 标配</td><td class="hl">0.98</td><td>21 → 74</td></tr>
+      <tr><td>1 技能 到达终点</td><td>1.0</td><td>0.7 / 0.3</td><td>7:3 标配</td><td>0.7</td><td>15 → 53</td></tr>
+      <tr><td>1 技能 延迟伤害</td><td>2.8</td><td>0.7 / 0.3</td><td>7:3 标配</td><td class="hl">1.96</td><td>42 → 147</td></tr>
+      <tr><td>2 技能 第一击</td><td>1.795</td><td>0.7 / 0.3</td><td>7:3 标配</td><td>1.257</td><td>27 → 95</td></tr>
+      <tr><td>2 技能 第二击 (×1.1)</td><td>1.975</td><td>0.7 / 0.3</td><td>7:3 标配</td><td>1.382</td><td>30 → 104</td></tr>
+      <tr><td>2 技能 重击 (×1.2)</td><td>2.370</td><td>0.7 / 0.3</td><td>7:3 标配</td><td class="hl">1.659</td><td>36 → 125</td></tr>
+      <tr><td>大招 撞击</td><td>2.25</td><td>0.7 / 0.3</td><td>7:3 标配</td><td>1.575</td><td>34 → 118</td></tr>
+      <tr><td>大招 满效果</td><td>3.33</td><td>0.7 / 0.3</td><td>7:3 标配</td><td class="hl">2.331</td><td>50 → 175</td></tr>
+    </table>
+    <p style="font-size:12.5px;color:var(--muted)">
+    注：A 值采用<b>原始倍率</b>形态——A=0.98 表示"0.98 倍物理攻击"，不带 ×100。这是春节模型表的约定，和玄玄子表口径不同。</p>
+
+    <h4>段性格的设计语言（看 Z/AA 就懂这段什么脾气）</h4>
+    <p><b>普攻 Z=1 / AA=0</b>：100% 吃物攻、不吃技能等级——意味着孙策出装堆攻击就能拉普攻强度，等级不直接加普攻。<br>
+    <b>1 技能 3 段全部 Z=0.7 / AA=0.3</b>：标配 7:3，装备和等级都吃，是孙策的<b>核心输出段</b>。<br>
+    <b>2 技能 P 值阶梯递进</b>：1.795 → 1.975 → 2.370，每段 ×1.1（倍数从表中验算）——三段连击的"强化打击感"就藏在 P 值的阶梯里。<br>
+    <b>大招"满效果"P=3.33 比"撞击"P=2.25 高 48%</b>：这是大招配合"马车满载"机制时给的额外伤害——<b>同一个技能不同条件下走两套 P 值</b>。</p>
+    <p class="callout">📌 <b>这套方法的关键</b>：策划只需要<b>填两个数字（P、Z/AA）</b>，系统就自动展开成 Lv1~Lv5 共 10 个数（A 值 5 档 + B 值 5 档）。配置成本极低，<b>同一个技能修一段不影响别的</b>，特别适合产线生产阶段。</p>
+  </div>
+
+  <!-- ====== 6.4 两种方法对比 ====== -->
+  <div class="card">
+    <h3>两种方法的对比与选用</h3>
+    <table>
+      <tr><th>维度</th><th>方法 ① 对标法（玄玄子）</th><th>方法 ② 段配置法（孙策）</th></tr>
+      <tr><td><b>起点</b></td><td>对标英雄的 5 档打满曲线</td><td>每段独立填 P + Z/AA</td></tr>
+      <tr><td><b>方向</b></td><td>自上而下（先大盘再拆段）</td><td>自下而上（先段后总和）</td></tr>
+      <tr><td><b>沟通成本</b></td><td class="hl-good">低（"对标王昭君"一句话讲完）</td><td>中（要先和团队对齐 P 经验区间）</td></tr>
+      <tr><td><b>设计自由度</b></td><td>受限于对标，机制创新空间小</td><td class="hl-good">高，每段独立配置</td></tr>
+      <tr><td><b>适用阶段</b></td><td>设计阶段（对标验证、大盘设定）</td><td>生产阶段（每段独立配置给程序读）</td></tr>
+      <tr><td><b>典型风险</b></td><td>对标选错 / 价值等价漏算特效</td><td>P 值飘出经验区间 / 段总和验算超标</td></tr>
+    </table>
+
+    <p class="callout">📐 <b>实战经验</b>：两种方法不是替代关系，是<b>互相校验</b>的关系。<br>
+    我做新英雄时通常<b>方法 ① 起步</b>定大盘总 A、总 B，<b>方法 ② 落地</b>把每段反推 P 给程序。两边校验：<b>P = 单段 A / Z</b>，比如玄玄子 1 技能光圈段 A=16.38，反推 P = 16.38 / 0.7 ≈ 23.4——这就是该段填到春节模型表里的 P 值。<b>两个入口、一套数据</b>。</p>
+  </div>
+
+  <!-- ====== 6.5 速查 cheatsheet ====== -->
+  <div class="card">
+    <h3>速查 Cheatsheet</h3>
+    <div class="formula">
+      # 单次伤害<br>
+      damage = A × 属性 + B<br>
+      <br>
+      # 自上而下（对标法 · 玄玄子式）<br>
+      单段 A = 总 A × H / G / I<br>
+      单段 B = 总 B × H / G / I<br>
+      <br>
+      # 自下而上（段配置法 · 孙策式）<br>
+      A = Z × P                          <span style="color:var(--muted)"># 所有等级一致</span><br>
+      B = 身板属性 × AA × (1 + 补偿) × P    <span style="color:var(--muted)"># 按等级展开</span><br>
+      <br>
+      # 互译桥<br>
+      P = 单段 A / Z   <span style="color:var(--muted)"># 典型 Z = 0.7</span><br>
+      <br>
+      # 对标策略<br>
+      新英雄目标 = 对标打满 × k_value   <span style="color:var(--muted)"># k ∈ [0.85, 1.15]</span>
+    </div>
+  </div>
+
+  <!-- ====== 6.6 深度思考 ====== -->
+  <div class="card good">
+    <h3>两个值得深思的设计问题</h3>
+
+    <h4>思考 1 · 技能内 ΣH 必须 = 1.0，但卡牌强化的 H 之和可以 ≠ 1.0</h4>
+    <p>拆段公式里有一条铁律：<b>同一个技能内所有段的伤害占比 H 必须加起来等于 1.0</b>——比如玄玄子 1 技能拆成路径段 H=0.4 + 光圈段 H=0.6 = 1.0，多一点就超出设计强度，少一点就达不到。</p>
+
+    <p>但有一个例外场景：<b>英雄专属卡牌的"技能强化"伤害占比，加起来可以 ≠ 1.0</b>。原因是：</p>
+    <ul>
+      <li>专属卡牌通常对应<b>不同的强化流派</b>（每个英雄会有 2~3 种典型流派分支）</li>
+      <li>每个流派强化的"那个技能"可能是不同的——所以<b>每个流派看到的"H 加权和"是各自独立的</b></li>
+      <li>从单一玩家的视角看，他选了流派 A，那 A 流派下的技能 H 之和 = 1.0；选 B 流派同理</li>
+      <li>但策划做卡牌设计文档时，<b>"全流派合并表"里的 H 之和会大于 1.0</b>（因为是多个流派叠加）——这是<b>设计的特性</b>，不是 bug</li>
+    </ul>
+    <p class="callout">📌 <b>这个区别的本质</b>：技能本身的 H 是"<b>横切一刀分配伤害</b>"（必为 1.0）；卡牌流派的 H 是"<b>玩家选哪条强化路径的概率分布</b>"（可以全开放）。读策划表时要先确认表的"语境"是哪种，否则 H 校验会冤枉掉好的设计。</p>
+
+    <h4>思考 2 · 为什么 A 值不做等级补偿，但 B 值要做？</h4>
+    <p>同样是技能伤害的两条腿，A 值在 Lv1~Lv5 完全相同（如玄玄子 1 技能 A=163.8 五档不变），但 B 值在 Lv1~Lv5 走补偿曲线（390 → 530.4 上升 36%）。<b>为什么不对称？</b></p>
+
+    <table>
+      <tr><th>维度</th><th>A 值</th><th>B 值</th></tr>
+      <tr><td><b>角色</b></td><td>装备的代言人</td><td>等级 / 加点的代言人</td></tr>
+      <tr><td><b>成长来源</b></td><td>装备给的属性涨 → A × 属性 自然涨</td><td>装备不影响 B → 必须靠等级补偿涨</td></tr>
+      <tr><td><b>不补偿会怎样</b></td><td>没问题（装备会自然撑起伤害）</td><td>Lv1 的 B 值会少到不能看（身板属性 Lv1 本就小）</td></tr>
+      <tr><td><b>补偿会怎样</b></td><td>装备 + 等级 双重叠加 → 后期数值爆炸</td><td>合理（让低等级技能"够看"）</td></tr>
+    </table>
+
+    <p><b>这个不对称设计的精髓</b>：让"等级线"和"装备线"<b>完全解耦</b>——</p>
+    <ul>
+      <li>调 A 值 → 只影响"装备成长"那条线（射手能否吃装备）</li>
+      <li>调 B 值 / 补偿曲线 → 只影响"等级成长"那条线（前期是否够打）</li>
+      <li>两个独立杠杆，<b>调一个不会拖累另一个</b>，调优空间大</li>
+    </ul>
+
+    <p class="callout">📐 <b>反推</b>：如果你看到一个项目里 A 值也做了等级补偿（Lv1~Lv5 不同），那是<b>设计选择</b>不是规范——意味着策划主动放弃了"装备/等级解耦"换取别的设计目标（比如"低等级也想让装备党有装备感"）。这种选择可以做但要心里有数：从此调任何一边都会扯到另一边。</p>
+  </div>
+</section>
+
+<a href="../index.html" class="backlink">← 回到项目首页</a>
+<a href="../cases/case-2-AB诊断.html" class="backlink" style="margin-left:12px">查看完整案例 →</a>
+
+</div>
+
+<footer>
+  M1 · A/B 值伤害结构分析法 · MOBA 数值方法论沉淀
+  <div class="credits">2026 © 个人作品</div>
+</footer>
+
+<script src="../assets/common.js"></script>
+</body>
+</html>

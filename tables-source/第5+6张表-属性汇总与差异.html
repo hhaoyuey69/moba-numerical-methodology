@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第⑤+⑥张表 · 属性汇总修正对比 + 属性差异 · 深度精读</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{margin:0;font-size:23px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.toc a{padding:5px 11px;font-size:12px;color:var(--muted);background:#0c0e13;
+  border-radius:14px;text-decoration:none;border:1px solid var(--line);transition:.12s}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2{font-size:21px;color:var(--accent);margin:30px 0 8px;padding-top:8px;
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:14px 0 6px}
+h4{font-size:14px;color:var(--accent);margin:12px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.card.danger{border-left:3px solid var(--hot);background:rgba(255,91,110,.06)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.wz{background:rgba(58,160,255,.15);color:var(--wz)}
+.tag.ym{background:rgba(255,122,138,.15);color:var(--ym)}
+.tag.new{background:rgba(76,208,125,.15);color:var(--good)}
+.tag.no{background:rgba(255,91,110,.15);color:var(--hot)}
+.tag.yes{background:rgba(76,208,125,.15);color:var(--good)}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.hl{background:rgba(255,182,72,.1);color:var(--accent);font-weight:600}
+td.hl-hot{background:rgba(255,91,110,.12);color:var(--hot);font-weight:600}
+td.hl-good{background:rgba(76,208,125,.12);color:var(--good);font-weight:600}
+td.note{text-align:left;color:var(--muted);font-size:11.5px;line-height:1.5}
+
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:12px 16px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;
+  color:var(--accent);margin:10px 0;font-size:13.5px;line-height:1.9;overflow-x:auto}
+.formula b{color:var(--good)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.exercise .q-body{margin:8px 0}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+.score{position:fixed;right:18px;bottom:18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:8px 16px;font-size:13px;
+  box-shadow:var(--shadow);z-index:100}
+.score b{color:var(--accent);font-weight:700}
+
+.section-banner{background:linear-gradient(90deg,rgba(58,160,255,.12),rgba(255,122,138,.12));
+  border-left:4px solid var(--wz);padding:12px 16px;border-radius:6px;margin:24px 0 12px}
+.section-banner h2{border:none;padding:0;margin:0;font-size:20px}
+.section-banner .sub{margin-top:4px;color:var(--text);font-size:13px}
+
+.backlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--link);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第⑤张表 · 属性汇总修正对比 ＋ 第⑥张表 · 属性差异</h1>
+  <div class="sub">两张表配套阅读 · 一张管"<b>属性值多少钱</b>"，一张管"<b>有没有这个属性 + 效果有啥不同</b>" · 是第②表攻击单价 13.75/25/15 的真正源头</div>
+</header>
+
+<nav class="toc">
+  <a href="#a1">A1 · 两张表的角色定位</a>
+  <a href="#a2">A2 · 第⑤表结构（属性价值表）</a>
+  <a href="#a3">A3 · 攻击/生命/防御三大基础（与第②表闭环）</a>
+  <a href="#a4">A4 · 百分比属性的设计差异</a>
+  <a href="#a5">A5 · 暴击/吸血/穿透/移速</a>
+  <a href="#a6">A6 · 卡牌金币常数</a>
+  <a href="#b1">B1 · 第⑥表 · 36 项有无对照</a>
+  <a href="#b2">B2 · 7 大类差异详解</a>
+  <a href="#b3">B3 · 关键差异总结</a>
+  <a href="#c1">C · 30 秒陈述</a>
+</nav>
+
+<!-- ============ A1 两张表角色定位 ============ -->
+<section id="a1">
+  <h2>A1 · 这两张表的角色定位</h2>
+
+  <div class="card">
+    <p>这两张表是<b>"姐妹表"</b>，配套读才能看清王者 vs 元梦的属性体系全貌：</p>
+
+    <table>
+      <tr><th>表名</th><th>解决什么问题</th><th>给出的形态</th></tr>
+      <tr><td><b>第⑤表 · 属性汇总修正对比</b></td><td><b>每点属性值多少钱（金币）</b>——元梦旧 vs 元梦新 vs 王者三套价格体系</td><td>26 种属性 × 3 列价格（生命=2 基准）</td></tr>
+      <tr><td><b>第⑥表 · 属性差异</b></td><td><b>这个属性王者/元梦各自有没有，效果机制有什么差异</b></td><td>36 项属性 × 王者有无 × 元梦有无 + 备注说明</td></tr>
+    </table>
+
+    <p class="callout">📐 一句话：<b>第⑤表回答 "How much"，第⑥表回答 "Yes / No / 怎么实现"</b>。前者是属性价格的数字对比，后者是属性机制的有无与差异。两张表合起来给出王者 vs 元梦在<b>属性体系上</b>的完整横向对照。</p>
+  </div>
+
+  <div class="card good">
+    <h3>★ 关键发现：第⑤表是第②表的"价值上游"</h3>
+    <p>你在第②表里学到的<b>攻击单价 13.75 / 25 / 15</b>（E2 / E3 / F3）—— 这三个数字其实<b>不是空降的</b>，是从第⑤表的"生命=2 基准"换算来的：</p>
+
+    <div class="formula">
+      王者：物理攻击 = <b>27.5</b> → / 2 = <b>13.75</b> ✓<br>
+      元梦旧：物理攻击 = <b>50</b> → / 2 = <b>25</b> ✓<br>
+      元梦新：物理攻击 = <b>30</b> → / 2 = <b>15</b> ✓
+    </div>
+
+    <p>第⑤表是<b>属性价值的"原始定价表"</b>，第②表 E2/E3/F3 只是把"生命=2"换算成"生命=1"基准的简写。<b>所有第②表用到的攻击单价都能在第⑤表第 3 行找到出处</b>。</p>
+  </div>
+</section>
+
+<!-- ============ A2 第⑤表结构 ============ -->
+<section id="a2">
+  <h2>A2 · 第⑤表结构 · 26 种属性 × 3 套价格</h2>
+
+  <div class="card">
+    <p>表头标注：<b>"王者取 1 级装属性价值，以生命值为 2 基准价值对标"</b>。</p>
+
+    <h3>3 列价格的含义</h3>
+    <table>
+      <tr><th>列名</th><th>含义</th><th>对应版本</th></tr>
+      <tr><td><b>元梦55</b></td><td><b>元梦峡谷 5v5 模式</b>的属性价值（即<b>元梦旧</b>，改革前现状）</td><td>改革前的现状</td></tr>
+      <tr><td><b>新</b></td><td><b>元梦新</b>属性价值（改革后目标值）</td><td>正在落地的新方案</td></tr>
+      <tr><td><b>王者</b></td><td>王者荣耀的属性价值（参考基准）</td><td>对标的目标</td></tr>
+    </table>
+
+    <p class="callout">⚠️ 三套价格都<b>用"最大生命值=2"作为基准</b>，所以表里所有数字都是"<b>1 点该属性 = 多少点生命值的金币价值</b>"。攻击 27.5 = 1 点攻击约值 27.5 点生命的金币（除以基准 2 = 13.75 / 1 点生命价值）。</p>
+
+    <h3>26 种属性的分组</h3>
+    <ul>
+      <li><b>攻击类</b>：物理攻击 / 法术攻击 / 物理攻击百分比 / 法术攻击百分比</li>
+      <li><b>暴击类</b>：物理暴击率 / 法术暴击率 / 物理暴击伤害 / 法术暴击伤害</li>
+      <li><b>速度类</b>：攻击速度 / 移动速度（百分比）</li>
+      <li><b>穿透类</b>：物理穿透 / 法术穿透 / 物理穿透百分比 / 法术穿透百分比</li>
+      <li><b>冷缩 / 增伤</b>：冷却缩减 / 百分比增伤</li>
+      <li><b>生命防御</b>：最大生命值 / 物理防御力 / 法术防御力 / 免伤率 / 护盾</li>
+      <li><b>吸血</b>：物理吸血 / 法术吸血</li>
+      <li><b>百分比生命</b>：最大生命值百分比 / 当前生命值百分比</li>
+      <li><b>基础暴击伤害</b>（特殊：写的是"倍率"如 2、1.8）</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ A3 三大基础与第②表闭环 ============ -->
+<section id="a3">
+  <h2>A3 · 攻击 / 生命 / 防御 · 与第②表完全闭环</h2>
+
+  <div class="card danger">
+    <h3>★ 攻击单价 13.75 / 25 / 15 的真正出处</h3>
+    <table>
+      <tr><th>属性</th><th>元梦55（旧）</th><th>新</th><th>王者</th><th>第②表里对应</th></tr>
+      <tr><td><b>物理攻击</b></td><td class="hl-hot">50</td><td class="hl-good">30</td><td>27.5</td><td>÷2 后 = E3=25 / F3=15 / E2=13.75 ✓</td></tr>
+      <tr><td>法术攻击</td><td>50</td><td>30</td><td>31.4</td><td>同攻击体系</td></tr>
+      <tr><td><b>最大生命值</b></td><td class="hl">2</td><td class="hl">2</td><td class="hl">2</td><td>基准锚点（不变）</td></tr>
+      <tr><td>物理防御力</td><td>4.5</td><td>3</td><td>5.5</td><td>对应表②防御卡降价</td></tr>
+      <tr><td>法术防御力</td><td>4.5</td><td>3</td><td>5.5</td><td>同上</td></tr>
+    </table>
+
+    <h3>3 个事实层面的观察（不做意图推断）</h3>
+    <ol>
+      <li><b>生命价值三方完全相同（都是 2）</b>。这就是为什么生命可以当基准——三套体系下生命都是 2，是属性价值表中的<b>不变锚点</b>。</li>
+      <li><b>元梦新攻击 30 仍高于王者 27.5</b>（差 2.5），不完全对齐。</li>
+      <li><b>元梦新防御 3 比王者 5.5 低 45%</b>，元梦旧 4.5 也低于王者 5.5——<b>元梦体系的物理防御价值本就比王者低</b>，新版进一步压低。</li>
+    </ol>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 A3·1</span>
+    <h3>验算题</h3>
+    <div class="q-body">
+      <p>用第⑤表的"王者物理攻击 = 27.5、生命 = 2"反推第②表的攻击单价（即"1 点攻击值多少点生命的金币"）。</p>
+      <div class="calc-input">
+        <div><label>王者攻击单价</label><input type="number" step="0.01" id="exa31"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('exa31', 27.5/2, 0.05, 'fb-a31')">提交</button>
+    </div>
+    <div class="feedback" id="fb-a31"></div>
+    <div class="explain">
+      <b>= 27.5 / 2 = 13.75</b>。<br>
+      这就是第②表 E2 单元格里那个 13.75。<b>所以第②表用到的"攻击单价"完全不是凭空出现的，是从第⑤表的"生命=2 基准价值"换算来的</b>。第⑤表是定价依据，第②表是落地应用——两张表是因果关系。
+    </div>
+  </div>
+</section>
+
+<!-- ============ A4 百分比属性 ============ -->
+<section id="a4">
+  <h2>A4 · 百分比属性 · 王者投放情况</h2>
+
+  <div class="card">
+    <h3>原表数据（按"王者是否投放"分组）</h3>
+    <table>
+      <tr><th>属性</th><th>元梦55</th><th>新</th><th>王者</th><th>原表备注</th></tr>
+      <tr><td>物理攻击百分比</td><td>72</td><td>50</td><td class="hl-hot">否</td><td class="note">王者完全没投放</td></tr>
+      <tr><td>法术攻击百分比</td><td>72</td><td>50</td><td>—</td><td class="note">1 点 ≈ 4.4~11.5 点法术攻击（前→后期）</td></tr>
+      <tr><td>百分比增伤</td><td>60</td><td>50</td><td class="hl-hot">否</td><td class="note">—</td></tr>
+      <tr><td>免伤率</td><td>60</td><td>50</td><td class="hl-hot">否</td><td class="note">—</td></tr>
+      <tr><td>最大生命值百分比</td><td>45</td><td class="hl-good">50</td><td>—</td><td class="note">王者只投放在【霸者重装】被动 4%</td></tr>
+      <tr><td>当前生命值百分比</td><td>22.5</td><td class="hl-good">25</td><td>—</td><td class="note">—</td></tr>
+      <tr><td>移动速度（百分比）</td><td>48</td><td class="hl-good">60</td><td class="hl">120</td><td class="note">王者百分比移速 = 冷缩 = 120</td></tr>
+    </table>
+
+    <h3>原表表述（直接引用，不推断）</h3>
+    <p>第⑤表底部备注里直接写明：</p>
+    <ul>
+      <li>"<b>王者中的百分比属性都只投放给了一件装备，因不具有普适性，严重怀疑是根据王者情况特调的</b>"</li>
+      <li>"物理穿透百分比给了 30%，法术穿透百分比给 45%，实际在后期，正常对局情况出装情况下，30% 物穿和 45% 法穿生效都是在 330 点固定穿透"</li>
+    </ul>
+
+    <h3>事实层面的对比观察</h3>
+    <ul>
+      <li><b>王者明确"否"</b>的百分比属性：物理攻击百分比 / 百分比增伤 / 免伤率 / 法术暴击率 / 法术暴击伤害（5 项）</li>
+      <li><b>王者只有特定单装备投放</b>的百分比属性：法术攻击百分比（博学者之怒）、最大生命值百分比（霸者重装 4%）、百分比穿透（霸者重装 30/45%）</li>
+      <li><b>王者作为普适属性投放</b>的百分比属性：物理暴击率（75）、移动速度百分比（120）— 仅这两项</li>
+    </ul>
+
+    <h3>新版 vs 旧版的<b>真实变化方向</b>（不是"全部下调"）</h3>
+    <table>
+      <tr><th>方向</th><th>属性</th><th>变化</th></tr>
+      <tr><td><b>下调</b>（4 项）</td><td>物理攻击百分比 / 法术攻击百分比 / 百分比增伤 / 免伤率</td><td>72→50 / 60→50</td></tr>
+      <tr><td><b>上调</b>（3 项）</td><td>移动速度百分比 / 最大生命值百分比 / 当前生命值百分比</td><td>48→60 / 45→50 / 22.5→25</td></tr>
+    </table>
+
+    <p class="callout">⚠️ 不要简单说"百分比都下调"——实际是<b>多数下调、少数上调</b>。原表只给出价值变化的<b>结果数字</b>，没有标注每一项的调整原因。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 A4·1</span>
+    <h3>事实辨认题</h3>
+    <div class="q-body">
+      <p>关于元梦"55 版 → 新版"百分比属性的价值变化，下面哪个说法<b>最贴近原表事实</b>？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 所有百分比属性的价值都下调了</div>
+        <div class="opt" data-c="1">B. <b>多数百分比属性下调（攻百分比/增伤/免伤）</b>，但<b>百分比移速、生命百分比反而上调</b></div>
+        <div class="opt" data-c="0">C. 所有百分比属性的价值都上调了</div>
+        <div class="opt" data-c="0">D. 价值都没变</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      原表数据：物攻百分比 72→50、法攻百分比 72→50、百分比增伤 60→50、免伤率 60→50（这 4 项<b>下调</b>）；百分比移速 48→60、最大生命百分比 45→50、当前生命百分比 22.5→25（这 3 项<b>上调</b>）。<br>
+      读这种价值表时要<b>逐项核对</b>，不要凭印象总结成"全部下调"——容易误伤上调的那几项。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 A4·2</span>
+    <h3>事实题 · 卡总价值不变</h3>
+    <div class="q-body">
+      <p>属性卡的<b>金币总价值是固定的</b>（蓝卡 900 / 紫卡 1350 / 橙卡 1800）。某属性的"单价"<b>下调</b>后，这张卡上同等金币能拿到的属性数量会怎样？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 数量减少（因为单价低 = 属性便宜了 = 给的少了）</div>
+        <div class="opt" data-c="1">B. <b>数量增加</b>（卡总价值不变，属性单价低 = 同金币能买更多）</div>
+        <div class="opt" data-c="0">C. 数量不变</div>
+        <div class="opt" data-c="0">D. 取决于卡的颜色</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      关键：<b>属性数量 = 金币总价值 ÷ 单价</b>。单价下调时分母变小，分子（金币）不变，结果<b>属性数量上升</b>。<br>
+      第②表已经验证过这一点：<b>蓝卡攻击加成 +18 → +30</b>（攻击单价从 50 降到 30，蓝卡总金币 900 不变 → 攻击数量从 18 涨到 30）。<br>
+      这也是为什么"单价下调"对玩家来说<b>不一定意味着属性变弱</b>——卡上拿到的数值反而更多。
+    </div>
+  </div>
+</section>
+
+<!-- ============ A5 暴击/吸血/穿透/移速 ============ -->
+<section id="a5">
+  <h2>A5 · 暴击 / 吸血 / 穿透 / 移速</h2>
+
+  <div class="card">
+    <table>
+      <tr><th>分类</th><th>属性</th><th>元梦旧</th><th>新</th><th>王者</th><th>原表注释</th></tr>
+      <tr><td rowspan="4">暴击</td><td>物理暴击率</td><td>50</td><td>40</td><td class="hl">75</td><td class="note">—</td></tr>
+      <tr><td>法术暴击率</td><td>50</td><td>40</td><td class="hl-hot">否</td><td class="note">王者无法术暴击</td></tr>
+      <tr><td>物理暴击伤害</td><td>30</td><td>25</td><td>—</td><td class="note">额外暴伤价值</td></tr>
+      <tr><td>基础暴击伤害</td><td>2</td><td>1.8</td><td>1.8</td><td class="note">这里写的是<b>倍率</b>不是金币：旧 200% → 新 180% = 王者</td></tr>
+      <tr><td rowspan="2">穿透</td><td>固定穿透</td><td>7</td><td>5</td><td class="hl">10</td><td class="note">—</td></tr>
+      <tr><td>百分比穿透</td><td>25</td><td>20</td><td>—</td><td class="note">原表注：1 点物穿% ≈ 1.5~13 点固定穿透（前→后期）</td></tr>
+      <tr><td rowspan="2">吸血</td><td>物理吸血</td><td>72</td><td>40</td><td class="hl">75</td><td class="note">第⑥表注：王者吸血仅普攻能触发（当前赛季吸血刀加了技能吸血）</td></tr>
+      <tr><td>法术吸血</td><td>72</td><td>40</td><td>75</td><td class="note">王者法师普攻 = AD + 0.1 AP，所以法术吸血能触发</td></tr>
+      <tr><td>速度</td><td>移速百分比</td><td>48</td><td class="hl-good">60</td><td class="hl">120</td><td class="note">王者移速 = 冷缩 = 120（同价）</td></tr>
+      <tr><td>冷缩</td><td>冷却缩减</td><td>72</td><td>60</td><td class="hl">120</td><td class="note">—</td></tr>
+      <tr><td>速度</td><td>攻击速度</td><td>40</td><td>30</td><td>60</td><td class="note">—</td></tr>
+    </table>
+
+    <h3>3 个观察（基于原表数据，不做意图推断）</h3>
+    <ol>
+      <li><b>多数"成长属性"王者价值都高于元梦</b>：穿透 10 vs 7、吸血 75 vs 72、冷缩 120 vs 72、移速 120 vs 48。</li>
+      <li><b>"基础暴击伤害"从 2 改到 1.8</b> ✓ 与王者的 1.8 一致。这条对应第①张表里"6 大改动"的<b>基础普攻暴击伤害 200%→180%</b>。</li>
+      <li><b>王者百分比移速 = 冷缩 = 120</b>（数值完全相同）。这是表里能直接观察到的事实。</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ A6 卡牌金币常数 ============ -->
+<section id="a6">
+  <h2>A6 · 卡牌金币常数（表底部隐藏数据）</h2>
+
+  <div class="card">
+    <table>
+      <tr><th>卡名</th><th>金币价值</th><th>张数</th></tr>
+      <tr><td>蓝卡</td><td class="hl">900</td><td>1</td></tr>
+      <tr><td>紫卡</td><td class="hl">1350</td><td>2</td></tr>
+      <tr><td>橙卡</td><td class="hl">1800</td><td>2</td></tr>
+    </table>
+
+    <h3>金币价值的物理意义</h3>
+    <ul>
+      <li>这 3 个数字是<b>系统常数</b>——一张蓝卡值 900 金币，可以买攻击 900/30=30 点（新版），或生命 900/2=450 点。</li>
+      <li>第②表里"亚瑟蓝卡 +30 攻 / +450 生命"完全对应：30×30 + 450×2 = 900 + 900 = <b>1800 总价值（双属性）</b>，符合蓝卡定价。</li>
+      <li><b>张数</b>决定属性卡数量：玩家最多带 1 张蓝 + 2 张紫 + 2 张橙 = 5 张属性卡。</li>
+    </ul>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 A6·1</span>
+    <h3>验算题 · 蓝卡定价</h3>
+    <div class="q-body">
+      <p>第②表里蓝卡给亚瑟新版加成是"+30 攻击 + 450 生命"。用第⑤表的元梦新价值（攻击 30 / 生命 2）算出这张卡的总金币价值。</p>
+      <div class="calc-input">
+        <div><label>总金币</label><input type="number" id="exa61"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('exa61', 30*30+450*2, 5, 'fb-a61')">提交</button>
+    </div>
+    <div class="feedback" id="fb-a61"></div>
+    <div class="explain">
+      <b>= 30×30 + 450×2 = 900 + 900 = 1800</b>。<br>
+      但第⑤表说蓝卡只值 900——为什么算出来是 1800？因为蓝卡<b>双属性 = 双倍价值</b>（每个属性按 900/2=450 金币定价，加起来 900 金币的卡值"值"1800 价值）。这就是策划用<b>"金币价值/2 配双属性"</b>实现的卡牌设计——花 900 金币买 1800 价值，<b>双属性卡比单属性更划算</b>，鼓励玩家选双属性卡。
+    </div>
+  </div>
+</section>
+
+<!-- =========== 第⑥张表 · 属性差异 ============ -->
+<div class="section-banner">
+  <h2>第⑥张表 · 属性差异 · 36 项有/无对照</h2>
+  <div class="sub">从"价格"切到"机制"——王者 vs 元梦每个属性<b>有没有 + 效果差异</b>，按 7 大类分组</div>
+</div>
+
+<!-- ============ B1 概览 ============ -->
+<section id="b1">
+  <h2>B1 · 36 项 王者 vs 元梦 全景</h2>
+
+  <div class="card">
+    <p>第⑥表的每行 = 一个属性，4 列：<b>分类 / 属性名 / 王者有无 / 元梦有无 + 备注</b>。</p>
+
+    <h3>5 种状态的含义</h3>
+    <table>
+      <tr><th>状态</th><th>含义</th><th>例</th></tr>
+      <tr><td><span class="tag yes">是 / 是</span></td><td>两边都有，效果相同</td><td>最大生命值、攻击速度、移动速度</td></tr>
+      <tr><td><span class="tag yes">有差异</span></td><td>两边都有但<b>效果机制不同</b></td><td>物理暴击、物理吸血、伤害类型</td></tr>
+      <tr><td><span class="tag yes">是</span> / <span class="tag no">否</span></td><td>只有王者有</td><td>普攻射程、攻击范围设定、法力值</td></tr>
+      <tr><td><span class="tag no">否</span> / <span class="tag yes">是</span></td><td>只有元梦有</td><td>法术暴击、技能可暴击、法术免伤、普攻增伤、技能增伤</td></tr>
+      <tr><td><span class="tag no">否 / 否</span></td><td>两边都没有</td><td>—</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ B2 详细差异 ============ -->
+<section id="b2">
+  <h2>B2 · 7 大类差异详解</h2>
+
+  <!-- 暴击 -->
+  <div class="card">
+    <h3><span class="tag wz">分类 1</span> 暴击相关（3 项）</h3>
+    <table>
+      <tr><th>属性</th><th>王者</th><th>元梦</th><th>关键差异</th></tr>
+      <tr><td>物理暴击</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">虽都有，但效果有差异（详见第①表）</td></tr>
+      <tr><td>法术暴击</td><td><span class="tag no">否</span></td><td><span class="tag yes">是</span></td><td class="note">王者法师无暴击系统，元梦给法师也加了暴击</td></tr>
+      <tr><td>技能是否可暴击</td><td><span class="tag no">否</span></td><td><span class="tag yes">是</span></td><td class="note">王者特定职业除外（阿珂背身/马可1技能）</td></tr>
+    </table>
+    <p class="callout">📐 <b>原表事实</b>：法术暴击 + 技能可暴击是<b>元梦独有</b>，王者没有（特定王者英雄如阿珂背身、马可 1 技能可暴击属于<b>个体特例</b>，不是普适机制）。</p>
+  </div>
+
+  <!-- 攻击范围 -->
+  <div class="card">
+    <h3><span class="tag wz">分类 2</span> 攻击范围相关（3 项）</h3>
+    <table>
+      <tr><th>属性</th><th>王者</th><th>元梦</th><th>关键差异</th></tr>
+      <tr><td>普攻射程</td><td><span class="tag yes">是</span></td><td><span class="tag no">否</span></td><td class="note">仅对远程英雄生效</td></tr>
+      <tr><td>普攻伤害</td><td><span class="tag yes">是</span></td><td><span class="tag no">否</span></td><td class="note">直接增加普攻伤害（吃防御和免伤），对马可 1 技能/后羿分裂箭生效</td></tr>
+      <tr><td>攻击范围设定</td><td><span class="tag yes">是</span></td><td><span class="tag no">否</span></td><td class="note">王者对职业有近战/远程区分，部分装备会有加成区别</td></tr>
+    </table>
+    <p class="callout">📐 <b>原表事实</b>：这 3 项<b>都是王者有、元梦无</b>。王者对职业有"近战 vs 远程"机制区分，部分装备给"近战独享"加成，元梦没有这套区分。</p>
+  </div>
+
+  <!-- 吸血 -->
+  <div class="card">
+    <h3><span class="tag wz">分类 3</span> 吸血相关（4 项）</h3>
+    <table>
+      <tr><th>属性</th><th>王者</th><th>元梦</th><th>关键差异</th></tr>
+      <tr><td>物理吸血</td><td colspan="2"><b>有差异</b></td><td class="note">王者只触发"物理普攻"吸血（不含技能），<b>当前赛季</b>才在吸血刀上加了"物理技能吸血"</td></tr>
+      <tr><td>物理技能吸血</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">只能触发物理攻击部分</td></tr>
+      <tr><td>法术吸血</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">王者法师普攻 = AD + 0.1×AP，所以法术吸血实际能触发</td></tr>
+      <tr><td>伤害类型</td><td colspan="2"><b>有差异</b></td><td class="note">王者伤害类型纯粹（一个伤害只是一种类型），元梦可同时是物理 + 真伤，<b>真伤无法触发吸血</b></td></tr>
+    </table>
+    <p class="callout">📐 <b>原表事实（不做意图推断）</b>：<br>
+    ① 王者吸血<b>仅普攻能触发</b>（不含技能），仅当前赛季吸血刀上多了"物理技能吸血"。元梦吸血在普攻和技能上都能触发。<br>
+    ② 王者一个伤害<b>只是一种类型</b>；元梦一个伤害可<b>同时是物理 + 真伤</b>，且真伤部分无法触发吸血。读元梦伤害公式时要看清"该伤害单元里包含几种类型"。</p>
+  </div>
+
+  <!-- 冷缩免伤蓝量 -->
+  <div class="card">
+    <h3><span class="tag wz">分类 4-6</span> 冷缩 / 免伤 / 蓝量（5 项）</h3>
+    <table>
+      <tr><th>分类</th><th>属性</th><th>王者</th><th>元梦</th><th>差异</th></tr>
+      <tr><td rowspan="2">冷缩</td><td>冷却缩减</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">通用属性</td></tr>
+      <tr><td>冷却恢复速度</td><td><span class="tag yes">是</span></td><td><span class="tag no">否</span></td><td class="note">王者独有的二级冷缩属性</td></tr>
+      <tr><td rowspan="3">免伤</td><td>免伤</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">通用免伤</td></tr>
+      <tr><td>物理免伤</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">王者鞋子上有</td></tr>
+      <tr><td>法术免伤</td><td><span class="tag no">否</span></td><td><span class="tag yes">是</span></td><td class="note">王者没投放过这个属性</td></tr>
+      <tr><td rowspan="2">蓝量</td><td>法力值（蓝量）</td><td><span class="tag yes">是</span></td><td><span class="tag no">否</span></td><td class="note">元梦没有蓝量系统</td></tr>
+      <tr><td>每秒回蓝</td><td><span class="tag yes">是</span></td><td><span class="tag no">否</span></td><td class="note">同上</td></tr>
+    </table>
+    <p class="callout">📐 <b>原表事实</b>：王者有蓝量系统（法力值 + 每秒回蓝），元梦完全没有。王者还有独有的"冷却恢复速度"二级冷缩属性。法术免伤是元梦独有，王者没投放过。</p>
+  </div>
+
+  <!-- 增伤系统 -->
+  <div class="card">
+    <h3><span class="tag wz">分类 7</span> 增伤系统（4 项 · 元梦独家细分）</h3>
+    <table>
+      <tr><th>属性</th><th>王者</th><th>元梦</th><th>差异</th></tr>
+      <tr><td>普攻增伤</td><td><span class="tag no">否</span></td><td><span class="tag yes">是</span></td><td class="note">元梦独有</td></tr>
+      <tr><td>技能增伤</td><td><span class="tag no">否</span></td><td><span class="tag yes">是</span></td><td class="note">元梦独有</td></tr>
+      <tr><td>单技能增伤</td><td><span class="tag no">否</span></td><td><span class="tag yes">是</span></td><td class="note">元梦独有（针对某一个技能的定向增伤）</td></tr>
+      <tr><td>通用增伤</td><td><span class="tag yes">是</span></td><td><span class="tag yes">是</span></td><td class="note">两边都有</td></tr>
+    </table>
+    <p class="callout">📐 <b>原表事实</b>：王者只有 1 种增伤（通用增伤），元梦有 4 种（通用 + 普攻 + 技能 + 单技能）。元梦把增伤维度<b>细分了 3 倍</b>。</p>
+  </div>
+</section>
+
+<!-- ============ B3 关键差异总结 ============ -->
+<section id="b3">
+  <h2>B3 · 两张表对照后的 5 个关键差异</h2>
+
+  <div class="card good">
+    <p>把第⑤表的<b>价格差异</b>和第⑥表的<b>机制差异</b>横向交叉，5 条最直观的体系性区别（<b>仅描述事实，不推断原因</b>）：</p>
+
+    <table>
+      <tr><th>#</th><th>差异点</th><th>王者形态</th><th>元梦形态</th></tr>
+      <tr><td>1</td><td>百分比属性</td><td>仅 2 项普适投放（物理暴击率/百分比移速），其他百分比属性多为"否"或单装备特调</td><td>普适投放 5 种百分比（物攻% / 法攻% / 增伤% / 免伤率 / 生命百分比）</td></tr>
+      <tr><td>2</td><td>蓝量系统</td><td>有（法力值 + 每秒回蓝）</td><td>无</td></tr>
+      <tr><td>3</td><td>伤害类型</td><td>纯粹（一个伤害单元只是一种类型）</td><td>可叠加（如同一伤害可同时是物理 + 真伤）</td></tr>
+      <tr><td>4</td><td>增伤维度</td><td>1 种（通用增伤）</td><td>4 种（通用 + 普攻 + 技能 + 单技能增伤）</td></tr>
+      <tr><td>5</td><td>属性价格</td><td>多数属性价值高于元梦（穿透 10 vs 7、冷缩 120 vs 72、移速 120 vs 48 等）</td><td>整体偏低</td></tr>
+    </table>
+
+    <p class="callout">📐 以上 5 条是<b>原表数据呈现的事实差异</b>，仅作横向对照，不引申解读。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 B3·1</span>
+    <h3>事实辨认题 · 元梦"55 版 → 新版"价格变化的方向</h3>
+    <div class="q-body">
+      <p>从第⑤表的 26 个属性的"55 → 新"价格变化看，下面哪个说法<b>最贴合原表事实</b>？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 所有属性都被下调了</div>
+        <div class="opt" data-c="1">B. <b>多数属性下调</b>（21 项）<b>，少数上调</b>（百分比移速 / 最大生命百分比 / 当前生命百分比 共 3 项），生命基准不变</div>
+        <div class="opt" data-c="0">C. 所有百分比都下调，所有固定属性都上调</div>
+        <div class="opt" data-c="0">D. 所有属性都向王者价格完全对齐</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      <b>下调（21 项）</b>：物攻 / 法攻 / 物攻% / 法攻% / 物理暴击率 / 法术暴击率 / 物理暴击伤害 / 法术暴击伤害 / 攻速 / 法穿% / 物穿% / 法穿 / 物穿 / 冷缩 / 增伤% / 物防 / 法防 / 免伤率 / 物理吸血 / 法术吸血 / 基础暴击伤害<br>
+      <b>上调（3 项）</b>：百分比移速 48→60、最大生命百分比 45→50、当前生命百分比 22.5→25<br>
+      <b>不变（1 项）</b>：最大生命值 = 2（基准锚点）
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 B3·2</span>
+    <h3>事实辨认题 · 王者百分比投放</h3>
+    <div class="q-body">
+      <p>关于<b>王者的百分比属性投放</b>，下面哪个说法<b>最贴合第⑤表的原表事实</b>？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 王者完全不投放任何百分比属性</div>
+        <div class="opt" data-c="1">B. 王者把<b>物理暴击率（75）和百分比移速（120）作为普适属性</b>投放，其他百分比属性多数标"否"，少数仅在单件特定装备上特调投放</div>
+        <div class="opt" data-c="0">C. 王者所有百分比属性都和元梦相同</div>
+        <div class="opt" data-c="0">D. 王者的百分比属性比元梦多</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      第⑤表底部备注原文：<b>"王者中的百分比属性都只投放给了一件装备，因不具有普适性，严重怀疑是根据王者情况特调的"</b>。<br>
+      具体来看：法术攻击百分比投放在【博学者之怒】、最大生命百分比投放在【霸者重装】被动 4%、百分比穿透投放在【霸者重装】30/45%——都是<b>单装备特调</b>。物理暴击率（75）和百分比移速（120）才是真正普适的百分比属性。
+    </div>
+  </div>
+</section>
+
+<!-- ============ C 总结 ============ -->
+<section id="c1">
+  <h2>C · 30 秒陈述</h2>
+
+  <div class="card good">
+    <h3>第⑤+⑥张表的整体逻辑</h3>
+    <pre style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:var(--text);line-height:1.7;background:#0c0e13;padding:14px;border-radius:6px;overflow-x:auto">
+[第⑤表 · 属性汇总修正对比]
+   = 26 种属性 × 3 套价格（元梦旧/新/王者，生命=2 基准）
+   ★ 第②表的攻击单价 13.75/25/15 来源（÷2 即得）
+   ★ 元梦"55→新"价格变化：21 项下调 / 3 项上调（百分比移速、生命百分比、当前生命百分比）/ 1 项不变（生命）
+   ★ 王者百分比属性："是"的只有 2 项（物理暴击率 75 / 百分比移速 120）
+   ★ 卡牌金币常数：蓝900 / 紫1350 / 橙1800
+
+[第⑥表 · 属性差异]
+   = 36 项 × 王者有无 × 元梦有无 + 备注
+   ★ 元梦独家：法术暴击、技能可暴击、法术免伤、3 种增伤（普攻/技能/单技能）
+   ★ 王者独家：蓝量系统、攻击范围设定、普攻射程、冷却恢复速度
+   ★ 有差异：物理吸血（王者仅普攻触发）、伤害类型（王者纯粹 / 元梦可叠加）
+
+[两表合起来给出的事实层面对比]
+   1. 百分比投放：王者 2 项普适 / 元梦 5 项普适
+   2. 蓝量系统：王者有 / 元梦无
+   3. 伤害类型：王者纯粹 / 元梦可叠加
+   4. 增伤维度：王者 1 种 / 元梦 4 种
+   5. 多数属性价格：王者高于元梦</pre>
+  </div>
+
+  <div class="card good">
+    <h3>30 秒电梯陈述</h3>
+    <p style="font-size:14px;background:#0c0e13;padding:14px;border-radius:6px;border-left:3px solid var(--good)">
+      "第⑤表是<b>属性价值表</b>——给出 26 种属性在元梦旧/元梦新/王者三套价格体系下的金币定价（以生命=2 为基准）。<b>这张表是第②表攻击单价 13.75/25/15 的真正源头</b>（27.5/2、50/2、30/2）。从"55 版 → 新版"的变化看：<b>21 项下调、3 项上调（百分比移速、生命百分比、当前生命百分比）、1 项不变（生命基准 2）</b>。第⑤表底部备注直接写明"王者中的百分比属性都只投放给了一件装备，因不具有普适性，严重怀疑是根据王者情况特调的"。第⑥表是<b>属性机制对照表</b>——36 项属性 × 王者有/元梦有/有差异/无的状态分类。元梦独家：法术暴击、技能可暴击、法术免伤、3 种细分增伤；王者独家：蓝量系统、攻击范围设定、冷却恢复速度。两张表合起来给出王者 vs 元梦在<b>属性体系上</b>的完整横向对照。"
+    </p>
+  </div>
+
+  <a href="第3张表-属性比例.html" class="backlink">← 回到第③张表</a>
+</section>
+
+<div class="score">已完成 <b id="score">0</b> 题</div>
+
+<script>
+let correctCount = 0;
+function updateScore(){ document.getElementById('score').textContent = correctCount; }
+
+document.querySelectorAll('.exercise .opts .opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const ex = opt.closest('.exercise');
+    if (ex.classList.contains('done')) return;
+    const correct = opt.dataset.c === '1';
+    if (correct){
+      opt.classList.add('correct');
+      ex.querySelectorAll('.opt').forEach(o => o.style.pointerEvents='none');
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    } else {
+      opt.classList.add('wrong');
+      setTimeout(()=>opt.classList.remove('wrong'), 700);
+    }
+  });
+});
+
+function checkCalc(inputId, target, tol, fbId){
+  const input = document.getElementById(inputId);
+  const fb = document.getElementById(fbId);
+  const val = parseFloat(input.value);
+  const ex = input.closest('.exercise');
+  if (isNaN(val)){ fb.className='feedback bad show'; fb.textContent='请输入数字'; return; }
+  if (Math.abs(val - target) <= tol){
+    fb.className='feedback ok show';
+    fb.textContent = `✅ 正确！标准答案 ≈ ${target.toFixed(2)}`;
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = `❌ 再算一次（差 ${Math.abs(val-target).toFixed(2)}，标准≈${target.toFixed(2)}）`;
+  }
+}
+</script>
+</body>
+</html>

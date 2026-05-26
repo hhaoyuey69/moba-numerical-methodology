@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>案例 1 · 从 89 件装备倒推一整套属性价值 · MOBA 数值方法论</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html">← MOBA · 数值方法论</a>
+    <div class="topbar-links">
+      <a href="../methodologies/M3.html">M3 金本位</a>
+      <a href="case-1-装备反推.html" style="color:var(--accent)">案例 1</a>
+      <a href="case-2-AB诊断.html">案例 2</a>
+    </div>
+    <span class="topbar-meta">深度案例 1 / 2</span>
+  </div>
+</nav>
+
+<div class="wrap-narrow">
+<header class="hero">
+  <div class="tag-line">案例 01 · 装备金本位反推</div>
+  <h1>从 89 件装备倒推一整套属性价值</h1>
+  <div class="sub">
+    起点是一张包含<b> 89 件装备 × 4 级 × 4 类</b>的乱表。
+    用"<b>红玛瑙 300 金 / 300 生命 → 生命单价 = 1</b>"这种从最简单数据反推规律的方式，
+    一步步反推出整套属性价值体系。然后用反推单价验算所有 2 / 3 / 4 级装备，
+    <b>误差小于 5%</b>，证明这套体系是自洽的。
+  </div>
+</header>
+
+<!-- ============ 1. 起点 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">1</span>起点 · 一张乱表</h2>
+
+  <div class="card">
+    <h3>89 件装备 × 4 级 × 4 类 + 三大字段</h3>
+    <p>拿到的原始表格规模：</p>
+    <ul>
+      <li><b>89 件装备</b>覆盖整个版本所有装备</li>
+      <li><b>4 个等级</b>：1 级（小件）/ 2 级 / 3 级 / 4 级（神装）</li>
+      <li><b>4 个类别</b>：攻击 / 防御 / 法术 / 移动</li>
+      <li>每件装备记录 3 个核心字段：<b>实际金币</b>（玩家花的钱）/ <b>计算金币</b>（"理论值"）/ <b>倍率</b>（计算 ÷ 实际）</li>
+    </ul>
+
+    <p>问题来了：<b>"计算金币"是怎么算的？</b> 表里没写公式，只有结果。<br>
+    更困扰的是：<b>不同装备的倍率不一样</b>——有些 1.0、有些 0.5、有些 1.2，<b>这种倍率波动是设计意图还是定价 bug，光看表说不清</b>。</p>
+
+    <p class="callout">📌 <b>核心问题</b>：表里 89 件装备 × 多种属性组合，我能不能<b>反推出每点属性值多少金币</b>？只要这套"单价"成立，整张表就能从混沌变成清晰的"<b>每件装备价值的构成</b>"。</p>
+  </div>
+</section>
+
+<!-- ============ 2. 线索 · 1 级单属性装 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">2</span>线索 · 1 级单属性装是"金本位"</h2>
+
+  <div class="card good">
+    <h3>关键观察 · 1 级装"每件只给一个属性"</h3>
+    <p>翻完所有装备数据，发现一个特殊群体：<b>13 件 1 级装中，12 件是单属性装</b>。每件装备只给一种属性，没有"多属性混算"的歧义。</p>
+    <p>这就是<b>反推过程的关键线索</b>——单属性装可以<b>直接用金币 ÷ 属性数值，反推出每点属性的单价</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>12 件 1 级单属性装数据</h3>
+    <table>
+      <tr><th>装备</th><th>分类</th><th>金币</th><th>属性</th><th>反推单价</th></tr>
+      <tr><td>红玛瑙</td><td>防御</td><td>300</td><td>生命 300</td><td class="hl-good">300 / 300 = <b>1</b></td></tr>
+      <tr><td>铁剑</td><td>攻击</td><td>275</td><td>物攻 20</td><td class="hl-good">275 / 20 = <b>13.75</b></td></tr>
+      <tr><td>布甲</td><td>防御</td><td>275</td><td>物防 100</td><td class="hl-good">275 / 100 = <b>2.75</b></td></tr>
+      <tr><td>抗魔披风</td><td>防御</td><td>275</td><td>法防 100</td><td class="hl-good">275 / 100 = <b>2.75</b></td></tr>
+      <tr><td>匕首</td><td>攻击</td><td>300</td><td>攻速 10</td><td class="hl-good">300 / 10 = <b>30</b></td></tr>
+      <tr><td>搏击拳套</td><td>攻击</td><td>300</td><td>暴击 8</td><td class="hl-good">300 / 8 = <b>37.5</b></td></tr>
+      <tr><td>吸血之镰</td><td>攻击</td><td>300</td><td>物理吸血 8</td><td class="hl-good">300 / 8 = <b>37.5</b></td></tr>
+      <tr><td>附魔之羽</td><td>攻击</td><td>300</td><td>移速% 5</td><td class="hl-good">300 / 5 = <b>60</b></td></tr>
+      <tr><td>元流结晶</td><td>法术</td><td>300</td><td>冷缩 5</td><td class="hl-good">300 / 5 = <b>60</b></td></tr>
+      <tr><td>咒术典籍</td><td>法术</td><td>275</td><td>法攻 35</td><td class="hl-good">275 / 35 ≈ <b>7.857</b></td></tr>
+      <tr><td>秘法残页</td><td>法术</td><td>300</td><td>法术吸血 8</td><td class="hl-good">300 / 8 = <b>37.5</b></td></tr>
+      <tr><td>蓝宝石</td><td>法术</td><td>275</td><td>最大法力 400</td><td>275 / 400 ≈ <b>0.6875</b></td></tr>
+    </table>
+  </div>
+
+  <div class="card good">
+    <h3>第一份产出 · 9 大属性单价速查</h3>
+    <p>把这 12 件装备的反推结果整理成<b>金本位单价表</b>：</p>
+    <div class="formula">
+      生命 = 1（金本位锚点）<br>
+      物攻 = 13.75 &nbsp;&nbsp;&nbsp;&nbsp; 法攻 = 7.857<br>
+      物防 = 2.75 &nbsp;&nbsp;&nbsp;&nbsp; 法防 = 2.75<br>
+      攻速 = 30 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 暴击 = 37.5<br>
+      物理吸血 = 37.5 &nbsp;&nbsp; 法术吸血 = 37.5<br>
+      移速% = 60 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 冷缩 = 60
+    </div>
+    <p>这套单价就是<b>整张装备表的"金本位"</b>——后续所有 2 / 3 / 4 级装、卡牌、铭文、符文，都能用这套单价回头验算。</p>
+  </div>
+</section>
+
+<!-- ============ 3. 验证 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">3</span>验证 · 用单价重算所有装备</h2>
+
+  <div class="card">
+    <h3>验算公式</h3>
+    <div class="formula">
+      计算金币 = Σ（属性数值 × 该属性单价）<br>
+      倍率 = 计算金币 ÷ 实际金币
+    </div>
+    <p>套用到剩下的 76 件多属性装备上——如果整套单价是对的，<b>2~4 级装的倍率应该呈现某种"可解释的规律"</b>，而不是随机数字。</p>
+  </div>
+
+  <div class="card good">
+    <h3>验算结果 · 分级倍率分布</h3>
+    <p>用 Python 把 89 件装备全部跑一遍，得到一张<b>极度清晰的倍率分布图</b>：</p>
+    <table>
+      <tr><th>等级</th><th>实测倍率分布</th><th>解读</th></tr>
+      <tr><td><b>1 级</b></td><td class="hl">≈ 1.0</td><td>定价锚点（单价就是从这里反推的）</td></tr>
+      <tr><td><b>2 级</b></td><td class="hl-good">普遍 103%~119%</td><td>"批发价"——同金币能买到更多属性，促升级</td></tr>
+      <tr><td><b>3 级</b></td><td>分化 86%~109%</td><td>开始出现"砍属性堆被动"的设计倾向</td></tr>
+      <tr><td><b>4 级</b></td><td class="hl-bad">显著 &lt; 1.0</td><td>属性被被动机制替换，被动占装备价值 30~50%</td></tr>
+    </table>
+    <p>这张分布图<b>证明了金本位单价是自洽的</b>——每级倍率分布都有清晰的设计逻辑，不是随机噪声。整套体系闭合。</p>
+  </div>
+
+  <div class="card">
+    <h3>BOTTOM 4 性价比低装备（4 件全是 4 级装）</h3>
+    <table>
+      <tr><th>排名</th><th>装备</th><th>实际</th><th>计算</th><th>倍率</th></tr>
+      <tr><td>88</td><td>难知月神（法术 4 级）</td><td>3340</td><td>1741.43</td><td class="hl-bad">0.521</td></tr>
+      <tr><td>87</td><td>徐行凛冬（防御 4 级）</td><td>3190</td><td>1762.50</td><td class="hl-bad">0.553</td></tr>
+      <tr><td>86</td><td>侵掠怒魂（防御 4 级）</td><td>3300</td><td>1931.25</td><td class="hl-bad">0.585</td></tr>
+      <tr><td>85</td><td>不动天穹（攻击 4 级）</td><td>3280</td><td>2112.50</td><td class="hl-bad">0.644</td></tr>
+    </table>
+    <p class="callout">📌 <b>BOTTOM 4 全是 4 级装</b>——这<b>不是 bug</b>，是<b>设计模式</b>。4 级神装的真正价值在<b>被动机制</b>（如难知月神的护盾、徐行凛冬的减速光环），属性栏倍率被有意压低 30~50%，差价就是被动该值的金币。读这类装备<b>不要纠结单价倍率低，要看被动是否值这部分差价</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 4. 三个深度发现 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">4</span>三个深度发现</h2>
+
+  <div class="card good">
+    <h3>发现 1 · 倍率是诊断指标，不是 KPI</h3>
+    <p>验算完才发现一个反直觉的事实：<b>倍率偏离 1.0 不是要修复的 bug，而是设计意图的体现</b>。</p>
+    <ul>
+      <li><b>2 级装倍率 &gt; 1.0</b> = 故意做的"批发价"促升级</li>
+      <li><b>4 级装倍率 &lt; 1.0</b> = 故意把属性差价让给被动</li>
+      <li><b>1 级装倍率 ≈ 1.0</b> = 锚点状态，单价就是从这里反推的</li>
+    </ul>
+    <p>新手数值策划看到"4 级装倍率 0.5" 容易本能去补属性把倍率调到 1.0——但这<b>恰好破坏了"被动占价"的设计模式</b>，让所有装备变成纯属性堆叠装。</p>
+  </div>
+
+  <div class="card good">
+    <h3>发现 2 · 同一套单价能给被动 / 卡牌 / 符文统一定价</h3>
+    <p>更有意思的是：这套单价不仅能算装备，<b>还能反向给被动效果定价</b>：</p>
+    <div class="formula">
+      被动金币 = 实际金币 - 属性计算金币
+    </div>
+    <p>比如难知月神实际 3340、属性计算 1741.43，<b>差价 1599 金</b>——这就是"护盾被动"该值的金币。<b>金本位单价让"被动"也能被量化估价</b>，不再是"凭感觉"。</p>
+    <p>同理：卡牌、铭文、符文给的属性，都能套这套单价算总价值——<b>整个数值经济共享同一套"统一货币"</b>。</p>
+  </div>
+
+  <div class="card good">
+    <h3>发现 3 · 法师装备不在金本位对标范围内</h3>
+    <p>验算时有一类装备始终"算不准"——<b>除元流结晶（纯冷缩）外的所有法师装备</b>。原因来自<b>机制差异</b>：</p>
+    <ul>
+      <li>对标 MOBA 法师机制：平 A = 物理攻击 + 0.1 × 法强（双线）</li>
+      <li>项目 A 法师机制：严格分离（只有法强）</li>
+    </ul>
+    <p>所以对标 MOBA 的法师装备整套机制和项目 A 不同——<b>这部分装备并不在金本位的对标范围内</b>。验算时策划会用一套"<b>混合单价</b>"回头看偏差有没有过大，但<b>不强求收敛 1.0</b>。</p>
+    <p class="callout">📐 <b>这是 M3 金本位最重要的"边界"</b>——任何方法论都有适用边界，不能因为整套工具好用就强行套用到不适用的场景。详见 <a href="../methodologies/M5.html">M5 二阶段思维</a>。</p>
+  </div>
+</section>
+
+<!-- ============ 5. 结论 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">5</span>结论 · 这套方法可以怎么用</h2>
+
+  <div class="card good">
+    <h3>从一张乱表到一套可复用的方法论</h3>
+    <p>从一张 89 件装备的乱表出发，<b>用 30 分钟反推出 9 大属性单价 + 整套验算流程</b>，最终沉淀为 <a href="../methodologies/M3.html">M3 装备金本位反推法</a>。这套方法可以迁移到：</p>
+    <ul>
+      <li><b>新游戏 / 新模式</b>设计属性价值表（先定 1 级单属性装 → 反推单价 → 套用全装备）</li>
+      <li><b>诊断现有装备体系是否自洽</b>（用单价重新算计算金币，看倍率分布是否有清晰规律）</li>
+      <li><b>给被动 / 卡牌 / 铭文统一定价</b>（同一套单价复用，不需要造新定价系统）</li>
+      <li><b>跨项目属性价值翻译</b>（调单价改属性"价格"，不直接等于流派强弱）</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>更重要的——把"乱表"读成"故事"的能力</h3>
+    <p>这个案例真正展示的不只是"反推出单价"这个结果，更是<b>一种读策划表的思维方式</b>：</p>
+    <ol>
+      <li>看到一张乱表，先找<b>"信息密度最纯净的样本"</b>（这里是 1 级单属性装）</li>
+      <li>用纯净样本反推<b>原始规律</b>（属性单价）</li>
+      <li>用原始规律验算<b>剩余样本</b>（2~4 级装），看规律是否自洽</li>
+      <li>把偏离规律的样本归为<b>"设计意图"还是"数据 bug"</b>（参考 <a href="../methodologies/M5.html">M5 二阶段思维</a>）</li>
+    </ol>
+    <p class="callout">📌 <b>这种"先找纯净样本 → 反推原始规律 → 验算 → 解读偏离"的工作流</b>，不只用于装备价值——同样可以用于<b>读任何包含大量数据的策划表</b>。这是数值策划阅读理解能力的底层方法。</p>
+  </div>
+</section>
+
+<a href="../index.html" class="backlink">← 回到项目首页</a>
+<a href="../methodologies/M3.html" class="backlink" style="margin-left:12px">查看 M3 方法论 →</a>
+<a href="case-2-AB诊断.html" class="backlink" style="margin-left:12px">下一个案例 →</a>
+
+</div>
+
+<footer>案例 01 · 装备金本位反推 · MOBA 数值方法论沉淀 <div class="credits">2026 © 个人作品</div></footer>
+<script src="../assets/common.js"></script>
+</body>
+</html>

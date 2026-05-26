@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>李小龙 · MOBA 数值方法论沉淀（PDF 简历附件）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* ============ 打印优化 ============ */
+@page {
+  size: A4;
+  margin: 12mm 14mm;
+}
+@media print {
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  .page-break { page-break-after: always; }
+  a { color: #b58a2e !important; text-decoration: none !important; }
+}
+
+/* ============ 屏幕预览样式 ============ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #1f2937;
+  background: #e5e7eb;
+  padding: 20px 0;
+}
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  margin: 0 auto 24px;
+  padding: 12mm 14mm;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.18);
+  position: relative;
+}
+@media print {
+  body { background: white; padding: 0; }
+  .sheet { box-shadow: none; margin: 0; padding: 0; width: auto; min-height: auto; }
+}
+
+/* ============ 顶部 hero ============ */
+.hero {
+  border-bottom: 2px solid #b58a2e;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+.hero h1 {
+  font-size: 20pt;
+  font-weight: 700;
+  color: #1f2937;
+  letter-spacing: 0.5px;
+}
+.hero .tagline {
+  font-size: 10pt;
+  color: #6b7280;
+  margin-top: 4px;
+}
+.hero .meta {
+  font-size: 9pt;
+  color: #9ca3af;
+  margin-top: 6px;
+}
+
+/* ============ 章节 ============ */
+.section { margin-bottom: 11px; }
+.section-h {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  border-left: 3px solid #b58a2e;
+  padding-left: 8px;
+  margin-bottom: 6px;
+}
+.section-h h2 {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #1f2937;
+}
+.section-h .num {
+  font-size: 9pt;
+  color: #b58a2e;
+  font-weight: 600;
+}
+
+/* ============ KPI ============ */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.kpi {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 6px 4px;
+  text-align: center;
+}
+.kpi .v {
+  font-size: 14pt;
+  font-weight: 700;
+  color: #b58a2e;
+  line-height: 1.0;
+}
+.kpi .l {
+  font-size: 8.5pt;
+  color: #6b7280;
+  margin-top: 3px;
+  line-height: 1.2;
+}
+
+/* ============ 5 方法论卡片 ============ */
+.m-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.m-card {
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #b58a2e;
+  border-radius: 3px;
+  padding: 6px 7px;
+}
+.m-card .tag {
+  font-size: 8pt;
+  color: #b58a2e;
+  font-weight: 700;
+}
+.m-card .name {
+  font-size: 9.5pt;
+  font-weight: 600;
+  margin: 2px 0 3px;
+  line-height: 1.2;
+}
+.m-card .desc {
+  font-size: 8.5pt;
+  color: #4b5563;
+  line-height: 1.4;
+}
+
+/* ============ 案例 ============ */
+.case-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.case-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  padding: 8px 9px;
+  background: #fdfcf8;
+}
+.case-card .tag {
+  font-size: 8pt;
+  color: #b58a2e;
+  font-weight: 700;
+}
+.case-card .name {
+  font-size: 10.5pt;
+  font-weight: 700;
+  margin: 2px 0 4px;
+}
+.case-card .flow {
+  font-size: 8.5pt;
+  color: #4b5563;
+  line-height: 1.5;
+}
+.case-card .flow b { color: #1f2937; }
+.case-card .arrow { color: #b58a2e; margin: 0 2px; }
+
+/* ============ 自评 / 链接 ============ */
+.eval {
+  font-size: 9.5pt;
+  color: #1f2937;
+  line-height: 1.65;
+}
+.eval ul { padding-left: 16px; margin-top: 3px; }
+.eval li { margin-bottom: 2px; }
+.eval b { color: #1f2937; }
+
+.links {
+  background: #f9f7ee;
+  border-left: 3px solid #b58a2e;
+  padding: 7px 10px;
+  margin-top: 6px;
+}
+.links .title {
+  font-size: 9pt;
+  font-weight: 700;
+  color: #b58a2e;
+  margin-bottom: 3px;
+}
+.links .row {
+  font-size: 9pt;
+  color: #4b5563;
+  margin-bottom: 2px;
+}
+.links a { color: #1f2937; text-decoration: none; border-bottom: 1px dotted #b58a2e; }
+
+/* ============ footer ============ */
+.foot {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 8.5pt;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* ============ 屏幕预览 toolbar（打印时隐藏） ============ */
+.toolbar {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: #1f2937;
+  color: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  z-index: 100;
+}
+.toolbar .btn {
+  display: inline-block;
+  background: #b58a2e;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  margin-left: 8px;
+  cursor: pointer;
+  border: none;
+  font-size: 12px;
+}
+.toolbar .btn:hover { background: #d4a548; }
+.toolbar small { color: #9ca3af; }
+</style>
+</head>
+<body>
+
+<!-- 屏幕预览工具栏 · 打印时隐藏 -->
+<div class="toolbar no-print">
+  <small>📄 打印 / Ctrl+P 即可导出 PDF</small>
+  <button class="btn" onclick="window.print()">打印 / 导出 PDF</button>
+</div>
+
+<div class="sheet">
+
+  <!-- ============ 顶部 hero ============ -->
+  <header class="hero">
+    <h1>MOBA 数值差异分析与方法论沉淀</h1>
+    <div class="tagline">个人学习项目 · 系统精读 12 张行业级数值差异表 · 沉淀 5 套可迁移方法论</div>
+    <div class="meta">李小龙（Felix）· 数值策划 · 2026 年</div>
+  </header>
+
+  <!-- ============ 一、数据看板 ============ -->
+  <section class="section">
+    <div class="section-h">
+      <span class="num">一</span>
+      <h2>数据看板</h2>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="v">12</div><div class="l">张数值表精读</div></div>
+      <div class="kpi"><div class="v">5</div><div class="l">套方法论沉淀</div></div>
+      <div class="kpi"><div class="v">89</div><div class="l">件装备反推单价</div></div>
+      <div class="kpi"><div class="v">14</div><div class="l">英雄膨胀诊断</div></div>
+      <div class="kpi"><div class="v">60+</div><div class="l">公式验算（Python）</div></div>
+      <div class="kpi"><div class="v">2</div><div class="l">深度案例研究</div></div>
+    </div>
+  </section>
+
+  <!-- ============ 二、5 套方法论 ============ -->
+  <section class="section">
+    <div class="section-h">
+      <span class="num">二</span>
+      <h2>5 套可迁移方法论</h2>
+    </div>
+    <div class="m-grid">
+      <div class="m-card">
+        <div class="tag">M1</div>
+        <div class="name">A/B 值伤害结构分析法</div>
+        <div class="desc">把任何技能伤害拆为 A × 攻击力 + B；用 A 值占比演化曲线诊断"装备依赖度 / 前后期节奏"</div>
+      </div>
+      <div class="m-card">
+        <div class="tag">M2</div>
+        <div class="name">5 步锚点法 · 跨版本属性翻译</div>
+        <div class="desc">从 1 个锚点英雄出发，通过比值映射 + 0.75 次方 + 0.85 防御系数，30 分钟批量生成全英雄身板</div>
+      </div>
+      <div class="m-card">
+        <div class="tag">M3</div>
+        <div class="name">装备金本位反推法</div>
+        <div class="desc">从 12 件 1 级单属性装反推 9 大属性单价；让被动 / 卡牌 / 铭文都能用同一套货币定价</div>
+      </div>
+      <div class="m-card">
+        <div class="tag">M4</div>
+        <div class="name">属性膨胀诊断 · 4 档对比法</div>
+        <div class="desc">用 1/4/15/满装 4 档快照诊断"成长节奏"差异；联动膨胀幅度 / 对局时长 / 攻血比三个变量</div>
+      </div>
+      <div class="m-card">
+        <div class="tag">M5</div>
+        <div class="name">诊断 ≠ 治疗 · 二阶段思维</div>
+        <div class="desc">读策划表前先问"这是现状还是方案"——把工作中反复修订的经验沉淀为一条总结性的策划思想</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 三、2 个深度案例 ============ -->
+  <section class="section">
+    <div class="section-h">
+      <span class="num">三</span>
+      <h2>2 个深度案例 · 把方法论用到底</h2>
+    </div>
+    <div class="case-grid">
+      <div class="case-card">
+        <div class="tag">CASE 01 · 装备金本位反推</div>
+        <div class="name">从 89 件装备倒推一整套属性价值</div>
+        <div class="flow">
+          起点 89 件装备的乱表
+          <span class="arrow">→</span> 找<b>纯净样本</b>（12 件 1 级单属性装）
+          <span class="arrow">→</span> 反推<b>9 大属性单价</b>（生命=1 / 物攻=13.75 / 物防=2.75 / 冷缩=60 ...）
+          <span class="arrow">→</span> 用单价验算 89 件装备 → <b>分级倍率分布清晰可解释</b>（1 级≈1.0 / 2 级 1.0~1.2 / 4 级 &lt; 1.0）
+          <span class="arrow">→</span> 沉淀为 M3 方法论
+        </div>
+      </div>
+      <div class="case-card">
+        <div class="tag">CASE 02 · A 值占比演化诊断</div>
+        <div class="name">A 值占比演化曲线诊断与调整方案</div>
+        <div class="flow">
+          起点 9 英雄 × 三档 AB 值原始数据
+          <span class="arrow">→</span> 翻译为<b>A 值占比演化曲线</b>
+          <span class="arrow">→</span> 识别<b>"扁平 vs 陡升"</b>两种形态
+          <span class="arrow">→</span> 归因到<b>机制差异</b>（A × 最终攻击 vs A × 额外攻击）
+          <span class="arrow">→</span> 落到 <b>A × 0.7 + B 值修正</b>调整方案 → 沉淀为 M1 方法论
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 四、自评 ============ -->
+  <section class="section">
+    <div class="section-h">
+      <span class="num">四</span>
+      <h2>项目自评 · 我能力的 4 个证据</h2>
+    </div>
+    <div class="eval">
+      <ul>
+        <li><b>数值阅读力</b>：把"看似杂乱的数据"用简单工具翻译成"可比较的形态"——89 件装备的乱表 30 分钟反推 9 大单价 / 14 英雄 4 档膨胀诊断出形态差异。</li>
+        <li><b>方法论抽象力</b>：从具体表格沉淀出 5 套可<b>跨项目迁移</b>的工具，每套都有公式 + 适用边界 + 反例（如 M3 法师装备不在金本位对标范围）。</li>
+        <li><b>策划思想沉淀</b>：M5 把读表过程中反复修订的经验总结为"先识别表的语境（现状对比 / 目标方案），再决定数据怎么用"的策划工作准则。</li>
+        <li><b>工作流意识</b>：每套方法都做"产线级"考量——M2 让"算 1 个英雄 → 自动落地 N 个"、M3 让"装备 / 卡牌 / 铭文共享单价"。<b>不只是会算，而是会建工具</b>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 链接 ============ -->
+  <div class="links">
+    <div class="title">📂 完整作品集（点击访问）</div>
+    <div class="row">· 项目主页：<a href="../index.html">个人项目-数值差异方法论 · 首页</a></div>
+    <div class="row">· 5 套方法论：<a href="../methodologies/M1.html">M1</a> · <a href="../methodologies/M2.html">M2</a> · <a href="../methodologies/M3.html">M3</a> · <a href="../methodologies/M4.html">M4</a> · <a href="../methodologies/M5.html">M5</a></div>
+    <div class="row">· 2 个深度案例：<a href="../cases/case-1-装备反推.html">案例 1 · 装备反推</a> · <a href="../cases/case-2-AB诊断.html">案例 2 · AB 诊断</a></div>
+    <div class="row">· 12 张表底稿：<a href="../tables-source/index.html">原始精读总目录</a></div>
+  </div>
+
+  <div class="foot">
+    MOBA 数值差异分析与方法论沉淀 · 个人学习项目 · 2026 © Felix
+  </div>
+
+</div>
+
+</body>
+</html>

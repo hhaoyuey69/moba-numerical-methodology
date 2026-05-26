@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>第③张表 · 属性比例 · 深度精读</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1f2330; --line:#2a2f3d;
+  --text:#e8eaf2; --muted:#8b91a3; --accent:#ffb648; --hot:#ff5b6e;
+  --good:#4cd07d; --link:#7bb8ff; --shadow:0 6px 20px rgba(0,0,0,.35);
+  --wz:#3aa0ff; --ym:#ff7a8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 18px 80px}
+
+header{padding:18px 0 14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+h1{margin:0;font-size:23px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 22px;padding:10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.toc a{padding:5px 11px;font-size:12px;color:var(--muted);background:#0c0e13;
+  border-radius:14px;text-decoration:none;border:1px solid var(--line);transition:.12s}
+.toc a:hover{color:var(--accent);border-color:var(--accent)}
+
+h2{font-size:21px;color:var(--accent);margin:30px 0 8px;padding-top:8px;
+  border-bottom:1px dashed var(--line);padding-bottom:6px}
+h3{font-size:16px;margin:14px 0 6px}
+h4{font-size:14px;color:var(--accent);margin:12px 0 4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.card.hot{border-left:3px solid var(--hot)}
+.card.good{border-left:3px solid var(--good)}
+.card.note{border-left:3px solid var(--accent)}
+.card.danger{border-left:3px solid var(--hot);background:rgba(255,91,110,.06)}
+
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;
+  background:#2a2f3d;color:var(--muted);margin:0 4px 0 0}
+.tag.wz{background:rgba(58,160,255,.15);color:var(--wz)}
+.tag.ym{background:rgba(255,122,138,.15);color:var(--ym)}
+.tag.new{background:rgba(76,208,125,.15);color:var(--good)}
+
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:var(--panel2);color:var(--accent);font-weight:600}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+td.hl{background:rgba(255,182,72,.1);color:var(--accent);font-weight:600}
+td.hl-hot{background:rgba(255,91,110,.12);color:var(--hot);font-weight:600}
+td.hl-good{background:rgba(76,208,125,.12);color:var(--good);font-weight:600}
+
+.formula{background:#0c0e13;border:1px dashed var(--line);padding:12px 16px;
+  border-radius:6px;font-family:"JetBrains Mono",Consolas,monospace;
+  color:var(--accent);margin:10px 0;font-size:13.5px;line-height:1.9;overflow-x:auto}
+.formula b{color:var(--good)}
+.formula .wzcol{color:var(--wz)}
+.formula .ymcol{color:var(--ym)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.callout{background:rgba(255,182,72,.08);border:1px solid rgba(255,182,72,.3);
+  border-radius:8px;padding:10px 14px;font-size:13px;color:var(--accent);margin:10px 0}
+
+.step{margin:16px 0 10px;padding:12px 16px;background:#0c0e13;border-left:3px solid var(--accent);
+  border-radius:4px}
+.step b.num{color:var(--accent);font-size:15px;margin-right:8px}
+
+.exercise{background:var(--panel2);border:2px dashed var(--accent);border-radius:10px;
+  padding:16px 18px;margin:18px 0}
+.tag-ex{display:inline-block;background:var(--accent);color:#1a1a1a;
+  padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-bottom:8px}
+.exercise h3{margin:0 0 8px;font-size:15px;color:var(--accent)}
+.exercise .q-body{margin:8px 0}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.opt{padding:9px 12px;border:1px solid var(--line);border-radius:6px;cursor:pointer;
+  font-size:14px;transition:.12s;background:#0c0e13}
+.opt:hover{border-color:var(--accent)}
+.opt.correct{background:rgba(76,208,125,.15);border-color:var(--good);color:var(--good)}
+.opt.wrong{background:rgba(255,91,110,.15);border-color:var(--hot);color:var(--hot)}
+
+.explain{margin-top:10px;padding:10px 12px;background:#0c0e13;border-left:3px solid var(--good);
+  border-radius:4px;font-size:13px;color:var(--text);display:none;line-height:1.7}
+.explain.show{display:block}
+.explain b{color:var(--accent)}
+
+.calc-input{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.calc-input label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.calc-input input{width:100%;padding:7px 10px;background:#0c0e13;color:var(--text);
+  border:1px solid var(--line);border-radius:6px;font-size:14px}
+.btn{display:inline-block;padding:8px 18px;background:var(--accent);color:#1a1a1a;
+  border:none;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;margin-top:6px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);margin-left:6px}
+.feedback{margin-top:8px;padding:8px 12px;border-radius:6px;font-size:13px;display:none}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(76,208,125,.12);color:var(--good);border-left:3px solid var(--good)}
+.feedback.bad{background:rgba(255,91,110,.12);color:var(--hot);border-left:3px solid var(--hot)}
+
+.score{position:fixed;right:18px;bottom:18px;background:var(--panel);
+  border:1px solid var(--line);border-radius:24px;padding:8px 16px;font-size:13px;
+  box-shadow:var(--shadow);z-index:100}
+.score b{color:var(--accent);font-weight:700}
+
+.fill-input{display:inline-block;width:100px;padding:2px 6px;background:#0c0e13;
+  border:1px solid var(--line);border-radius:4px;color:var(--text);text-align:center;font-size:14px}
+.fill-input.ok{border-color:var(--good);color:var(--good)}
+.fill-input.bad{border-color:var(--hot);color:var(--hot)}
+select.fill-input{width:60px;padding:4px 6px}
+
+.backlink{display:inline-block;margin-top:10px;font-size:13px;color:var(--link);text-decoration:none}
+
+.prof-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.prof-grid.row2{grid-template-columns:repeat(2,1fr);max-width:66%;margin:8px auto 10px}
+.prof-card{background:#0c0e13;border:1px solid var(--line);border-radius:6px;padding:8px;font-size:12px;text-align:center}
+.prof-card b{color:var(--accent);display:block;margin-bottom:3px;font-size:13px}
+@media(max-width:768px){.prof-grid,.prof-grid.row2{grid-template-columns:repeat(2,1fr);max-width:100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第③张表 · 属性比例</h1>
+  <div class="sub">48 行 · 5 个职业框（法师/坦克/辅助/射手/战士刺客，含战士独立位花木兰）的攻/血/防 1-15 级成长曲线 · 4 类数据来源（A/B/C/D） = 第②表的下游汇总</div>
+</header>
+
+<nav class="toc">
+  <a href="#p1">① 这张表是干嘛的</a>
+  <a href="#p2">② 表结构 · 5 职业 × 15 级</a>
+  <a href="#p3">③ 攻击系数 · 5 职业基线</a>
+  <a href="#p4">④ 生命系数 · 衰减曲线</a>
+  <a href="#p5">⑤ 防御 · 三段式</a>
+  <a href="#p6">⑥ 防御 0.85 是怎么来的（关键）</a>
+  <a href="#p7">⑦ 这张表与第②表的因果关系</a>
+  <a href="#p8">⑧ 总图 + 30 秒陈述</a>
+</nav>
+
+<!-- ============ ① 起点 ============ -->
+<section id="p1">
+  <h2>① 起点 · 这张表到底是干嘛的</h2>
+
+  <div class="card">
+    <p>第②表你已经学过——<b>它告诉你"亚瑟新 15 级生命 = 3948、攻击 = 175.94、防御 = 326.42"</b>这种具体英雄的结果。</p>
+    <p>第③表的角色是<b>"从表②的实际数据里抽取出职业级的成长曲线"</b>——把亚瑟的个体算结果普适化成"所有坦克的标准曲线"，这样其他坦克（孙策、夏侯惇等）就不用每个都重新推一遍。</p>
+    <p class="callout">📐 一句话：<b>表③是表②的"下游总结"——先用第②表 5 步法算出每个职业锚定英雄的具体新属性，再除以元梦旧对应属性，就得到第③表的系数。</b>所以真实因果链是 <b>表②（算个体）→ 表③（抽职业曲线）</b>，而不是反过来。</p>
+  </div>
+
+  <div class="card good">
+    <h3>⚠️ 重要！这张表是"系数表"不是"属性表"</h3>
+    <p>表里给的<b>不是具体的攻击/生命/防御数值</b>，而是<b>"元梦新 ÷ 元梦旧" 的比例</b>。看到 1.7249 不要理解成 "1.72 点攻击"——那是说"<b>元梦新坦克 15 级攻击 是 元梦旧的 1.72 倍</b>"。</p>
+    <p>验算（亚瑟坦克 15 级攻击）：</p>
+    <div class="formula">
+      第②表 Step 4 算出 新亚瑟 15 级攻击 = <b>175.94</b><br>
+      元梦旧亚瑟 15 级攻击 = 102<br>
+      → 表③坦克 15 攻系数 = 175.94 / 102 = <b>1.7249</b> ✓
+    </div>
+    <p>表③里写的 1.7249 就是这样<b>从表②个体结果反推出来的</b>。两张表完全闭环。</p>
+  </div>
+
+  <div class="card danger">
+    <h3>★ 表③数据只有 4 类来源（学完这张表的关键框架）</h3>
+    <p>表③看似杂乱（百分比、小数、固定 150、85%、文字"均匀递增"混在一起），<b>本质只有 4 种逻辑</b>。每个后续小节会逐一展开，先在这里建立总览：</p>
+    <table>
+      <tr><th>来源类型</th><th>典型单元格</th><th>所在小节</th></tr>
+      <tr><td><b>A · 固定常量</b></td><td>1-2 级防御 150 / 3-14 级"均匀递增"文字 / 15 级 0.85</td><td>⑤ 防御三段式</td></tr>
+      <tr><td><b>B · 比值映射</b></td><td>所有攻击/生命系数 1 级、2 级、15 级（锚点终值）</td><td>③ 攻击系数 / ④ 生命系数</td></tr>
+      <tr><td><b>C · 公式推导</b></td><td>0.85 = 150 × (王 15/1 防)^0.75 反推 + 比值映射双路径收敛</td><td>⑥ 0.85 怎么来的</td></tr>
+      <tr><td><b>D · 线性插值</b></td><td>3-14 级所有攻击/生命百分比（中间档不独立计算）</td><td>④ 生命系数 · 衰减曲线</td></tr>
+    </table>
+    <p class="callout">📐 <b>看到表③任何一个单元格 → 先归类到 ABCD 其中之一</b>，整张表瞬间变清晰。这个框架贯穿后续所有小节。</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px">⚠️ 注意：原 Excel 里的<b>"红色"填色标记是第②表（新属性表）</b>的视觉约定，第③表本身不区分红黑色，这里讲的"4 类来源"是第③表系数数据的逻辑分类，与第②表的红色填色不要混淆。</p>
+  </div>
+</section>
+
+<!-- ============ ② 表结构 ============ -->
+<section id="p2">
+  <h2>② 表结构 · 5 个职业框 × 15 个等级</h2>
+
+  <div class="card">
+    <p>原表布局是<b>上面 3 个职业 + 下面 2 个</b>（共 5 个职业框），每个职业占 3 列：攻击系数 / 生命系数 / 防御系数。每个职业有 1~15 级共 15 行数据。</p>
+
+    <div class="prof-grid">
+      <div class="prof-card"><b>法师</b>1~15级<br>攻/血/防 3 系数</div>
+      <div class="prof-card"><b>坦克</b>1~15级<br>攻/血/防 3 系数</div>
+      <div class="prof-card"><b>辅助</b>1~15级<br>攻/血/防 3 系数</div>
+    </div>
+    <div class="prof-grid row2">
+      <div class="prof-card"><b>射手</b>1~15级<br>攻/血/防 3 系数</div>
+      <div class="prof-card"><b>战士刺客</b>1~15级<br>攻/血/防 3 系数</div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:4px">⚠️ 战士独立位（花木兰）在原表里走单独一行，与"战士刺客"框共享系数曲线。</p>
+
+    <h4>每个职业的 3 列含义 + 数据来源对照</h4>
+    <table>
+      <tr><th>列</th><th>含义</th><th>数据形态</th><th>来源类型（ABCD）</th></tr>
+      <tr><td>攻击系数</td><td>元梦新攻击 ÷ 元梦旧攻击</td><td>小数（如 1.7249、2.4253）</td><td><b>B 比值映射</b>（1/2/15 级锚点）+ <b>D 线性插值</b>（3-14 级）</td></tr>
+      <tr><td>生命系数</td><td>元梦新生命 ÷ 元梦旧生命</td><td>小数（如 0.6713、1.0）</td><td><b>B 比值映射</b>（1/2/15 级锚点）+ <b>D 线性插值</b>（3-14 级）</td></tr>
+      <tr><td>防御</td><td>1-2 级"固定 150"，3-14 级"均匀递增"，15 级 0.85</td><td>混合（绝对值 + 文字 + 系数）</td><td><b>A 固定常量</b>（150/85%）+ <b>C 公式推导</b>（0.85 由双路径收敛）</td></tr>
+    </table>
+
+    <p class="callout">⚠️ 防御列的数据形态<b>跟攻击/生命不一样</b>！它有<b>3 段不同的处理</b>，是这张表里最绕的一块。看到 ⑤ 节会详细解释。</p>
+
+    <h4>★ 关键设计约定：1 级 = 2 级</h4>
+    <p>表里所有<b>1 级和 2 级数值完全相同</b>（攻击系数、生命系数、防御都是）。原因很直接：<b>元梦峡谷游戏内英雄直接从 2 级开始</b>，1 级行只是表头留位，实际不参与战斗——所以填的是 2 级同值。后续讨论"1-2 级锚点"时统一指 2 级数据。</p>
+  </div>
+</section>
+
+<!-- ============ ③ 攻击系数 ============ -->
+<section id="p3">
+  <h2>③ 攻击系数 · 5 职业 1/15 级基线（含辅助/法师特殊路径）</h2>
+
+  <div class="card">
+    <p>5 个职业的攻击系数（直接从原表读）：</p>
+
+    <table>
+      <tr><th>职业</th><th>1 级攻击系数</th><th>15 级攻击系数</th><th>1→15 衰减</th><th>路径</th></tr>
+      <tr><td><b>坦克</b></td><td class="hl-hot">2.4253</td><td>1.7249</td><td>-29%</td><td>5 步法直算（亚瑟自己算自己）</td></tr>
+      <tr><td>战士/刺客</td><td>1.9093</td><td>1.5071</td><td>-21%</td><td>亚瑟比值映射</td></tr>
+      <tr><td>辅助</td><td>1.5598</td><td>1.2501</td><td>-20%</td><td class="hl-hot">特殊路径（= 射手攻）</td></tr>
+      <tr><td>射手</td><td>1.3167</td><td>1.1030</td><td>-16%</td><td>亚瑟比值映射</td></tr>
+      <tr><td>法师</td><td>1.2364</td><td>1.1030</td><td>-11%</td><td class="hl-hot">特殊路径（= 射手攻）</td></tr>
+    </table>
+
+    <h3>★ 系数 &gt;1 的核心原因 · 把攻血比拉回王者</h3>
+    <p>看到坦克 2.43×、射手 1.32× 这些 &gt;1 的攻击系数，不要简单理解为"普调"——根本动因来自<b>第①表"身板差异"</b>：</p>
+    <div class="callout" style="font-size:13px;line-height:1.7">
+      元梦旧的英雄，<b>坦克/战士基础攻击被压得太低、生命堆得太高</b>，导致"不堆坦度的坦克本身也很肉"，玩家自由属性选攻击更划算，<b>偏离策划期望</b>。<br>
+      → 改革方向：让<b>元梦各职业的攻血比向王者靠拢</b>——王者英雄攻血比接近，近战略高于远程。
+    </div>
+    <ol style="margin-top:8px">
+      <li><b>坦克涨得最猛（2.43×）</b>：因为元梦旧坦克基础攻击 47 太低，攻血比偏离王者最远，需要拉得最猛。这<b>不是单纯"价值比下降所以涨"</b>，而是配合生命系数压到 0.67 一起调整攻血结构。</li>
+      <li><b>射手系数最温和（1.32→1.10）</b>：因为元梦旧射手攻击本就偏高（接近王者），反而<b>不需要太多调整</b>，1.10 已经够把比例修平。</li>
+      <li><b>15 级系数都向 1.1~1.7 收敛</b>：1→15 级衰减幅度有限，因为攻击成长靠装备而非基础属性，基础攻击只占满级总攻击的 30~40%——基础调够了就行。</li>
+    </ol>
+    <p class="callout" style="margin-top:8px">📐 攻击系数 &gt;1 + 生命系数 15 级 &lt;1 是<b>同一动作的两面</b>——都为了把攻血比拉回王者。看到任何系数都要回到这条主线：<b>结构性调整 &gt; 数值升降</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>★ 路径 A · 比值映射（坦克 / 战士刺客 / 射手 3 个职业）</h3>
+    <p>这是<b>标准路径</b>：先在表② 用 5 步法算出亚瑟（坦克锚点）的新攻击，再用比值映射推到其他锚定英雄，最后除以元梦旧攻得到表③系数。</p>
+
+    <div class="formula">
+      新攻 = <b>亚瑟新攻</b> × (该英雄王者攻 / 亚瑟王者攻)<br>
+      表③攻击系数 = 新攻 / 元梦旧攻
+    </div>
+
+    <h4>3 个职业的实际推算</h4>
+    <table>
+      <tr><th>职业</th><th>锚定英雄</th><th>1 级系数验算</th><th>15 级系数验算</th></tr>
+      <tr><td>坦克</td><td>亚瑟（自己算自己）</td><td>113.99 / 47 = <span class="hl-good" style="color:var(--good)">2.4253</span></td><td>175.94 / 102 = <span class="hl-good" style="color:var(--good)">1.7249</span></td></tr>
+      <tr><td>射手</td><td>后羿</td><td>101.39 / 77 = <span class="hl-good" style="color:var(--good)">1.3167</span></td><td>168.76 / 153 = <span class="hl-good" style="color:var(--good)">1.1030</span></td></tr>
+      <tr><td>战士刺客</td><td>夏侯惇/花木兰</td><td>89.7 / 47 = <span class="hl-good" style="color:var(--good)">1.9093</span></td><td>153.72 / 102 = <span class="hl-good" style="color:var(--good)">1.5071</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card hot">
+    <h3>★ 路径 B · 辅助/法师特殊路径（攻击 = 射手攻击，必须单独记忆）</h3>
+    <p>辅助（蔡文姬/东皇太一）和法师（小乔系）的攻击系数<b>不走亚瑟比值映射</b>——这是表③里唯一的非标路径，<b>分子直接取射手新值</b>。</p>
+
+    <div class="formula">
+      <span style="color:var(--hot)">新攻 = 射手新攻</span>（直接等于，分子非比值映射）<br>
+      表③攻击系数 = 射手新攻 / 该英雄自己的旧攻
+    </div>
+
+    <h4>蔡文姬（辅助锚点）实例验算</h4>
+    <ul>
+      <li>蔡文姬新 1 级攻 = 后羿新 1 级攻 = <b>101.39</b>（取射手值，不用亚瑟比值算）</li>
+      <li>蔡文姬新 15 级攻 = 后羿新 15 级攻 = <b>168.76</b>（取射手值）</li>
+      <li>辅助 1 级攻击系数 = 101.39 / 65（蔡旧 1 攻）= <span class="hl-good" style="color:var(--good)">1.5598</span> ✓</li>
+      <li>辅助 15 级攻击系数 = 168.76 / 135（蔡旧 15 攻）= <span class="hl-good" style="color:var(--good)">1.2501</span> ✓</li>
+    </ul>
+
+    <p class="callout">⚠️ 这条特殊路径的<b>设计意图</b>：让法/辅的攻击曲线"借"射手的，避免后排英雄攻击太弱无法形成普攻威胁。结果是辅助/法师的攻击系数与射手不同（分母不同）但<b>分子完全一样</b>。</p>
+  </div>
+
+  <div class="card">
+    <h3>对照第②表的亚瑟数据（标准路径验算）</h3>
+    <p>验算坦克 1/15 级攻击系数：</p>
+    <table>
+      <tr><th></th><th>元梦旧</th><th>元梦新</th><th>实际系数</th><th>表③系数</th></tr>
+      <tr><td>亚瑟 2 级攻击</td><td>47</td><td>114</td><td>2.4255</td><td class="hl-good">2.4253</td></tr>
+      <tr><td>亚瑟 15 级攻击</td><td>102</td><td>175.94</td><td>1.7249</td><td class="hl-good">1.7249</td></tr>
+    </table>
+    <p>完美吻合 ✓。<b>表③的系数就是为亚瑟（坦克锚点）量身设计的，其他坦克英雄套同样的系数即可。</b></p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·1</span>
+    <h3>验算题</h3>
+    <div class="q-body">
+      <p>元梦旧夏侯惇（坦克）2 级攻击 = 47。用表③坦克 1 级攻击系数算出元梦新夏侯惇 2 级攻击（取整）。</p>
+      <div class="calc-input">
+        <div><label>元梦新攻击</label><input type="number" id="ex3-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex3-1', 47*2.4253, 1, 'fb-3-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-1"></div>
+    <div class="explain">
+      <b>= 47 × 2.4253 ≈ 114</b>。<br>
+      和亚瑟一样——因为元梦旧坦克 3 个英雄（孙策/亚瑟/夏侯惇）2 级攻击都是 47（职业锚点法），所以元梦新这 3 个英雄 2 级攻击也都是 114。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 3·2</span>
+    <h3>辅助特殊路径验算</h3>
+    <div class="q-body">
+      <p>已知：后羿新 15 级攻 = 168.76，蔡文姬元梦旧 15 级攻 = 135。按"辅助攻击 = 射手攻击"特殊路径，算辅助 15 级攻击系数（保留 4 位小数）。</p>
+      <div class="calc-input">
+        <div><label>辅助 15 级攻击系数</label><input type="number" step="0.0001" id="ex3-2"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex3-2', 168.76/135, 0.001, 'fb-3-2')">提交</button>
+    </div>
+    <div class="feedback" id="fb-3-2"></div>
+    <div class="explain">
+      <b>= 168.76 / 135 = 1.2501</b>。<br>
+      <b>分子取后羿（射手）新值，不是用亚瑟比值映射算蔡文姬新攻</b>。这是辅助/法师与其他职业最大的区别——攻击路径"借"射手的曲线。<br>
+      法师同理：小乔新攻 = 后羿新攻 = 101.39 / 168.76，所以法师攻击系数和射手不同（分母不同）但分子一样。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ④ 生命系数 ============ -->
+<section id="p4">
+  <h2>④ 生命系数 · 显著衰减的曲线</h2>
+
+  <div class="card">
+    <table>
+      <tr><th>职业</th><th>1 级生命系数</th><th>15 级生命系数</th><th>1→15 衰减</th></tr>
+      <tr><td>射手</td><td>1.1816</td><td>0.7866</td><td>-33%</td></tr>
+      <tr><td>法师</td><td>1.1532</td><td>0.7866</td><td>-32%</td></tr>
+      <tr><td>坦克</td><td class="hl">1.0000</td><td>0.6713</td><td>-33%</td></tr>
+      <tr><td>辅助</td><td class="hl">1.0000</td><td>0.6713</td><td>-33%</td></tr>
+      <tr><td>战士/刺客</td><td class="hl">1.0000</td><td>0.6583</td><td>-34%</td></tr>
+    </table>
+
+    <h3>★ 系数大小的核心原因 · 调整身板使各职业攻血比接近王者</h3>
+    <p>看这张表里的数字 &gt;1 还是 &lt;1 之前，先回到<b>第①表"身板差异"</b>的核心结论：</p>
+    <div class="callout" style="font-size:13px;line-height:1.7">
+      王者的英雄除了少数硬辅，<b>绝大部分英雄的攻血比接近</b>，近战类英雄的攻击/生命都会比远程略高。<br>
+      但元梦的英雄，射手/法师的基础属性和成长攻击会更高，坦克/战士类英雄生命会更高。<br>
+      → 结果：元梦坦克"<b>不堆坦度的坦克英雄本身也比较肉</b>"，自由属性选攻击更有效；射手反而因为基础攻击高，选择更倾向暴击/攻速/穿透。<b>玩家的选择策略和策划期望产生偏差</b>。
+    </div>
+    <p style="margin-top:8px">所以表③系数的方向有了明确依据——<b>把元梦各职业的攻血比拉回王者形态</b>：</p>
+    <ol>
+      <li><b>坦克 1 级生命系数 = 1.0、15 级 0.6713</b>：坦克生命大幅压缩，攻击 15 级反而上调到 1.72×——目标是<b>降低坦克过肉度，提升其攻血比</b>，让坦克不再"不堆坦度也很肉"。</li>
+      <li><b>射手/法师 1 级生命系数 &gt;1（1.18 / 1.15）</b>，15 级降到 0.7866：原本元梦的射手/法师基础攻击偏高、生命偏低，新版<b>1 级把生命略微补上、15 级把整体压一压</b>——同时配合攻击系数收敛到 1.10×，攻血结构整体向王者靠近。</li>
+      <li><b>方向一致性</b>：所有职业的"攻血结构"都在向王者靠拢，不是单纯压肥或加攻——而是<b>按王者攻血比反推回每个职业的攻/生系数</b>。这就是为什么攻击系数 &gt;1（普遍上调）+ 生命系数 15 级 &lt;1（普遍下调）会同时成立。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>对照第②表的亚瑟数据</h3>
+    <table>
+      <tr><th></th><th>元梦旧</th><th>元梦新</th><th>实际系数</th><th>表③系数</th></tr>
+      <tr><td>亚瑟 2 级生命</td><td>2169</td><td>2169</td><td>1.0000</td><td class="hl-good">1.0000</td></tr>
+      <tr><td>亚瑟 15 级生命</td><td>5882</td><td>3948</td><td>0.6713</td><td class="hl-good">0.6713</td></tr>
+    </table>
+    <p>第②表 Step 3 的公式 <code>新 15 级生命 = 2169 × (8064/3628)^0.75 = 3948</code>，结果除以元梦旧 5882 = <b>0.6713</b>——这就是表③坦克 15 级生命系数的来源。</p>
+
+    <p class="callout">📐 反过来推：<b>表③的坦克 15 级生命系数 0.6713 = (8064/3628)^0.75 / (5882/2169)</b>。"^0.75" 这个幂次就是第②表算亚瑟新 15 级生命用的指数——同一套数学。</p>
+  </div>
+
+  <div class="card note">
+    <h3>★ 3-14 级中间档 · 线性插值（D 类来源）</h3>
+    <p>表里 3-14 级所有百分比数据，<b>本质上不是"算出来"的，是"插出来"的</b>。表② 5 步法只精确计算 2 级和 15 级两个锚点，中间档全靠插值。</p>
+
+    <h4>攻击 / 生命系数 · 用 2 级和 15 级系数线性插值</h4>
+    <div class="formula">
+      <b>L 级系数 = 2 级系数 − (L−2)/13 × (2 级系数 − 15 级系数)</b>
+    </div>
+    <p>例：坦克 3 级生命 = 1.0 − 1/13 × (1.0 − 0.6713) = <b>0.9747</b>（即 97.47%）；4 级 ≈ 94.94%；以此类推每级均匀递减到 15 级 67.13%。攻击同理。</p>
+
+    <h4>防御 · 锚点不同（用固定 2 级 150 + 15 级元梦旧×0.85 插值）</h4>
+    <p>防御的插值用的是<b>绝对值</b>而不是系数：</p>
+    <div class="formula">
+      <b>L 级防御 = 150 + (L−2)/13 × (元梦旧 15 级防 × 0.85 − 150)</b>
+    </div>
+    <p>例：亚瑟旧 15 级防 = 392，新 15 级防 = 392×0.85 ≈ 333（实际表算 326.42 取上限）；3 级 = 150 + 1/13 × (326.42 − 150) ≈ 163.6；以此类推。</p>
+
+    <p class="callout">⚠️ <b>两条插值规则的锚点完全不同</b>：攻/生用"2 级系数 → 15 级系数"，防御用"2 级固定 150 → 15 级元梦旧×0.85"。所以"4 类来源"框架里防御的 3-14 级也归 D 类（线性插值），但插值的起止点与攻/生不在一个维度上。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 4·1</span>
+    <h3>验算题</h3>
+    <div class="q-body">
+      <p>元梦旧后羿（射手）15 级生命 = 4068。用表③射手 15 级生命系数 0.7866 算出新生命（取整）。</p>
+      <div class="calc-input">
+        <div><label>新生命</label><input type="number" id="ex4-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex4-1', 4068*0.7866, 5, 'fb-4-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-4-1"></div>
+    <div class="explain">
+      <b>= 4068 × 0.7866 ≈ 3200</b>。<br>
+      这正是第①张表"6 大改动"里写的"<b>后羿 15 级生命 4068 → 3200</b>"——3200 不是策划拍脑袋定的数，是表③射手 15 级系数 0.7866 推算出来的。每个数字都有上游公式。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑤ 防御三段式 ============ -->
+<section id="p5">
+  <h2>⑤ 防御 · 全表最绕的一列（三段式）</h2>
+
+  <div class="card">
+    <p>防御列在原表里是<b>3 段不同的写法</b>：</p>
+    <table>
+      <tr><th>等级</th><th>表里写的</th><th>实际含义</th></tr>
+      <tr><td>1~2 级</td><td><b>"固定 150"</b>（文字）</td><td>元梦新 1-2 级防御都直接 = 150（绝对值，不是系数）。原因：元梦峡谷直接从 2 级开始</td></tr>
+      <tr><td>3~14 级</td><td>"均匀递增"（合并单元格）</td><td>从 2 级 150 线性插值到 15 级"元梦旧×0.85"目标值（插值绝对值，不是系数）</td></tr>
+      <tr><td>15 级</td><td><b>0.85</b>（统一系数）</td><td>跨职业统一：元梦新 15 级防御 = 元梦旧 15 级防御 × 0.85</td></tr>
+    </table>
+
+    <h3>为什么 1-2 级用绝对值 150？</h3>
+    <p>直接原因：<b>元梦峡谷游戏内英雄从 2 级开始</b>，1 级行只是表头留位，2 级才是实际起点——所有职业在起跑线统一拉到 150，避免起步太脆。配合产品设计：保证<b>所有职业前期都能扛住 1-2 个普攻</b>，降低低龄玩家挫败感。</p>
+
+    <p class="callout">📐 数据验算：第②表里所有英雄（亚瑟/孙策/夏侯惇/后羿等）<b>新 2 级物防都是 150</b>——直接对应"固定 150"这条规则。</p>
+  </div>
+
+  <div class="card">
+    <h3>"均匀递增"的真实含义（攻/生用比例插值，防御用绝对值插值）</h3>
+
+    <p>3~14 级不是套系数算的，而是<b>从 2 级 150 直接线性插值到 15 级目标值</b>。两个锚点都是绝对值：</p>
+
+    <div class="formula">
+      <b>第 N 级防御 = 150 + (元梦旧 15 级防 × 0.85 − 150) × (N − 2) / 13</b>
+    </div>
+
+    <p>关键点：<b>15 级终点 = 元梦旧 15 级防 × 0.85</b>，不是用 (王 15/1 防)^0.75 算出来的精确值——0.85 直接锚定终点。每级增量 = (元梦旧 15 防 × 0.85 − 150) / 13。</p>
+
+    <h4>用亚瑟（坦克）算一遍</h4>
+    <p>亚瑟元梦旧 15 防 = 392 → 15 级终点 = 392 × 0.85 = <b>333.2</b>；每级增量 = (333.2 − 150) / 13 = <b>14.09</b></p>
+
+    <table>
+      <tr><th>等级</th><th>2</th><th>3</th><th>4</th><th>5</th><th>...</th><th>10</th><th>...</th><th>14</th><th>15</th></tr>
+      <tr><td><b>新防御</b></td><td class="hl">150</td><td>164.1</td><td>178.2</td><td>192.3</td><td>...</td><td>262.7</td><td>...</td><td>319.0</td><td class="hl-good">333.2</td></tr>
+    </table>
+
+    <p class="callout">⚠️ <b>0.85 是防御 3-14 级插值的输入参数</b>——15 级终点直接由它锚定。这点与之前"0.85 仅作对照参考"的旧理解不同，⑥ 节会进一步说明 0.85 是如何只用 3 个英雄就收敛出来的。</p>
+  </div>
+  </div>
+</section>
+
+<!-- ============ ⑥ 防御 0.85 是怎么来的（关键节） ============ -->
+<section id="p6">
+  <h2>⑥ 防御 0.85 是怎么来的 ★（最重要的一节）</h2>
+
+  <div class="card danger">
+    <h3>因果顺序：先算出表②的实际新防御，再反推出 0.85 这个对照指标</h3>
+    <p>注意 0.85 在这张表里<b>只是个"对照参考"</b>——不参与"均匀递增"的计算。它告诉策划组"<b>新 15 级防御大约是元梦旧的 85%</b>"，仅此而已。</p>
+
+    <p>真正用于算新防御的公式（与第②表 Step 3 算生命同源）：</p>
+
+    <div class="formula">
+      <b>新 15 级防御 = 150 × (王者 15 级防御 / 王者 1 级防御)^0.75</b>
+    </div>
+
+    <h4>每个因子的含义</h4>
+    <table>
+      <tr><th>因子</th><th>含义</th><th>对应第②表里</th></tr>
+      <tr><td><b>150</b></td><td>新 1-2 级防御基数（"固定 150"，也是均匀递增的起点）</td><td>类比 Step 1 的"2169 锚点"</td></tr>
+      <tr><td><b>王者 15/1 级防御比</b></td><td>王者英雄从 1 级到 15 级的防御成长倍数</td><td>类比 K8/I8（生命比）</td></tr>
+      <tr><td><b>^0.75</b></td><td>幂次压缩——把"王者级"成长打 75% 折</td><td>和 Step 3 的指数完全相同</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>用王者亚瑟实际数据算一遍</h3>
+    <p>王者亚瑟：1 级物防 = 150，15 级物防 = 423。</p>
+
+    <div class="step">
+      <p><b class="num">Step 1</b>新 2 级防御 = <b>150</b>（锚定 ✓ 与第②表 Step 1 同构）</p>
+    </div>
+
+    <div class="step">
+      <p><b class="num">Step 2</b>王者亚瑟 15/1 级防御比 = 423 / 150 = <b>2.82</b></p>
+    </div>
+
+    <div class="step">
+      <p><b class="num">Step 3</b>新 15 级防御 = 150 × 2.82^0.75 = 150 × 2.176 = <b>326.42</b>（这是表②C 区块亚瑟实际 15 级防御 ✓）</p>
+    </div>
+
+    <div class="step">
+      <p><b class="num">Step 4</b>3~14 级 = 150 → 326.42 线性插值（每级 +13.57）</p>
+    </div>
+
+    <div class="step">
+      <p><b class="num">Step 5</b>对照指标：326.42 / 元梦旧 392 = <b>0.83</b>（亚瑟个体；汇总展示为 0.85）</p>
+    </div>
+
+    <p class="callout">📐 用 150 × (王者15/1防)^0.75 公式算出表②里的新 15 级防御，再除以元梦旧防御得到该英雄的对照指标——但原表<b>不是对所有英雄都这么算一遍</b>。下一张卡片会说明实际只算了 3 个英雄就收敛。</p>
+  </div>
+
+  <div class="card hot">
+    <h3>★ 0.85 怎么来的 · 原表只算了 3 个英雄就收敛了</h3>
+    <p>很多人以为 0.85 是对全英雄逐个算公式取平均——其实<b>原表只精确计算了 3 个英雄</b>，分两条路径各算几个、看到结果都 ≈ 0.85 就直接定为统一系数：</p>
+
+    <table>
+      <tr><th>英雄</th><th>路径</th><th>公式</th><th>验算</th><th>新/旧防比</th></tr>
+      <tr><td><b>亚瑟</b>（坦克锚点）</td><td>方法 A · 公式推导</td><td>150 × (王 15 防/王 1 防)^0.75</td><td>150 × (423/150)^0.75 = 326.42<br>÷ 元梦旧 392</td><td><b>0.8327</b></td></tr>
+      <tr><td><b>后羿</b>（射手锚点）</td><td>方法 A · 公式推导</td><td>同上</td><td>150 × (336/150)^0.75 = 274.65<br>÷ 元梦旧 323</td><td><b>0.8503</b></td></tr>
+      <tr><td><b>小乔</b>（法师锚点）</td><td>方法 B · 亚瑟比值映射</td><td>亚瑟新 15 防 / 亚瑟王 15 防 × 小乔王 15 防</td><td>326.42/423 × 353 = 272.40<br>÷ 元梦旧 319</td><td><b>0.8539</b></td></tr>
+    </table>
+
+    <h4>结论形成过程</h4>
+    <ol>
+      <li>亚瑟、后羿走公式推导，得 <b>0.83 / 0.85</b></li>
+      <li>小乔走亚瑟比值映射（与生命路径同源），得 <b>0.85</b></li>
+      <li>三个英雄、两条独立路径，结果都<b>聚在 0.85 附近</b> → 策划组判断这个数足够稳定，直接定为<b>防御跨职业统一系数 0.85</b></li>
+      <li>其他英雄不再单独算，统一套 0.85（即"元梦新 15 防 = 元梦旧 15 防 × 0.85"）</li>
+    </ol>
+
+    <p class="callout">📐 这是"<b>少量验证 + 收敛即定</b>"的策划工作模式：不需要为每个英雄都算一遍公式，挑代表性英雄验证，确认结果落在窄区间内就可以拍板。这与攻击/生命系数"每个职业独立精算"形成对比——<b>防御因为基础值统一（150）+ 王者各英雄成长比相近，所以天然容易收敛</b>。</p>
+  </div>
+
+  <div class="card good">
+    <h3>★ 与第②表 5 步法的对照（同一套方法论）</h3>
+    <table>
+      <tr><th>属性</th><th>锚点（基础值）</th><th>成长倍数（王者）</th><th>幂次</th><th>新 15 级公式</th></tr>
+      <tr><td>生命</td><td>2169（亚瑟 2 级生命）</td><td>K8/I8 = 8064/3628 = 2.22</td><td>0.75</td><td>2169 × 2.22^0.75 = 3948</td></tr>
+      <tr><td>防御</td><td>150（新 1-2 级固定值）</td><td>423/150 = 2.82</td><td>0.75</td><td>150 × 2.82^0.75 = 326.42</td></tr>
+      <tr><td>攻击</td><td>由王者攻血比 × 新生命推</td><td>—</td><td>—</td><td>第②表 Step 2 / 4</td></tr>
+    </table>
+
+    <p class="callout">📐 <b>核心方法论</b>：<b>取一个"低等级锚点" + 用王者的"高/低等级成长比" + 0.75 次方压缩</b>，就能推出元梦新 15 级的目标值。这个方法在第②表算生命，在第③表算防御。<b>同一把尺子，不同的属性</b>。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·1</span>
+    <h3>验算题 · 推导防御</h3>
+    <div class="q-body">
+      <p>王者后羿（射手）：1 级物防 = 150，15 级物防 = 336。用导师公式 <code>150 × (王/1)^0.75</code> 推出元梦新后羿 15 级防御（保留 1 位小数）。</p>
+      <div class="calc-input">
+        <div><label>新 15 级物防</label><input type="number" step="0.1" id="ex6-1"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex6-1', 150*(336/150)**0.75, 1, 'fb-6-1')">提交</button>
+    </div>
+    <div class="feedback" id="fb-6-1"></div>
+    <div class="explain">
+      <b>= 150 × (336/150)^0.75 = 150 × 2.24^0.75 ≈ 274.6</b>。<br>
+      与第②表 C 区块原表数据 274.65 完全吻合。再除以元梦旧后羿 15 级 323 = 0.85——这就是表③射手 15 级防御对照指标<b>恰好等于 0.85</b> 的原因。后羿是"指标对得最准"的英雄。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·1·5</span>
+    <h3>验算题 · 均匀递增插值（用 0.85 锚定 15 级）</h3>
+    <div class="q-body">
+      <p>亚瑟新 2 级防 = 150，<b>元梦旧 15 级防 = 392</b>。按"15 级 = 元梦旧×0.85"锚定终点，用线性插值算<b>亚瑟新 8 级防御</b>（保留 1 位小数）。</p>
+      <div class="calc-input">
+        <div><label>新 8 级物防</label><input type="number" step="0.1" id="ex6-15"></div>
+      </div>
+      <button class="btn" onclick="checkCalc('ex6-15', 150 + (392*0.85-150)/13*6, 1, 'fb-6-15')">提交</button>
+    </div>
+    <div class="feedback" id="fb-6-15"></div>
+    <div class="explain">
+      <b>15 级终点 = 392 × 0.85 = 333.2</b>；每级增量 = (333.2 − 150) / 13 = 14.09；从 2 级到 8 级共 6 级差。<br>
+      <b>8 级防御 = 150 + 14.09 × 6 ≈ 234.5</b>。<br>
+      关键认知：3-14 级插值<b>用 0.85 锚定 15 级终点</b>（不是公式精确值 326.42）——这就是 0.85 在防御计算里的真实角色。"均匀递增"本质是"从 150 到 元梦旧×0.85 的均匀递增"。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·2</span>
+    <h3>选择题 · 防御与生命的同源性</h3>
+    <div class="q-body">
+      <p>第②表算生命用了 <code>2169 × (8064/3628)^0.75</code>，第③表算防御用了 <code>150 × (王者15防/1防)^0.75</code>。两个公式最大的<b>共同点</b>是什么？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 都用了 2169 这个数字</div>
+        <div class="opt" data-c="1">B. 都是"低级锚点 × 王者高/低级成长比 × 0.75 次方压缩"，只是替换了具体属性</div>
+        <div class="opt" data-c="0">C. 都只对坦克英雄有效</div>
+        <div class="opt" data-c="0">D. 都是策划拍脑袋的</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      生命公式：低级锚点 = 2169（亚瑟 2 级生命）/ 成长比 = 王者亚瑟 15/1 级生命 / 幂次 0.75。<br>
+      防御公式：低级锚点 = 150（新 1-2 级固定）/ 成长比 = 王者亚瑟 15/1 级防御 / 幂次 0.75。<br>
+      <b>同一套方法论换不同的属性即可复用</b>——这就是工业化数值设计的标志：找出抽象方法 → 套到所有属性。这种思路你以后做海斗大乱斗也直接能用。
+    </div>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 6·3</span>
+    <h3>理解题 · 0.85 是怎么定下来的</h3>
+    <div class="q-body">
+      <p>0.85 这个跨职业防御统一系数，原表实际是怎么得出来的？</p>
+      <div class="opts">
+        <div class="opt" data-c="0">A. 对全 16 个英雄逐个用公式算后取平均</div>
+        <div class="opt" data-c="1">B. 只精确算了 3 个代表性英雄——亚瑟/后羿走方法 A 公式（0.83/0.85），小乔走方法 B 亚瑟比值映射（0.85）——三者都聚在 0.85 附近，直接定为统一系数</div>
+        <div class="opt" data-c="0">C. 拍脑袋设的</div>
+        <div class="opt" data-c="0">D. 从王者直接抄来的</div>
+      </div>
+    </div>
+    <div class="explain">
+      <b>正确答案：B</b><br>
+      原表的真实工作流是<b>"少量验证 + 收敛即定"</b>——亚瑟和后羿用方法 A（公式推导，得 0.83 和 0.85），小乔用方法 B（亚瑟比值映射，得 0.85），<b>3 个英雄、2 条独立路径，结果都聚在 0.85</b> → 直接定为防御跨职业统一系数。其他英雄不再单独算公式，统一套 0.85（即"元梦新 15 防 = 元梦旧 15 防 × 0.85"）。<br>
+      <b>所以 0.85 是参与计算的</b>：3-14 级防御 = 150 + (L−2)/13 × (元梦旧 15 防 × 0.85 − 150)，0.85 直接锚定 15 级终点。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑦ 上下表关系 ============ -->
+<section id="p7">
+  <h2>⑦ 这张表 vs 第②表 · 因果方向与上下游</h2>
+
+  <div class="card">
+    <p>表②和表③的<b>因果方向</b>很容易搞反——实际真实顺序是：</p>
+
+    <div class="callout">
+      <b>① 表② 先出具体英雄数据</b>（导师用 5 步法算出亚瑟、后羿等每个职业锚定英雄的具体新属性）<br>
+      <b>② 表③ 再抽取职业曲线</b>（把亚瑟的 新/旧 比值当作"坦克职业曲线"，后羿的比值当作"射手职业曲线"）<br>
+      <b>③ 然后表③反过来服务其他英雄</b>（夏侯惇/孙策等坦克直接套亚瑟的系数，不必重新走 5 步法）
+    </div>
+
+    <table>
+      <tr><th></th><th>第②表（新属性）</th><th>第③表（属性比例）</th></tr>
+      <tr><td>层级</td><td><b>1️⃣ 先出 · 个体数据</b></td><td><b>2️⃣ 后出 · 职业曲线</b></td></tr>
+      <tr><td>给的是</td><td>16 个英雄具体的<b>属性数值</b></td><td>5 职业 × 15 级的<b>系数</b>（从表②反推）</td></tr>
+      <tr><td>产生方式</td><td>导师用 5 步法（锚点 + 价值折算 + 0.75 次方）算出</td><td>新属性 ÷ 元梦旧属性 = 系数</td></tr>
+      <tr><td>读法</td><td>"亚瑟 15 级攻击 = 175.94"</td><td>"坦克 15 级攻击是元梦旧的 1.7249 倍"</td></tr>
+      <tr><td>后续用途</td><td>作为表③的数据源</td><td>套到同职业其他英雄上（省工作量）</td></tr>
+    </table>
+
+    <h3>反推验算 · 表②数据 → 表③系数</h3>
+    <table>
+      <tr><th>项</th><th>表② C 区块数据</th><th>÷ 元梦旧</th><th>反推系数</th><th>表③原值</th></tr>
+      <tr><td>坦克 15 攻</td><td>175.94（亚瑟）</td><td>/ 102</td><td>1.7249</td><td class="hl-good">1.7249 ✓</td></tr>
+      <tr><td>坦克 15 生</td><td>3948（亚瑟）</td><td>/ 5882</td><td>0.6712</td><td class="hl-good">0.6713 ✓</td></tr>
+      <tr><td>坦克 15 防</td><td>326.42（亚瑟）</td><td>/ 392</td><td>0.83</td><td>0.85（取整）</td></tr>
+      <tr><td>射手 15 攻</td><td>169（后羿）</td><td>/ 153</td><td>1.1046</td><td class="hl-good">1.1030 ✓</td></tr>
+      <tr><td>射手 15 生</td><td>3200（后羿）</td><td>/ 4068</td><td>0.7866</td><td class="hl-good">0.7866 ✓</td></tr>
+      <tr><td>射手 15 防</td><td>274.65（后羿）</td><td>/ 323</td><td>0.85</td><td class="hl-good">0.85 ✓</td></tr>
+    </table>
+
+    <p class="callout">📐 攻击/生命系数<b>完全精确对齐</b>（因为直接数学反推），防御系数从 0.83 取整到 0.85（统一展示值）——这也印证了<b>表③是从表②"抽取 + 简化"出来的</b>。</p>
+
+    <h3>对应到游戏设计的意义</h3>
+    <ul>
+      <li><b>职业曲线能复用</b>：坦克职业内<b>亚瑟（锚定英雄）</b>的系数算出来后，孙策、夏侯惇直接套同一条曲线，不必每个都走 5 步法——<b>这就是锚点法省工作量的核心</b>。</li>
+      <li><b>个体差异保留</b>：元梦旧亚瑟 15 防 392 vs 夏侯惇 15 防 435（夏侯偏肉），套同样系数后新版仍是 326 vs 322（亚瑟略高、夏侯略低）——<b>个体差异不会被统一系数抹掉</b>。</li>
+      <li><b>表③成为策划沟通工具</b>：下次给策划组汇报"坦克 15 级生命压缩 33%"，直接看表③的 0.6713，比逐个英雄报数字清晰得多。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>5 个英雄完整新身板（表② Step 法算出 + 用表③系数服务其他英雄验证）</h3>
+    <table>
+      <tr><th>英雄</th><th>职业</th><th>来源</th><th>新 2 级攻</th><th>新 15 级攻</th><th>新 2 级生</th><th>新 15 级生</th><th>新 2 级防</th><th>新 15 级防</th></tr>
+      <tr><td>亚瑟</td><td>坦克</td><td>表② 5 步法（锚定）</td><td>114</td><td>176</td><td>2169</td><td>3948</td><td>150</td><td>326</td></tr>
+      <tr><td>孙策</td><td>坦克</td><td>套表③坦克曲线</td><td>114</td><td>176</td><td>2169</td><td>3948</td><td>150</td><td>322</td></tr>
+      <tr><td>夏侯惇</td><td>坦克</td><td>套表③坦克曲线</td><td>114</td><td>176</td><td>2169</td><td>3948</td><td>150</td><td>322</td></tr>
+      <tr><td>后羿</td><td>射手</td><td>表② 5 步法（锚定）</td><td>101</td><td>169</td><td>2010</td><td>3200</td><td>150</td><td>275</td></tr>
+      <tr><td>刘备</td><td>战刺</td><td>表② 5 步法（锚定）</td><td>118</td><td>185</td><td>1929</td><td>3057</td><td>150</td><td>314</td></tr>
+    </table>
+    <p>亚瑟 / 后羿 / 刘备是<b>各职业的"锚定英雄"</b>——数值是表②直接算出来的；孙策/夏侯惇是<b>普通坦克</b>——直接套表③坦克曲线即可。<b>第①表说的"6 大改动"全都在这里落地</b>。</p>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 7·1</span>
+    <h3>综合验算题</h3>
+    <div class="q-body">
+      <p>孙策作为"普通坦克"（非锚定英雄），直接套表③坦克曲线。算出元梦新孙策 15 级<b>3 个属性</b>：</p>
+      <ol>
+        <li>元梦旧孙策 15 级攻击 = 102 × 表③坦克 15 攻系数 1.7249</li>
+        <li>元梦旧孙策 15 级生命 = 5882 × 表③坦克 15 生系数 0.6713</li>
+        <li>新 15 级防御 = 150 × (王者孙策 15 级防 416 / 王者孙策 1 级防 150)^0.75 （防御不能套 0.85，要按英雄个体算）</li>
+      </ol>
+      <div class="calc-input">
+        <div><label>新 15 攻（取整）</label><input type="number" id="ex7-1a"></div>
+        <div><label>新 15 生（取整）</label><input type="number" id="ex7-1b"></div>
+        <div><label>新 15 防（保留 1 位）</label><input type="number" step="0.1" id="ex7-1c"></div>
+      </div>
+      <button class="btn" onclick="checkThree71()">提交</button>
+    </div>
+    <div class="feedback" id="fb-7-1"></div>
+    <div class="explain">
+      <b>攻 ≈ 176（102×1.7249）/ 生 ≈ 3948（5882×0.6713）/ 防 ≈ 322.4（150×2.149）</b>。<br>
+      和第②表 C 区块孙策实际数据（攻 176 / 生 3948 / 防 322）一致 ✓。这说明：<b>攻击/生命直接套表③职业系数（因为同职业锚定英雄已经代表曲线），防御要按英雄个体用公式重算</b>（因为表③防御的 0.85 只是统一目标值，精度不够）——这是数值策划的日常工作流。
+    </div>
+  </div>
+
+  <div class="card good">
+    <h3>★ 职业 × 锚定英雄 · 完整对照表（看一张就懂全表）</h3>
+    <p>把所有职业的"锚定英雄 + 攻击路径 + 生命路径 + 系数对"汇总成一张表。这是<b>"哪个系数来自哪里"</b>的最终查询表：</p>
+    <table>
+      <tr><th>职业</th><th>锚定英雄</th><th>攻击路径</th><th>生命路径</th><th>15 级系数(攻/生)</th></tr>
+      <tr><td><b>坦克</b></td><td>亚瑟 = 孙策</td><td>5 步锚点法直算</td><td>5 步锚点法直算</td><td class="hl">1.7249 / 0.6713</td></tr>
+      <tr><td><b>射手</b></td><td>后羿 = 狄仁杰</td><td>亚瑟比值映射</td><td>亚瑟比值映射</td><td class="hl">1.1030 / 0.7866</td></tr>
+      <tr><td><b>战士刺客</b></td><td>花木兰 / 夏侯惇</td><td>亚瑟比值映射</td><td>亚瑟比值映射</td><td class="hl">1.5071 / 0.6583</td></tr>
+      <tr><td><b>辅助</b></td><td>蔡文姬 = 东皇太一</td><td class="hl-hot">= 射手攻击（特殊）</td><td>亚瑟比值映射</td><td class="hl">1.2501 / 0.6057</td></tr>
+      <tr><td><b>法师</b></td><td>小乔 = 王昭君系</td><td class="hl-hot">= 射手攻击（特殊）</td><td>亚瑟比值映射</td><td class="hl">1.1030 / 0.7866</td></tr>
+    </table>
+
+    <h4>5 条关键差异（牢记 5 条 = 通读全表）</h4>
+    <ul>
+      <li><b>坦克是唯一"自己算自己"的职业</b>（5 步锚点法的产物，是其他职业的源头）。</li>
+      <li><b>射手 / 战士刺客</b>：攻击与生命都走"<b>亚瑟比值映射</b>"标准路径。</li>
+      <li><b>辅助 / 法师走"混合路径"</b>：攻击直接等于射手新值（不走亚瑟映射），生命仍走亚瑟比值映射 → 攻击系数和生命系数<b>来源不同</b>，必须分别算。</li>
+      <li><b>防御所有职业统一 0.85</b>（公式推导 + 比值映射两条独立路径收敛后统一选取）。</li>
+      <li><b>1-2 级数值完全相同</b>：元梦"2 级=1 级"的设计约定（避免英雄选定后属性突变）。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>读表口诀 · 看到任一系数先问 4 个问题</h3>
+    <ol>
+      <li><b>它在第几列？</b> 攻击列 → 百分比 = 新攻/旧攻；坦克自己算，其他职业先求新攻再除。</li>
+      <li><b>它在第几级？</b> 1/2 级 → 锚点终值之一；15 级 → 另一个锚点终值；3-14 级 → 线性插值，不是独立计算。</li>
+      <li><b>它是百分比还是小数？</b> 百分比 → 显示形式；小数 → 同一比值的另一种写法（如 0.6713 = 67.13%）。</li>
+      <li><b>它是辅助/法师吗？</b> 是 → 攻击走"= 射手"特殊路径；其他职业 → 走亚瑟比值映射。</li>
+    </ol>
+  </div>
+
+  <div class="exercise">
+    <span class="tag-ex">练习 7·2</span>
+    <h3>4 类来源分类题</h3>
+    <div class="q-body">
+      <p>把下列 6 个表③单元格归类到正确的"数据来源"（A=固定常量 / B=比值映射 / C=公式推导 / D=线性插值）：</p>
+      <table style="margin:10px 0">
+        <tr><th>单元格</th><th>归类</th></tr>
+        <tr><td>坦克 1-2 级防御 = 固定 150</td><td><select class="fill-input" id="q9c1"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td></tr>
+        <tr><td>坦克 15 级攻击系数 = 1.7249</td><td><select class="fill-input" id="q9c2"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td></tr>
+        <tr><td>射手 15 级防御 = 0.85</td><td><select class="fill-input" id="q9c3"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td></tr>
+        <tr><td>坦克 8 级生命系数</td><td><select class="fill-input" id="q9c4"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td></tr>
+        <tr><td>辅助 1 级攻击系数 = 1.5598</td><td><select class="fill-input" id="q9c5"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td></tr>
+        <tr><td>3-14 级"均匀递增"标注</td><td><select class="fill-input" id="q9c6"><option value="">-</option><option>A</option><option>B</option><option>C</option><option>D</option></select></td></tr>
+      </table>
+      <button class="btn" onclick="checkClassify9()">提交</button>
+    </div>
+    <div class="feedback" id="fb-9-3"></div>
+    <div class="explain">
+      <b>答案：A / B / C / D / B / A</b>。<br>
+      ① 150 是从王者 1 级物防直接搬来的<b>固定常量</b>。<br>
+      ② 1.7249 来自亚瑟新 15 攻/旧 15 攻，是<b>比值映射</b>反推结果。<br>
+      ③ 0.85 来自方法 A（公式）+ 方法 B（比值映射）<b>双路径收敛</b>，归到"公式推导"类别（C 与 B 都参与，但锚定方法是 C）。<br>
+      ④ 3-14 级所有系数都是<b>线性插值</b>。<br>
+      ⑤ 辅助走"攻击=射手"特殊路径，本质仍是<b>比值映射</b>的变体（只是分子换了来源）。<br>
+      ⑥ "均匀递增"是<b>文字标注</b>而非数字，属于固定常量层。
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑧ 总图 ============ -->
+<section id="p8">
+  <h2>⑧ 总图 + 30 秒陈述</h2>
+
+  <div class="card good">
+    <h3>第③表的整体逻辑</h3>
+    <pre style="font-family:'JetBrains Mono',Consolas,monospace;font-size:12px;color:var(--text);line-height:1.7;background:#0c0e13;padding:14px;border-radius:6px;overflow-x:auto">
+[① 起点] 第③表 = 从第②表实际数据抽取出的职业系数表
+         表③数据 4 类来源：A 固定常量 / B 比值映射 / C 公式推导 / D 线性插值
+            ↓
+[② 结构] 5 职业框（上 3 法师/坦克/辅助 + 下 2 射手/战刺）× 15 级 × 3 属性
+         1-2 级数值完全相同（元梦峡谷直接从 2 级开始）
+            ↓
+[③ 攻击系数 &gt;1] 核心动因：把攻血比拉回王者
+   坦克涨最猛（2.43×）因为元梦旧坦克攻血比偏离王者最远
+   路径 A · 比值映射：坦克 / 战士刺客 / 射手 = 锚定英雄新攻/旧攻
+   路径 B · 特殊：辅助 / 法师 攻击 = 射手新攻（不走亚瑟映射）
+            ↓
+[④ 生命系数 15 级 &lt;1] 同一动因：调整身板使攻血比接近王者
+   坦克 15 级 0.6713（压制过肉）/ 射手 15 级 0.7866
+   3-14 级 = 2 级系数到 15 级系数线性插值
+            ↓
+[⑤ 防御三段式]
+   1-2 级：固定 150（绝对值，元梦从 2 级开始）
+   3-14 级：从 150 线性插值到 "元梦旧 15 防 × 0.85"
+   15 级：元梦旧 × 0.85（跨职业统一）
+            ↓
+[⑥ 0.85 怎么定的] 原表只精算 3 个英雄就收敛
+   亚瑟（方法 A 公式）= 0.83 / 后羿（方法 A 公式）= 0.85
+   小乔（方法 B 亚瑟比值）= 0.85
+   3 个英雄、2 条独立路径都聚在 0.85 → 直接定为跨职业统一系数
+            ↓
+[⑦ 完整因果链] 表②（先算个体）→ 表③（抽职业曲线 + 锚定对照表）→ 服务同职业其他英雄</pre>
+  </div>
+
+  <div class="card good">
+    <h3>30 秒电梯陈述</h3>
+    <p style="font-size:14px;background:#0c0e13;padding:14px;border-radius:6px;border-left:3px solid var(--good)">
+      "第③表是<b>从第②表实际数据反推出的职业曲线汇总</b>——给出 <b>5 个职业框（上 3 下 2）× 1-15 级的攻/生/防系数</b>。表③数据只有 <b>4 类来源</b>：A 固定常量（150/85%）/ B 比值映射（攻生 2/15 级锚点）/ C 公式推导（防御 0.75 次方）/ D 线性插值（3-14 级中间档）。<b>攻击系数普遍 &gt;1、生命系数 15 级普遍 &lt;1</b>，根本动因不是"普调"，而是<b>把元梦各职业的攻血比拉回王者形态</b>——元梦旧坦克过肉、射手过偏攻击导致玩家选择策略与策划期望产生偏差。攻击走两条路径：坦克/战刺/射手 = 亚瑟比值映射；<b>辅助/法师 = 射手新攻（特殊）</b>。生命全部走亚瑟比值映射。3-14 级攻/生用 2 级到 15 级系数线性插值；防御则用 2 级 150 + 15 级元梦旧×0.85 锚定后线性插值。<b>0.85 不是公式产物，是原表只精算 3 个英雄就收敛得到的</b>——亚瑟/后羿走方法 A 公式（0.83/0.85），小乔走方法 B 亚瑟比值映射（0.85），3 个英雄 2 条路径都聚在 0.85 → 直接定为跨职业统一系数。三表因果：表②（个体数据，原 Excel 用红色填色标记关键单元格）→ 表③（职业曲线 + 4 类汇总）→ 表①（汇总 6 大改动）。"
+    </p>
+  </div>
+
+  <a href="第2张表-新属性.html" class="backlink">← 回到第②张表</a>
+</section>
+
+<div class="score">已完成 <b id="score">0</b> 题</div>
+
+<script>
+let correctCount = 0;
+function updateScore(){ document.getElementById('score').textContent = correctCount; }
+
+document.querySelectorAll('.exercise .opts .opt').forEach(opt => {
+  opt.addEventListener('click', () => {
+    const ex = opt.closest('.exercise');
+    if (ex.classList.contains('done')) return;
+    const correct = opt.dataset.c === '1';
+    if (correct){
+      opt.classList.add('correct');
+      ex.querySelectorAll('.opt').forEach(o => o.style.pointerEvents='none');
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    } else {
+      opt.classList.add('wrong');
+      setTimeout(()=>opt.classList.remove('wrong'), 700);
+    }
+  });
+});
+
+function checkCalc(inputId, target, tol, fbId){
+  const input = document.getElementById(inputId);
+  const fb = document.getElementById(fbId);
+  const val = parseFloat(input.value);
+  const ex = input.closest('.exercise');
+  if (isNaN(val)){ fb.className='feedback bad show'; fb.textContent='请输入数字'; return; }
+  if (Math.abs(val - target) <= tol){
+    fb.className='feedback ok show';
+    fb.textContent = `✅ 正确！标准答案 ≈ ${target.toFixed(2)}`;
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = `❌ 再算一次（差 ${Math.abs(val-target).toFixed(2)}，标准≈${target.toFixed(2)}）`;
+  }
+}
+
+function checkClassify9(){
+  const ans = ['A','B','C','D','B','A'];
+  const ids = ['q9c1','q9c2','q9c3','q9c4','q9c5','q9c6'];
+  const inputs = ids.map(id => document.getElementById(id));
+  const vals = inputs.map(i => i.value);
+  const fb = document.getElementById('fb-9-3');
+  const ex = inputs[0].closest('.exercise');
+  inputs.forEach(i => i.classList.remove('ok','bad'));
+  let allOk = true;
+  vals.forEach((v,i) => {
+    if (v === ans[i]) inputs[i].classList.add('ok');
+    else { inputs[i].classList.add('bad'); allOk = false; }
+  });
+  if (allOk){
+    fb.className='feedback ok show';
+    fb.textContent = '✅ 全对！';
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = '❌ 再想想（提示：固定常量/比值映射/公式推导/线性插值）';
+  }
+}
+
+function checkThree71(){
+  const a = parseFloat(document.getElementById('ex7-1a').value);
+  const b = parseFloat(document.getElementById('ex7-1b').value);
+  const c = parseFloat(document.getElementById('ex7-1c').value);
+  const fb = document.getElementById('fb-7-1');
+  const ex = document.getElementById('ex7-1a').closest('.exercise');
+  if ([a,b,c].some(v=>isNaN(v))){ fb.className='feedback bad show'; fb.textContent='请填三个数'; return; }
+  const ta = 102*1.7249;
+  const tb = 5882*0.6713;
+  const tc = 150*Math.pow(416/150, 0.75);
+  if (Math.abs(a-ta)<=2 && Math.abs(b-tb)<=10 && Math.abs(c-tc)<=2){
+    fb.className='feedback ok show';
+    fb.textContent = `✅ 全对！标准答案 攻≈${ta.toFixed(0)} / 生≈${tb.toFixed(0)} / 防≈${tc.toFixed(1)}`;
+    if (!ex.classList.contains('done')){
+      ex.classList.add('done');
+      ex.querySelector('.explain').classList.add('show');
+      correctCount++; updateScore();
+    }
+  } else {
+    fb.className='feedback bad show';
+    fb.textContent = `❌ 再算一次（标准 攻≈${ta.toFixed(0)} / 生≈${tb.toFixed(0)} / 防≈${tc.toFixed(1)}）`;
+  }
+}
+</script>
+</body>
+</html>

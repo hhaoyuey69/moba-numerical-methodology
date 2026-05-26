@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>案例 2 · A 值占比演化曲线诊断与调整方案 · MOBA 数值方法论</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="topbar-brand" href="../index.html">← MOBA · 数值方法论</a>
+    <div class="topbar-links">
+      <a href="../methodologies/M1.html">M1 A/B 值</a>
+      <a href="../methodologies/M5.html">M5 二阶段</a>
+      <a href="case-1-装备反推.html">案例 1</a>
+      <a href="case-2-AB诊断.html" style="color:var(--accent)">案例 2</a>
+    </div>
+    <span class="topbar-meta">深度案例 2 / 2</span>
+  </div>
+</nav>
+
+<div class="wrap-narrow">
+<header class="hero">
+  <div class="tag-line">案例 02 · A 值占比演化诊断</div>
+  <h1>A 值占比演化曲线诊断与调整方案</h1>
+  <div class="sub">
+    起点是 <b>9 个英雄 × 1/2/3 技能 × 三档对比</b>的 AB 值原始数据，看起来杂乱无章。
+    用<b>A 值占比演化曲线</b>把数字翻译成形态，
+    一眼看穿"<b>项目 A 扁平 vs 对标 MOBA 陡升</b>"的两种节奏差异。
+    再用底层机制差异解释为什么，最后落到 <b>A × 0.7 + B 值修正</b> 的具体调整方案。
+  </div>
+</header>
+
+<!-- ============ 1. 起点 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">1</span>起点 · 一张技能 AB 值的对比表</h2>
+
+  <div class="card">
+    <h3>9 英雄 × 1/2/3 技能 × 三档对比</h3>
+    <p>拿到的原始表格规模：</p>
+    <ul>
+      <li><b>9 个英雄</b>：阿珂 / 赵云 / 小乔 / 武则天 / 妲己 / 虞姬 / 程咬金 / 吕布 / 后羿</li>
+      <li>每英雄 <b>1 / 2 / 3 技能</b>都拉出来对比</li>
+      <li><b>三档</b>：前期（裸装）/ 中期（10/11 级 + 2 神装）/ 满级（满神装）</li>
+      <li><b>双轨数据</b>：项目 A 旧版的 A/B 值 + 对标 MOBA 的 A/B 值</li>
+    </ul>
+
+    <p><b>问题来了</b>：表里每个英雄都给了一组 A 值和 B 值，<b>这些数字到底说明了什么</b>？光看数字本身得不到结论——必须把它们<b>翻译成"形态"</b>才能比较。</p>
+
+    <p class="callout">📌 <b>核心问题</b>：怎么把"几十个孤立的 AB 值数字"变成"<b>可比较的英雄设计形态</b>"？需要一个能把数字浓缩成形态的工具——这就是<b>A 值占比演化曲线</b>。</p>
+  </div>
+</section>
+
+<!-- ============ 2. 诊断 · A 值占比演化曲线 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">2</span>诊断 · A 值占比演化曲线</h2>
+
+  <div class="card">
+    <h3>关键工具 · 三档 A% 演化</h3>
+    <div class="formula">
+      A 值占比 = (A × 攻击力) ÷ 技能总伤害<br>
+      <span style="color:var(--muted);font-size:12px"># 算每个技能在前期 / 中期 / 满级三档的 A%</span>
+    </div>
+    <p>对同一个英雄的同一个技能，<b>前期 / 中期 / 满级</b>分别算一次 A 值占比——三个数字连起来，就是这个英雄的<b>"成长节奏曲线"</b>。</p>
+  </div>
+
+  <div class="card good">
+    <h3>SVG · 4 个代表英雄的 A 值占比演化（实线项目 A / 虚线对标 MOBA）</h3>
+    <div style="background:#06080d;border:1px solid var(--line);border-radius:6px;padding:12px;margin:10px 0">
+      <svg viewBox="0 0 660 320" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:'PingFang SC'">
+        <!-- 网格 -->
+        <g stroke="#262b3a" stroke-width="1">
+          <line x1="80" y1="40" x2="80" y2="260"/>
+          <line x1="80" y1="260" x2="620" y2="260"/>
+          <line x1="80" y1="40" x2="620" y2="40" stroke-dasharray="3 3"/>
+          <line x1="80" y1="95" x2="620" y2="95" stroke-dasharray="3 3"/>
+          <line x1="80" y1="150" x2="620" y2="150" stroke-dasharray="3 3"/>
+          <line x1="80" y1="205" x2="620" y2="205" stroke-dasharray="3 3"/>
+        </g>
+        <!-- 纵轴标签 -->
+        <g fill="#7a8094" font-size="11" text-anchor="end">
+          <text x="75" y="44">80%</text>
+          <text x="75" y="99">60%</text>
+          <text x="75" y="154">40%</text>
+          <text x="75" y="209">20%</text>
+          <text x="75" y="264">0%</text>
+        </g>
+        <!-- 横轴 -->
+        <g fill="#e8eaf2" font-size="12" text-anchor="middle">
+          <text x="170" y="285">前期（裸装）</text>
+          <text x="350" y="285">中期（10级2神装）</text>
+          <text x="540" y="285">满级（满神装）</text>
+        </g>
+        <!-- y = 260 - val/80*220 -->
+        <!-- 项目 A 实线 -->
+        <!-- 阿珂 54.6/64.1/70.8 -->
+        <g stroke="#ffb648" stroke-width="2" fill="none">
+          <polyline points="170,109.8 350,83.7 540,65.3"/>
+        </g>
+        <g fill="#ffb648">
+          <circle cx="170" cy="109.8" r="4"/>
+          <circle cx="350" cy="83.7" r="4"/>
+          <circle cx="540" cy="65.3" r="4"/>
+        </g>
+        <!-- 妲己 57.1/60.9/68.1 -->
+        <g stroke="#ff7a8a" stroke-width="2" fill="none">
+          <polyline points="170,103.0 350,92.5 540,72.7"/>
+        </g>
+        <g fill="#ff7a8a">
+          <circle cx="170" cy="103.0" r="4"/>
+          <circle cx="350" cy="92.5" r="4"/>
+          <circle cx="540" cy="72.7" r="4"/>
+        </g>
+        <!-- 程咬金 50.9/46.0/53.1 -->
+        <g stroke="#5dd39e" stroke-width="2" fill="none">
+          <polyline points="170,120.0 350,133.5 540,113.9"/>
+        </g>
+        <g fill="#5dd39e">
+          <circle cx="170" cy="120" r="4"/>
+          <circle cx="350" cy="133.5" r="4"/>
+          <circle cx="540" cy="113.9" r="4"/>
+        </g>
+        <!-- 对标 MOBA 虚线 -->
+        <!-- 阿珂 10.5/33.9/58.0 -->
+        <g stroke="#ffb648" stroke-width="2" stroke-dasharray="6 4" fill="none" opacity="0.85">
+          <polyline points="170,231.1 350,166.7 540,100.5"/>
+        </g>
+        <g fill="#ffb648" opacity="0.85">
+          <circle cx="170" cy="231.1" r="3.5"/>
+          <circle cx="350" cy="166.7" r="3.5"/>
+          <circle cx="540" cy="100.5" r="3.5"/>
+        </g>
+        <!-- 妲己 9.9/46.6/68.0 -->
+        <g stroke="#ff7a8a" stroke-width="2" stroke-dasharray="6 4" fill="none" opacity="0.85">
+          <polyline points="170,232.8 350,131.7 540,73.0"/>
+        </g>
+        <g fill="#ff7a8a" opacity="0.85">
+          <circle cx="170" cy="232.8" r="3.5"/>
+          <circle cx="350" cy="131.7" r="3.5"/>
+          <circle cx="540" cy="73.0" r="3.5"/>
+        </g>
+        <!-- 程咬金 4.0/2.0/8.5 -->
+        <g stroke="#5dd39e" stroke-width="2" stroke-dasharray="6 4" fill="none" opacity="0.85">
+          <polyline points="170,249.0 350,254.5 540,236.6"/>
+        </g>
+        <g fill="#5dd39e" opacity="0.85">
+          <circle cx="170" cy="249" r="3.5"/>
+          <circle cx="350" cy="254.5" r="3.5"/>
+          <circle cx="540" cy="236.6" r="3.5"/>
+        </g>
+        <!-- 标题 -->
+        <text x="350" y="22" fill="#ffb648" font-size="13" text-anchor="middle" font-weight="600">
+          A 值占比演化曲线（实线 = 项目 A 旧版，虚线 = 对标 MOBA）
+        </text>
+        <!-- 图例 -->
+        <g font-size="11">
+          <rect x="495" y="3" width="14" height="3" fill="#ffb648"/>
+          <text x="513" y="8" fill="#ffb648">阿珂</text>
+          <rect x="545" y="3" width="14" height="3" fill="#ff7a8a"/>
+          <text x="563" y="8" fill="#ff7a8a">妲己</text>
+          <rect x="595" y="3" width="14" height="3" fill="#5dd39e"/>
+          <text x="613" y="8" fill="#5dd39e">程咬金</text>
+        </g>
+      </svg>
+    </div>
+
+    <p>看图一眼就懂——<b>项目 A 实线几乎是平的，对标 MOBA 虚线是斜上去的</b>：</p>
+    <ul>
+      <li><b>项目 A 旧版</b>：A% 三档稳定在 50%~70%（除程咬金外）—— "<b>扁平形态</b>"</li>
+      <li><b>对标 MOBA</b>：A% 从 4%~15% 起步，满级冲到 30%~70% —— "<b>陡升形态</b>"</li>
+      <li><b>程咬金（绿色）</b>是反例：对标 MOBA 里 A% 三档都低于 10%（满级 8.5%），说明对标用<b>压低 A 值</b>把他锁定在"<b>纯坦克</b>"定位</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>4 个观察结论</h3>
+    <table>
+      <tr><th>#</th><th>观察</th><th>背后含义</th></tr>
+      <tr><td>1</td><td>项目 A 旧版 A% 扁平稳定（50~70%）</td><td>"<b>出场就完整</b>"——前后期形态差不多</td></tr>
+      <tr><td>2</td><td>对标 MOBA A% 陡升（5~70%）</td><td>"<b>满装才完整</b>"——前期靠 B，后期靠 A</td></tr>
+      <tr><td>3</td><td>对标 MOBA A 值跨度大（0.35~2.4，7 倍）</td><td>用 A 值精确区分英雄定位（武则天低 A 法师 / 虞姬高 A 射手）</td></tr>
+      <tr><td>4</td><td>项目 A A 值跨度小（4.5 倍），所有英雄输出结构同质化</td><td>没复用对标"用 A 值做定位约束"的精细化设计</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============ 3. 归因 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">3</span>归因 · 一个机制差异决定所有数据形态</h2>
+
+  <div class="card good">
+    <h3>底层机制差异 · A 值乘什么</h3>
+    <table>
+      <tr><th>维度</th><th>项目 A 旧版</th><th>对标 MOBA</th></tr>
+      <tr>
+        <td><b>A 值 × 什么</b></td>
+        <td>× <b>最终攻击力</b>（基础 + 成长 + 装备，全包）</td>
+        <td>× <b>额外攻击力</b>（仅装备给的攻击，不含基础 + 成长）</td>
+      </tr>
+      <tr>
+        <td><b>B 值成长来源</b></td>
+        <td>等级（每级递增）</td>
+        <td>技能加点</td>
+      </tr>
+      <tr>
+        <td><b>前期裸装时 A 部分</b></td>
+        <td>已有值（基础攻击 50~90 都算进去）</td>
+        <td>几乎为 0（额外攻击 = 0）</td>
+      </tr>
+    </table>
+
+    <p><b>这一个机制差异就解释了所有数据形态</b>：</p>
+    <ul>
+      <li>对标 MOBA 裸装时<b>额外攻击 = 0</b> → A × 0 = 0 → 技能伤害几乎全部来自 B → <b>前期 A% 极低</b></li>
+      <li>对标 MOBA 满装时装备给了几百攻击 → A × 装备攻击突然变大 → <b>满级 A% 飙升</b></li>
+      <li>项目 A 裸装时<b>已经有基础攻 70~90</b> → A × 70 不为 0 → <b>前期 A% 就有 50%+</b></li>
+      <li>项目 A 满装时增量装备攻击占比小 → <b>满级 A% 也就 60~70%，跨度不大</b></li>
+    </ul>
+
+    <p class="callout">📐 <b>这是 M1 A/B 值方法论里的核心洞察</b>：数据形态背后永远有<b>机制结构</b>，看到曲线长得不一样，<b>先问"两边的 A 是不是乘的同一个东西"</b>。机制不同时，相同的 A 值数字含义可能完全不同。</p>
+  </div>
+</section>
+
+<!-- ============ 4. 治疗 · 调整方案 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">4</span>治疗 · A × 0.7 + B 值修正的调整方案</h2>
+
+  <div class="card good">
+    <h3>调整方向（4 条要点，来自第①表第 4 节）</h3>
+    <ol>
+      <li><b>机制改</b>：技能 A 值不再算全部攻击力，<b>只算"额外攻击力"</b>——新增"基础属性"类别，把升级加的基础攻击丢进去 → <b>对齐对标 MOBA 机制</b></li>
+      <li><b>数值调</b>：全技能 <b>A × 0.7 + B 值修正补偿</b> → 前期伤害尽量不变、后期降到原来的 70% 左右</li>
+      <li><b>个性化</b>：不同角色根据对标 MOBA 参考调 AB 占比，体现前后期特色和属性选择特色</li>
+      <li><b>连锁</b>：技能伤害调整后，<b>卡牌伤害也同步调整</b></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>原表样例 · 小乔 1 技能调整前后</h3>
+    <table>
+      <tr><th>项</th><th>原 1 级</th><th>新 1 级</th><th>原 5 级</th><th>新 5 级</th></tr>
+      <tr><td>A 值</td><td>366%</td><td class="hl-good">256%</td><td>366%</td><td class="hl-good">256%</td></tr>
+      <tr><td>B 值</td><td>160</td><td class="hl-good">440</td><td>410</td><td class="hl-good">700</td></tr>
+    </table>
+
+    <p><b>验算 A × 0.7</b>：256 / 366 = 0.699 ≈ 0.7 ✓</p>
+    <p><b>验算 B 值修正</b>：</p>
+    <ul>
+      <li>B(1 级) 倍率 = 440 / 160 = <b>2.75</b>（前期大幅补偿，弥补 A × 0.7 砍掉的伤害）</li>
+      <li>B(5 级) 倍率 = 700 / 410 ≈ <b>1.71</b>（后期小幅补偿）</li>
+    </ul>
+
+    <p class="callout good">✅ <b>设计意图清晰</b>：A × 0.7 砍掉的伤害<b>主要靠 B 值在前期大幅补偿（×2.75）</b>，后期 B 补偿幅度小（×1.71）——所以前期伤害"<b>尽量不变</b>"、后期伤害"<b>降到原来 70%</b>"，正好对应调整方案的设计目标。</p>
+  </div>
+</section>
+
+<!-- ============ 5. 二阶段思维警示 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">5</span>二阶段思维 · 这张表是诊断还是治疗</h2>
+
+  <div class="card good">
+    <h3>必须分清的两个阶段</h3>
+    <p>这个案例最大的方法论价值不在"具体数字"，而在<b>它清晰地展示了"诊断 vs 治疗"的两阶段思维</b>：</p>
+    <table>
+      <tr><th>阶段</th><th>表格性质</th><th>怎么使用</th></tr>
+      <tr>
+        <td><b>诊断</b></td>
+        <td>9 英雄 × 三档 AB 值原始对比表</td>
+        <td>用来识别"项目 A 旧版 A% 扁平、对标陡升"的形态差异</td>
+      </tr>
+      <tr>
+        <td><b>治疗</b></td>
+        <td>第①表第 4 节"技能伤害机制调整"</td>
+        <td>给出 A × 0.7 + B 修正的具体方案</td>
+      </tr>
+    </table>
+
+    <p class="callout">📌 <b>诊断表里的"项目 A 旧版数据"绝不能直接当成新英雄的设计参考</b>——那是<b>"需要被调整的现实"</b>。新英雄的设计参考应该是调整方案落地后的<b>"目标形态"</b>，而不是诊断表里的旧值。<br>
+    详见 <a href="../methodologies/M5.html">M5 二阶段思维</a> · "<b>对比数字 ≠ 目标数字</b>"。</p>
+  </div>
+</section>
+
+<!-- ============ 6. 这套方法的应用价值 ============ -->
+<section>
+  <h2 class="section-h"><span class="num">6</span>这套方法的应用价值</h2>
+
+  <div class="card good">
+    <h3>从案例上升到方法论</h3>
+    <p>这个案例的具体产出是"<b>A × 0.7 + B 修正方案</b>"，但它真正提炼出来的是<b>一套可复用的诊断流程</b>，沉淀为 <a href="../methodologies/M1.html">M1 · A/B 值伤害结构分析法</a>：</p>
+    <ol>
+      <li>把英雄技能的孤立 AB 值<b>翻译成 A 值占比演化曲线</b>（数字 → 形态）</li>
+      <li>多档对比识别<b>"扁平 vs 陡升"等典型形态</b></li>
+      <li>从机制层面<b>反推为什么</b>（A × 最终攻击 vs A × 额外攻击）</li>
+      <li>结合 <a href="../methodologies/M5.html">M5 二阶段思维</a> 决定<b>诊断结果怎么用</b>（不是直接套，要先识别语境）</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>真正展示的是"读乱表的能力"</h3>
+    <p>这个案例和 <a href="case-1-装备反推.html">案例 1</a> 共享同一个底层方法：</p>
+    <ul>
+      <li><b>案例 1</b>：装备乱表 → 找 1 级单属性装做纯净样本 → 反推单价</li>
+      <li><b>案例 2</b>：AB 值乱表 → 把数字翻译成演化曲线 → 识别形态差异 → 归因到机制</li>
+    </ul>
+    <p>共同点是：<b>把"看似杂乱的数据"用一个简单工具翻译成"可比较的形态"</b>。这种"<b>把数字变成可读图景</b>"的能力，是数值策划阅读能力的核心。</p>
+  </div>
+</section>
+
+<a href="../index.html" class="backlink">← 回到项目首页</a>
+<a href="../methodologies/M1.html" class="backlink" style="margin-left:12px">查看 M1 方法论 →</a>
+<a href="case-1-装备反推.html" class="backlink" style="margin-left:12px">上一个案例 ←</a>
+
+</div>
+
+<footer>案例 02 · A 值占比演化诊断 · MOBA 数值方法论沉淀 <div class="credits">2026 © 个人作品</div></footer>
+<script src="../assets/common.js"></script>
+</body>
+</html>
